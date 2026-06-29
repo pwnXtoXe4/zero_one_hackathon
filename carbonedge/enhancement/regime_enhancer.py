@@ -19,7 +19,7 @@ The enhancer outputs a confidence_multiplier for Sybilion's bands:
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import List, Optional
 
 from ..regime_detector import RegimeStatus
@@ -42,16 +42,24 @@ class RegimeBand:
     bubble_risk: bool   # Friedrich PSY explosive behaviour flag
     advisory: str
     psy_result: Optional[BubbleResult] = None
+    # Whether the FOCuS backend (changepoint_online) is installed/active. When
+    # False, a FOCuS-driven RED/FREEZE is unreachable; surfaced so the engine
+    # and UI can disclose the degraded detector. (#17)
+    focus_available: bool = True
 
 
 def get_confidence_multiplier(
     regime_status: Optional[RegimeStatus],
     historical_prices: Optional[List[float]] = None,
+    focus_available: bool = True,
 ) -> RegimeBand:
     """
     Compute regime-adjusted confidence multiplier for Sybilion bands.
 
     Priority: PSY bubble test (RED) > FOCuS/CUSUM (YELLOW) > GREEN.
+
+    focus_available: pass-through of whether the FOCuS backend is active so the
+    resulting RegimeBand can disclose that RED/FREEZE may be unreachable.
     """
     if regime_status is None:
         return RegimeBand(
@@ -59,11 +67,11 @@ def get_confidence_multiplier(
             focus_triggered=False, cusum_triggered=False,
             bubble_risk=False,
             advisory="No regime monitor active. Defaulting to YELLOW (widen bands — regime data unavailable).",
+            focus_available=focus_available,
         )
 
     focus = regime_status.focus_triggered
     cusum = regime_status.cusum_triggered
-    regime_change = regime_status.regime_change
 
     # ---- PSY bubble test (Friedrich et al. 2019) ----
     psy_result: Optional[BubbleResult] = None
@@ -114,6 +122,9 @@ def get_confidence_multiplier(
         else:
             advisory = "No structural breaks detected. Sybilion forecast trustworthy."
 
+    if not focus_available:
+        advisory += " [FOCuS backend unavailable: RED/FREEZE via structural break is unreachable.]"
+
     return RegimeBand(
         level=level,
         multiplier=multiplier,
@@ -122,4 +133,5 @@ def get_confidence_multiplier(
         bubble_risk=bubble,
         advisory=advisory,
         psy_result=psy_result,
+        focus_available=focus_available,
     )

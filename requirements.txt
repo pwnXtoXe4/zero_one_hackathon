@@ -1,23 +1,31 @@
-numpy>=1.24
-pandas>=2.0
-openpyxl>=3.1
-# Optional: enables the FOCuS structural-break detector. Without it, the
-# regime layer silently falls back to CUSUM-only signals.
-changepoint_online>=0.2
+# CarbonEdge Python dependencies.
+# Install:  pip install -r requirements.txt   (or: pip install -e .)
+# Pin exact versions in a lockfile (pip-compile / uv) before deploying.
 
-# Sybilion API client
+# --- Core decision engine ---
+numpy>=1.24,<3
+scipy>=1.10          # CVaR SLSQP optimizer (hard dependency, not optional)
+pandas>=2.0,<3       # time-series handling (hard dependency — imported at module top)
+
+# --- Sybilion probabilistic forecast API client ---
+# Pin to a known-good release once confirmed against api.sybilion.dev.
 sybilion
 
-# Core dependencies
-scipy>=1.10.0
+# --- Backend API ---
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-dotenv>=1.0   # loads .env so the documented SYBILION_API_TOKEN actually works
+slowapi>=0.1.9       # rate limiting (gracefully skipped if missing)
 
-# Optional: for meta-model stretch goal
-# scikit-learn>=1.3.0
-# xgboost>=2.0.0
+# --- EPU (Economic Policy Uncertainty) Excel parsing ---
+openpyxl>=3.1
 
-# Testing
-pytest>=8.0.0
+# --- Optional: FOCuS structural-break detector ---
+# Without it the regime layer degrades to CUSUM-only and the RED/FREEZE path is
+# unreachable (the engine reports focus_available=false). Install for full power.
+# changepoint_online>=0.2
 
-# Backend API layer
-fastapi
-uvicorn
+# --- Tests ---
+pytest>=8.0
+# Optional: crosshair symbolic contract tests (test_contracts.py skips if absent)
+# crosshair-tool>=0.0.78

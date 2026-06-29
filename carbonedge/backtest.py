@@ -16,7 +16,7 @@ References
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -30,8 +30,6 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 from .decision_agent import run_decision_agent
-from .enhancement.driver_filter import DriverBias
-from .enhancement.regime_enhancer import RegimeBand
 from .fundamental.balance_model import FundamentalModel
 from .fundamental.cap_schedule import build_cap_schedule
 from .fundamental.data_sources import load_ets_csv
@@ -358,6 +356,16 @@ def _realized_cost_for_plan(
         else:
             actual = float(spot_price)  # absolute fallback
         total += int(w.tons) * actual
+
+    # FREEZE / partial-cover plans only buy PART of the obligation now; the
+    # uncovered tons remain legally mandatory and must still be procured. Charge
+    # them at the realized price at the furthest available horizon (the deferred
+    # purchase) so the agent is compared apples-to-apples with baselines that
+    # procure 100%. Without this, a FREEZE window would look artificially cheap.
+    uncovered = int(getattr(plan, "uncovered_tons", 0) or 0)
+    if uncovered > 0:
+        defer_price = float(realized_by_h[max(available_h)]) if available_h else float(spot_price)
+        total += uncovered * defer_price
     return total
 
 
@@ -630,12 +638,21 @@ def run_backtest(
         len(eval_indices), start_idx, eff_step, c,
     )
 
+    # ---- PSY critical values: asymptotic (fast, opt-in) or bootstrap+cache ----
+    # use_asymptotic_psy flips a module-level runtime switch so the PER-WINDOW
+    # psy_test() calls (reached deep inside run_decision_agent -> regime
+    # enhancer) skip the O(n_simulations * T^2) bootstrap. Reset in finally so
+    # the switch never leaks to other code in the same process. Default
+    # (use_asymptotic_psy=False) keeps the original bootstrap+cache behaviour.
+    from .enhancement import psy_bubble as _psy
+    if use_asymptotic_psy:
+        _psy.set_runtime_asymptotic(True)
+
     # ---- Pre-compute PSY critical values for all window sizes ----
     if not use_asymptotic_psy:
         from .enhancement.psy_bubble import precompute_critical_values, PSY_N_SIMULATIONS
         try:
             T_values = [idx + 1 for idx in eval_indices]
-            min_win_psy = None  # let psy_test() default it
             n_sim = psy_n_simulations or PSY_N_SIMULATIONS
             logger.info(
                 "Backtest: pre-computing PSY critical values for %d T values "
@@ -687,9 +704,6 @@ def run_backtest(
         hist_start = max(0, eval_idx - eff_warmup)
         # Full history for PSY bubble detection (Friedrich et al. 2019 needs long lookback)
         hist_prices = [prices[d] for d in sorted_dates[:eval_idx + 1]]
-
-        # Trend from trailing data
-        trend = _determine_trend(hist_prices)
 
         # Build regime monitor from historical data
         regime_monitor = _build_regime_monitor([prices[d] for d in sorted_dates[hist_start:eval_idx + 1]])
@@ -867,6 +881,10 @@ def run_backtest(
 
         result.windows.append(window)
 
+    # Reset the opt-in runtime PSY switch so it never leaks past this call.
+    if use_asymptotic_psy:
+        _psy.set_runtime_asymptotic(False)
+
     # ---- Aggregate ----
     result.total_windows = len(result.windows)
     if result.total_windows == 0:
@@ -977,7 +995,6 @@ def format_trace_report(bt: BacktestResult, max_rows: Optional[int] = None) -> s
         )
 
     # Summary stats: layer-firing rates and trend guard frequency
-    n = len(rows)
     n_with_trace = sum(1 for w in rows if w.trace is not None)
     if n_with_trace:
         n_tg = sum(1 for w in rows if w.trace and w.trace.trend_guard_active)

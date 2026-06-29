@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carbonedge"
+version = "0.1.0"
+description = "EUA carbon-procurement decision platform (5-layer enhancement + CVaR optimizer)"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+# Both top-level packages are made importable so the API (`from src...`) and the
+# engine (`from carbonedge...`) resolve after `pip install -e .` regardless of the
+# process working directory — the previous layout only worked by cwd accident.
+[tool.setuptools.packages.find]
+include = ["carbonedge*", "src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["carbonedge/tests"]
+addopts = "-q"

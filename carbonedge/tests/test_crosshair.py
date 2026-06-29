@@ -96,8 +96,8 @@ def _driver_bias_always_in_range(
     coal_monthly_return: float, energy_monthly_return: float, gas_ratio: float
 ) -> bool:
     """Postcondition: driver bias clamped to [-0.5, 0.5]"""
-    from carbonedge.enhancement.driver_filter import DriverFilter, BIAS_FRONT_LOAD, BIAS_BACK_LOAD
-    from carbonedge.fundamental.driver_monitor import DriverMonitor, DriverState
+    from carbonedge.enhancement.driver_filter import DriverFilter
+    from carbonedge.fundamental.driver_monitor import DriverMonitor
     # Clamp inputs to realistic ranges for symbolic exploration
     if abs(coal_monthly_return) > 2.0 or abs(energy_monthly_return) > 2.0:
         return True
@@ -114,7 +114,7 @@ def _driver_bias_always_in_range(
     coal_price = 100 * (1 + coal_monthly_return)
     energy_idx = 1500 * (1 + energy_monthly_return)
     gas_price = coal_price * gas_ratio
-    state = monitor.update(
+    monitor.update(
         date="2025-01-01", coal_price=coal_price,
         energy_index=energy_idx, gas_price=gas_price,
     )

@@ -13,7 +13,7 @@ def eua_prices() -> dict:
 
 
 @router.get("/futures")
-def futures(limit: int = Query(500, ge=0)) -> dict:
+def futures(limit: int = Query(500, ge=1, le=5000)) -> dict:
     return market_service.get_futures(limit=limit)
 
 

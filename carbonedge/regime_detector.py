@@ -151,6 +151,13 @@ class FocusDetector:
     def statistic(self) -> float:
         return self._last_statistic
 
+    @property
+    def available(self) -> bool:
+        """True if the changepoint_online (FOCuS) backend is installed and
+        active. When False, FOCuS never fires, so the RED/FREEZE regime path
+        (which requires a FOCuS-driven structural break) is unreachable."""
+        return self._np_focus is not None
+
 
 # ---------------------------------------------------------------------------
 # Layer 2: CUSUM on forecast residuals
@@ -361,6 +368,12 @@ class RegimeMonitor:
     @property
     def status_history(self) -> List[RegimeStatus]:
         return list(self._status_history)
+
+    @property
+    def focus_available(self) -> bool:
+        """Whether the FOCuS backend (changepoint_online) is active. When
+        False, RED/FREEZE is unreachable -- surfaced on RegimeBand."""
+        return self.focus.available
 
     @property
     def alert_level(self) -> str:

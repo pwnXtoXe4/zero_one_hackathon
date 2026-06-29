@@ -19,6 +19,8 @@ import { ExecutionTimeline } from '@/components/ExecutionTimeline'
 import { TimingLadder } from '@/components/TimingLadder'
 import { SmartMatchFeed } from '@/components/SmartMatchFeed'
 import { OrderBook } from '@/components/OrderBook'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { SourceBadge } from '@/components/StatusBadges'
 
 function Splash() {
   return (
@@ -32,7 +34,7 @@ function Splash() {
 }
 
 function Dashboard() {
-  const { firmId, scenario, shockActive } = useScenario()
+  const { firmId, scenario, shockActive, setLivePosition } = useScenario()
   const [view, setView] = useState<View | null>(null)
   const [history, setHistory] = useState<HistoryPoint[]>([])
   const [outlook, setOutlook] = useState<EmissionsOutlook | null>(null)
@@ -55,11 +57,16 @@ function Dashboard() {
 
   useEffect(() => {
     let on = true
-    api.getView(firmId, scenario).then((v) => on && setView(v))
+    api.getView(firmId, scenario).then((v) => {
+      if (!on) return
+      setView(v)
+      // Publish the live position so the TopBar selector matches the live view.
+      setLivePosition(v.position)
+    })
     return () => {
       on = false
     }
-  }, [firmId, scenario])
+  }, [firmId, scenario, setLivePosition])
 
   return (
     <div className="grid-overlay min-h-screen">
@@ -69,6 +76,9 @@ function Dashboard() {
         {view && <ShockDelta diff={view.diff} active={shockActive} />}
 
         <main className="mx-auto max-w-[1500px] px-6 py-6">
+          <div className="mb-4 flex items-center justify-end gap-2">
+            <SourceBadge src={src} />
+          </div>
           {!view || !history.length || !outlook ? (
             <Splash />
           ) : (
@@ -130,13 +140,21 @@ function Dashboard() {
             </div>
           )}
 
-          <footer className="mt-8 flex items-center justify-between border-t border-border/60 pt-4 text-[11px] text-muted">
-            <span>
-              <span className="font-semibold text-signal">● Live backend</span> · real EUA prices ·{' '}
-              {src.forecastMode === 'fallback'
-                ? 'price forecast: deterministic fallback (Sybilion cache empty)'
-                : 'Sybilion forecast (cache)'}{' '}
-              · engine-routed plan · real EEX 2026 auction calendar · counterparties simulated
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4 text-[11px] text-muted">
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <SourceBadge src={src} />
+              <span>
+                {src.source === 'live'
+                  ? src.forecastMode === 'live'
+                    ? '· fresh Sybilion forecast · engine-routed plan'
+                    : src.forecastMode === 'cache'
+                      ? '· Sybilion forecast from cache (may be stale) · engine-routed plan'
+                      : '· deterministic fallback forecast (Sybilion cache empty) · engine-routed plan'
+                  : `· offline mock data${src.reason ? ` (${src.reason})` : ''}`}
+                {src.historyMock && ' · EUA price history: mock'}
+                {src.outlookMock && ' · emissions outlook: mock'}
+                {' '}· counterparties &amp; order book simulated
+              </span>
             </span>
             <span>Forecasts powered by the Sybilion probabilistic API</span>
           </footer>
@@ -148,8 +166,10 @@ function Dashboard() {
 
 export default function App() {
   return (
-    <ScenarioProvider>
-      <Dashboard />
-    </ScenarioProvider>
+    <ErrorBoundary>
+      <ScenarioProvider>
+        <Dashboard />
+      </ScenarioProvider>
+    </ErrorBoundary>
   )
 }

@@ -1,4 +1,5 @@
 import { Card, CHANNEL_COLOR, CHANNEL_LABEL } from './primitives'
+import { IllustrativeBadge, anyIllustrative } from './StatusBadges'
 import type { ChannelOption, Scenario } from '@/data/types'
 import { cn, tons } from '@/lib/utils'
 
@@ -10,7 +11,10 @@ export function ChannelRouter({ channels, scenario }: { channels: ChannelOption[
     <Card className="bg-[#F6FCF9]" style={{ '--card-accent': '#009B72' } as React.CSSProperties}>
       <div className="mb-1 flex items-center justify-between">
         <span className="label">Channel router · where to buy</span>
-        <span className="chip">{routed} routed</span>
+        <div className="flex items-center gap-1.5">
+          {anyIllustrative(channels) && <IllustrativeBadge provenance={channels.find((c) => c.illustrative)?.provenance} />}
+          <span className="chip">{routed} routed</span>
+        </div>
       </div>
 
 

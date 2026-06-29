@@ -1,9 +1,10 @@
 """
 CarbonEdge -- Decision Agent v2
 
-The agent consumes Sybilion's forecast, enhances it through 4 layers
-(regime, EPU, drivers, structural context), then produces a concrete
-procurement plan via CVaR optimization or ladder heuristics.
+The agent consumes Sybilion's forecast, enhances it through a set of
+CONDITIONALLY-ACTIVE layers (regime, EPU, drivers, structural context,
+demand), then produces a concrete procurement plan via CVaR optimization or
+ladder heuristics.
 
 ARCHITECTURE:
   Sybilion forecast
@@ -16,6 +17,16 @@ ARCHITECTURE:
 
 The fundamental model provides STRUCTURAL CONTEXT only — it does NOT
 produce a competing forecast. All signals enhance Sybilion's bands.
+
+LAYER HONESTY: not every layer runs on every call. Layers whose inputs are
+absent (e.g. the production bridge calls run_decision_agent WITHOUT
+fundamental_model or driver_monitor, so the structural and driver layers are
+INACTIVE) or which fell back to stale/degraded data must not silently behave
+as if they ran on live data. Per-layer state is recorded in
+EnhancedDecision.layer_status (values: "live", "neutral", "fallback",
+"inactive", "error:<msg>"). compute_layer_composite() and derive_constraints()
+ONLY count layers whose status is "live" or "neutral"; non-live layers are
+ignored so a degraded signal cannot drive an allocation bet.
 """
 
 import logging
@@ -25,9 +36,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from .config import CARBON_EXPOSURE, COMPANY_PROFILE
 from .enhancement.demand_signal import DemandSignal, DemandState
-from .enhancement.company_risk import CompanyRiskLayer, CompanyRiskProfile
+from .enhancement.company_risk import CompanyRiskProfile
 from .enhancement.driver_filter import DriverBias, DriverFilter
 from .enhancement.epu_modulator import EpuModulator, EpuState
 from .enhancement.regime_enhancer import RegimeBand, get_confidence_multiplier
@@ -80,6 +90,12 @@ class EnhancedDecision:
     demand: Optional[DemandState] = None
     risk_profile: Optional[CompanyRiskProfile] = None
 
+    # Per-layer status so the engine never presents an inactive/degraded layer
+    # as if it ran on live data. Keys: 'regime', 'epu', 'driver', 'structural',
+    # 'demand'. Values: 'live' | 'neutral' | 'fallback' | 'inactive' |
+    # 'error:<short msg>'. (#4)
+    layer_status: Dict[str, str] = field(default_factory=dict)
+
 
 # ---------------------------------------------------------------------------
 # Enhancement pipeline
@@ -93,12 +109,19 @@ def build_enhancement_pipeline(
     fundamental_model: Optional[FundamentalModel],
     driver_monitor: Optional[DriverMonitor],
     evaluation_date: str = "",
-) -> Tuple[RegimeBand, Optional[EpuState], DriverBias, Optional[StructuralBackdrop], Optional[DemandState]]:
+) -> Tuple[RegimeBand, Optional[EpuState], DriverBias, Optional[StructuralBackdrop], Optional[DemandState], Dict[str, str]]:
     """
-    Run all 4 enhancement modules and return their state.
+    Run the conditionally-active enhancement modules and return their state.
     None of these produce a competing forecast — they adjust bands.
+
+    Returns a 6-tuple: (regime, epu, driver_bias, structural, demand, layer_status).
+    `layer_status` maps each layer name to one of "live" / "neutral" /
+    "fallback" / "inactive" / "error:<msg>" so downstream code can ignore
+    layers that did not run on live data. (#4)
+
     evaluation_date: YYYY-MM-DD for backtest reproducibility. Falls back to current month.
     """
+    layer_status: Dict[str, str] = {}
 
     logger.debug(
         "build_enhancement_pipeline: regime_monitor=%s history=%d, hist_prices=%d, "
@@ -115,11 +138,18 @@ def build_enhancement_pipeline(
     regime_status = None
     if regime_monitor is not None and regime_monitor._status_history:
         regime_status = regime_monitor._status_history[-1]
-    regime = get_confidence_multiplier(regime_status, historical_prices)
+    focus_available = regime_monitor.focus_available if regime_monitor is not None else False
+    regime = get_confidence_multiplier(
+        regime_status, historical_prices, focus_available=focus_available,
+    )
+    # Regime ran on a real status -> "live"; defaulted to YELLOW because no
+    # monitor/status was available -> "neutral" (genuinely neutral default).
+    layer_status["regime"] = "live" if regime_status is not None else "neutral"
     logger.info(
-        "Regime layer: level=%s mult=%.2fx focus=%s cusum=%s bubble=%s",
+        "Regime layer: level=%s mult=%.2fx focus=%s cusum=%s bubble=%s focus_available=%s status=%s",
         regime.level, regime.multiplier,
         regime.focus_triggered, regime.cusum_triggered, regime.bubble_risk,
+        focus_available, layer_status["regime"],
     )
 
     # 2. EPU volatility
@@ -131,13 +161,18 @@ def build_enhancement_pipeline(
         else:
             date_key = f"{datetime.now().year}-{datetime.now().month:02d}-01"
         epu = epu_mod.evaluate(date_key)
+        # "fallback" when the modulator substituted an older month (stale data);
+        # otherwise "live".
+        layer_status["epu"] = "fallback" if getattr(epu, "stale", False) else "live"
         logger.info(
-            "EPU layer: date=%s value=%.0f level=%s mult=%.2fx z=%.2f spike=%s",
-            date_key, epu.epu_value, epu.level,
+            "EPU layer: date=%s value=%.0f level=%s mult=%.2fx z=%.2f spike=%s stale=%s status=%s",
+            epu.date, epu.epu_value, epu.level,
             epu.volatility_multiplier, epu.z_score, epu.spike,
+            getattr(epu, "stale", False), layer_status["epu"],
         )
     except (KeyError, ValueError, FileNotFoundError) as e:
         logger.warning("EPU modulator evaluation failed: %s", e)
+        layer_status["epu"] = f"error:{type(e).__name__}"
         import warnings
         warnings.warn(f"EPU modulator evaluation failed: {e}")
 
@@ -145,21 +180,27 @@ def build_enhancement_pipeline(
     if driver_monitor and driver_monitor.latest:
         driver_filter = DriverFilter(driver_monitor)
         driver_bias = driver_filter.evaluate()
+        layer_status["driver"] = "live"
         logger.info(
-            "Driver layer: signal=%s bias=%+.2f coal_up=%s energy_up=%s fuel_switch_bearish=%s",
+            "Driver layer: signal=%s bias=%+.2f coal_up=%s energy_up=%s fuel_switch_bearish=%s status=live",
             driver_bias.signal, driver_bias.bias,
             driver_bias.coal_rising, driver_bias.energy_rising,
             driver_bias.fuel_switch_bearish,
         )
     else:
+        # No driver_monitor (the production bridge does not pass one) -> the
+        # layer did NOT run. Mark it INACTIVE (not a genuine neutral reading) so
+        # the composite/constraints ignore it instead of treating the synthetic
+        # NEUTRAL as a real signal. (#4)
         driver_bias = DriverBias(
             bias=0.0, signal="NEUTRAL",
             coal_rising=False, energy_rising=False,
             fuel_switch_bearish=False,
-            reasoning="Driver monitor inactive. Using neutral allocation.",
+            reasoning="Driver monitor inactive (no input provided). No driver signal.",
         )
+        layer_status["driver"] = "inactive"
         logger.warning(
-            "Driver layer inactive: monitor=%s, latest=%s -> NEUTRAL bias",
+            "Driver layer inactive: monitor=%s, latest=%s -> status=inactive",
             "present" if driver_monitor else "missing",
             "yes" if driver_monitor and driver_monitor.latest else "no",
         )
@@ -174,42 +215,63 @@ def build_enhancement_pipeline(
             else:
                 eval_year = datetime.now().year
             structural = ctx.evaluate(year=eval_year)
+            layer_status["structural"] = "live"
             logger.info(
-                "Structural layer: year=%d signal=%s cap=%.0fMt ems=%.0fMt balance=%+.0fMt inflection=%s",
+                "Structural layer: year=%d signal=%s cap=%.0fMt ems=%.0fMt balance=%+.0fMt inflection=%s status=live",
                 eval_year, structural.signal,
                 structural.cap_mt, structural.emissions_mt,
                 structural.balance_mt, structural.surplus_to_shortage_year,
             )
         except (ValueError, KeyError) as e:
             logger.warning("Structural context evaluation failed: %s", e)
+            layer_status["structural"] = f"error:{type(e).__name__}"
             import warnings
             warnings.warn(f"Structural context evaluation failed: {e}")
     else:
-        logger.debug("Structural layer skipped: no fundamental model provided.")
+        # No fundamental_model (the production bridge does not pass one) -> the
+        # layer is INACTIVE rather than silently None/neutral. (#4)
+        layer_status["structural"] = "inactive"
+        logger.debug("Structural layer skipped: no fundamental model provided. status=inactive")
 
     # 5. Industrial demand signal
     demand = None
     try:
         demand_signal = DemandSignal()
-        demand = demand_signal.evaluate()
-        logger.info("Demand layer: composite=%.1f YoY=%+.1f%% pressure=%.2f divergence=%.2f",
+        # Thread evaluation_date so the demand index is sliced to dates <= as_of
+        # (no look-ahead in backtests). None = latest month for live use. (#7)
+        demand = demand_signal.evaluate(as_of=evaluation_date or None)
+        # "neutral" when the signal is genuinely neutral; "live" otherwise.
+        layer_status["demand"] = "neutral" if demand.signal == "NEUTRAL" else "live"
+        logger.info("Demand layer: composite=%.1f YoY=%+.1f%% pressure=%.2f divergence=%.2f status=%s",
             demand.composite_index, demand.composite_yoy_change_pct,
-            demand.demand_pressure, demand.sector_divergence)
+            demand.demand_pressure, demand.sector_divergence, layer_status["demand"])
     except Exception as e:
         logger.warning("Demand signal evaluation failed: %s", e)
+        layer_status["demand"] = f"error:{type(e).__name__}"
 
-    return regime, epu, driver_bias, structural, demand
+    return regime, epu, driver_bias, structural, demand, layer_status
 
 
 # ---------------------------------------------------------------------------
 # Layer-driven allocation constraints
 # ---------------------------------------------------------------------------
 
+def _layer_counts(layer_status: Optional[Dict[str, str]], name: str) -> bool:
+    """A layer's signal is only counted when its status is 'live' or 'neutral'.
+    A 'fallback' / 'inactive' / 'error:*' layer must not drive an allocation
+    bet (#5). When layer_status is None (legacy callers), default to counting
+    the layer to preserve old behaviour."""
+    if layer_status is None:
+        return True
+    return layer_status.get(name) in ("live", "neutral")
+
+
 def compute_layer_composite(
     structural: Optional[StructuralBackdrop],
     driver_bias: DriverBias,
     epu: Optional[EpuState],
     demand: Optional[DemandState],
+    layer_status: Optional[Dict[str, str]] = None,
 ) -> float:
     """Aggregate enhancement-layer signals into a single signed composite
     confidence score in [-1, +1].
@@ -217,25 +279,35 @@ def compute_layer_composite(
     Positive  -> BULLISH (forwards expensive, lock in now / front-load).
     Negative  -> BEARISH (forwards cheaper, defer / back-load).
 
+    Only layers whose status is "live" or "neutral" are counted; a "fallback"
+    (e.g. stale EPU) / "inactive" / "error" layer is IGNORED so a degraded
+    signal cannot push a high-conviction bet (#5).
+
     Weights reflect each layer's empirical reliability per the cited papers:
       structural (Bastianin 2024) 40%, driver (Maciejowski-Leonelli 2025) 30%,
-      demand (Bastianin 2024 §5.3) 20%, EPU (Dai 2020) 10%. The weights are
-      paper-priority -- not fit to this dataset -- but they do reflect a
-      bias toward the slower-moving fundamental signal over the noisier
-      sentiment ones.
+      demand (Bastianin 2024 §5.3) 20%. The weights are paper-priority -- not
+      fit to this dataset -- but they do reflect a bias toward the slower-moving
+      fundamental signal over the noisier sentiment ones.
 
-    The compound effect: when 3-4 layers agree, composite saturates near
+    NOTE on EPU (#9): EPU is intentionally NOT a composite contributor. EPU is a
+    volatility signal (Dai 2020 is about volatility, not direction) and already
+    enters via the sigma widening (volatility_multiplier) and the
+    derive_constraints() min-spot floor. Adding a +0.7 directional term here, on
+    top of the historical +3% mean shift and the 30% spot floor, triple-counted
+    one signal in three independent "buy now" channels. We keep the
+    volatility/sigma + constraint path and drop the composite contribution.
+
+    The compound effect: when the counted layers agree, composite saturates near
     +/-1 and downstream rules can take a high-conviction directional bet.
-    When layers disagree, composite stays near 0 and the agent falls back
-    to the plain CVaR optimum (i.e. behaves like the no-layer baseline).
+    When layers disagree (or are not counted), composite stays near 0 and the
+    agent falls back to the plain CVaR optimum (the no-layer baseline).
     """
     parts: List[Tuple[float, float]] = []  # (value, weight)
-    if structural is not None:
+    if structural is not None and _layer_counts(layer_status, "structural"):
         parts.append((float(structural.tightening_score), 0.40))
-    parts.append((float(driver_bias.bias), 0.30))
-    if epu is not None and epu.spike:
-        parts.append((+0.7, 0.10))  # EPU spike -> bullish lock-in
-    if demand is not None:
+    if _layer_counts(layer_status, "driver"):
+        parts.append((float(driver_bias.bias), 0.30))
+    if demand is not None and _layer_counts(layer_status, "demand"):
         parts.append((float(demand.demand_pressure), 0.20))
     if not parts:
         return 0.0
@@ -275,17 +347,26 @@ def apply_composite_override(
             cons.binding_reasons.append(
                 f"composite={composite:+.2f} MEDIUM BULL -> require 40% at spot"
             )
-    elif composite < -0.50 and not trend_guard_active:
-        if 0.10 < cons.max_spot_fraction:
-            cons.max_spot_fraction = 0.10
+    # ---- BEAR branches (#10): symmetric trend guard ----
+    # The trend guard no longer ZEROES the bear branch; instead it ATTENUATES
+    # it. In an uptrend we relax the spot cap (let more spot through) rather
+    # than removing the back-load signal entirely, so the bear view is
+    # down-weighted but not silenced.
+    elif composite < -0.50:
+        cap = 0.30 if trend_guard_active else 0.10  # attenuated cap in an uptrend
+        if cap < cons.max_spot_fraction:
+            cons.max_spot_fraction = cap
+            tag = " (attenuated: trend guard)" if trend_guard_active else ""
             cons.binding_reasons.append(
-                f"composite={composite:+.2f} HIGH-CONVICTION BEAR -> cap spot at 10%"
+                f"composite={composite:+.2f} HIGH-CONVICTION BEAR -> cap spot at {int(cap*100)}%{tag}"
             )
-    elif composite < -0.25 and not trend_guard_active:
-        if 0.30 < cons.max_spot_fraction:
-            cons.max_spot_fraction = 0.30
+    elif composite < -0.25:
+        cap = 0.50 if trend_guard_active else 0.30  # attenuated cap in an uptrend
+        if cap < cons.max_spot_fraction:
+            cons.max_spot_fraction = cap
+            tag = " (attenuated: trend guard)" if trend_guard_active else ""
             cons.binding_reasons.append(
-                f"composite={composite:+.2f} MEDIUM BEAR -> cap spot at 30%"
+                f"composite={composite:+.2f} MEDIUM BEAR -> cap spot at {int(cap*100)}%{tag}"
             )
     return cons
 
@@ -296,12 +377,17 @@ def derive_constraints(
     driver_bias: DriverBias,
     structural: Optional[StructuralBackdrop],
     demand: Optional[DemandState] = None,
+    layer_status: Optional[Dict[str, str]] = None,
 ) -> AllocationConstraints:
     """Translate enhancement-layer state into hard allocation bounds.
 
     Grounded in the cited papers — each bound has a single paper citation as
     rationale so the constraint is traceable. The optimizer enforces these
     via SLSQP; the rationale strings show up in the procurement plan reason.
+
+    Only layers whose status is "live"/"neutral" contribute a constraint; a
+    "fallback" (stale) / "inactive" / "error" layer is ignored (#5) so a
+    degraded EPU spike cannot force a 30% spot floor.
 
     Directionality convention:
       - "BUY" / spike  -> require some near-term lock-in (raise min_spot)
@@ -313,7 +399,7 @@ def derive_constraints(
     c = AllocationConstraints()
 
     # --- Structural (Bastianin et al. 2024 -- shortage premium) ---
-    if structural is not None:
+    if structural is not None and _layer_counts(layer_status, "structural"):
         if structural.signal == "BUY" and structural.tightening_score > 0.3:
             c.min_spot_fraction = max(c.min_spot_fraction, 0.30)
             c.binding_reasons.append(
@@ -329,7 +415,10 @@ def derive_constraints(
             )
 
     # --- EPU (Dai et al. 2020 -- spike accelerates purchases) ---
-    if epu is not None:
+    # This is the SINGLE channel for the EPU spike (#9): the constraint floor +
+    # the sigma widening. The old composite +0.7 and the +3% mean shift are
+    # removed so EPU is not triple-counted. A stale/fallback EPU is ignored.
+    if epu is not None and _layer_counts(layer_status, "epu"):
         if epu.spike:
             c.min_spot_fraction = max(c.min_spot_fraction, 0.30)
             c.binding_reasons.append(
@@ -344,18 +433,19 @@ def derive_constraints(
             )
 
     # --- Drivers (Maciejowski & Leonelli 2025 -- coal/energy) ---
-    if driver_bias.signal == "BUY" and driver_bias.bias > 0.30:
-        c.max_back_fraction = min(c.max_back_fraction, 0.30)
-        c.binding_reasons.append(
-            f"Maciejowski-Leonelli 2025 drivers bullish (bias={driver_bias.bias:+.2f}) "
-            f"-> cap back-load @30%"
-        )
-    elif driver_bias.signal == "DEFER" and driver_bias.bias < -0.30:
-        c.max_spot_fraction = min(c.max_spot_fraction, 0.50)
-        c.binding_reasons.append(
-            f"Maciejowski-Leonelli 2025 drivers bearish (bias={driver_bias.bias:+.2f}) "
-            f"-> cap spot @50%"
-        )
+    if _layer_counts(layer_status, "driver"):
+        if driver_bias.signal == "BUY" and driver_bias.bias > 0.30:
+            c.max_back_fraction = min(c.max_back_fraction, 0.30)
+            c.binding_reasons.append(
+                f"Maciejowski-Leonelli 2025 drivers bullish (bias={driver_bias.bias:+.2f}) "
+                f"-> cap back-load @30%"
+            )
+        elif driver_bias.signal == "DEFER" and driver_bias.bias < -0.30:
+            c.max_spot_fraction = min(c.max_spot_fraction, 0.50)
+            c.binding_reasons.append(
+                f"Maciejowski-Leonelli 2025 drivers bearish (bias={driver_bias.bias:+.2f}) "
+                f"-> cap spot @50%"
+            )
 
     # --- Regime / structural break (Friedrich 2019) ---
     if regime.level == "YELLOW":
@@ -379,6 +469,11 @@ def _trailing_return(historical_prices: Optional[List[float]], months: int = 6) 
         return None
     p_then = historical_prices[-(months + 1)]
     p_now = historical_prices[-1]
+    # NaN/inf guard (#16): a NaN price passes the `<= 0` check (NaN comparisons
+    # are False) and would otherwise yield a NaN log-return that silently
+    # disables the trend guard. Reject non-finite prices explicitly.
+    if not (np.isfinite(p_then) and np.isfinite(p_now)):
+        return None
     if p_then <= 0 or p_now <= 0:
         return None
     return float(np.log(p_now / p_then))
@@ -404,10 +499,14 @@ def make_procurement_decision(
     demand: Optional[DemandState] = None,
     risk_profile: Optional[CompanyRiskProfile] = None,
     historical_prices: Optional[List[float]] = None,
+    layer_status: Optional[Dict[str, str]] = None,
 ) -> ProcurementPlan:
     """
     Convert enhanced forecast bands into a procurement plan.
     Uses CVaR optimizer; falls back to ladder heuristics if insufficient data.
+
+    layer_status (#5): per-layer status dict; only "live"/"neutral" layers
+    drive the composite and the allocation constraints.
     """
     logger.debug(
         "make_procurement_decision: %d forecast horizons, allowances=%d, "
@@ -442,6 +541,8 @@ def make_procurement_decision(
             worst_case_savings=-allowances_needed * current_price * 0.1,
             strategy="LUMP_SUM",
             reasoning="No forecast available. Buying all now at spot as emergency measure.",
+            tons_required=allowances_needed,
+            diagnostics={"solver": "no-forecast-lump-sum"},
         )
 
     # Extract mean and sigma from Sybilion forecast
@@ -502,27 +603,36 @@ def make_procurement_decision(
         driver_shift, structural_shift, demand_shift_val, mean_shift,
     )
 
-    # ---- Trend guard: don't fight a creeping uptrend ----
-    # If trailing 6-month return is positive enough, suppress any DEFER-
-    # direction nudge. We clamp the mean_shift to be non-negative and also
-    # neutralise per-component DEFER bias so derive_constraints() sees
-    # neutral signals further down.
+    # ---- Trend guard: don't blindly fight a creeping uptrend (#10) ----
+    # SYMMETRIC version: in a positively-trending market we DAMPEN (halve) the
+    # DEFER-direction signals rather than ZEROING them. The bear branch stays
+    # available but attenuated, so a genuine back-load signal is reduced, not
+    # silenced -- removing the structural "buy now" bias the old one-sided guard
+    # baked in. Whenever the guard fires we record a disclosure so the lean is
+    # visible in plan.reasoning / alerts, not hidden.
+    TREND_GUARD_DAMPEN = 0.5  # halve DEFER-direction signals
+    trend_disclosure: Optional[str] = None
     trend_log_ret = _trailing_return(historical_prices, months=6)
     trend_guard_active = (
         trend_log_ret is not None and trend_log_ret > TREND_GUARD_LOG_RETURN
     )
     if trend_guard_active:
+        trend_disclosure = (
+            f"Trend guard active (6m return {trend_log_ret * 100:+.1f}%): "
+            f"defer signals down-weighted x{TREND_GUARD_DAMPEN:g}."
+        )
         if mean_shift < 0:
             logger.info(
-                "Trend guard active (6mo log-ret=%+.3f > %.2f): clamping mean_shift "
-                "from %+.3f to 0",
-                trend_log_ret, TREND_GUARD_LOG_RETURN, mean_shift,
+                "Trend guard active (6mo log-ret=%+.3f > %.2f): dampening negative "
+                "mean_shift %+.3f x%g",
+                trend_log_ret, TREND_GUARD_LOG_RETURN, mean_shift, TREND_GUARD_DAMPEN,
             )
-            mean_shift = 0.0
-        # Also override structural/driver DEFER signals to HOLD so the
-        # downstream constraint builder doesn't cap spot in an uptrend.
+            mean_shift *= TREND_GUARD_DAMPEN
+        # Attenuate (do NOT erase) a structural DEFER: halve its tightening
+        # magnitude but keep the DEFER signal so derive_constraints still applies
+        # an attenuated bear cap.
         if structural is not None and structural.signal == "DEFER":
-            logger.info("Trend guard: overriding structural DEFER -> HOLD")
+            logger.info("Trend guard: dampening structural DEFER (tighten x%g)", TREND_GUARD_DAMPEN)
             from .enhancement.structural_context import StructuralBackdrop as _SB
             structural = _SB(
                 balance_mt=structural.balance_mt,
@@ -532,22 +642,27 @@ def make_procurement_decision(
                 msr_release_mt=structural.msr_release_mt,
                 annual_cap_decline_mt_per_year=structural.annual_cap_decline_mt_per_year,
                 surplus_to_shortage_year=structural.surplus_to_shortage_year,
-                signal="HOLD",
-                tightening_score=max(0.0, structural.tightening_score),
-                narrative=structural.narrative + " [Trend guard active: DEFER suppressed]",
+                signal=structural.signal,  # keep DEFER, just attenuated
+                tightening_score=structural.tightening_score * TREND_GUARD_DAMPEN,
+                narrative=structural.narrative + " [Trend guard: DEFER down-weighted, not suppressed]",
             )
+        # Attenuate (do NOT erase) a driver DEFER: halve the bearish bias but
+        # keep the DEFER signal available.
         if driver_bias.signal == "DEFER":
-            logger.info("Trend guard: overriding driver DEFER -> NEUTRAL")
+            logger.info("Trend guard: dampening driver DEFER (bias x%g)", TREND_GUARD_DAMPEN)
             driver_bias = DriverBias(
-                bias=max(0.0, driver_bias.bias),
-                signal="NEUTRAL",
+                bias=driver_bias.bias * TREND_GUARD_DAMPEN,
+                signal=driver_bias.signal,  # keep DEFER, just attenuated
                 coal_rising=driver_bias.coal_rising,
                 energy_rising=driver_bias.energy_rising,
-                fuel_switch_bearish=False,
-                reasoning=driver_bias.reasoning + " [Trend guard: DEFER suppressed]",
+                fuel_switch_bearish=driver_bias.fuel_switch_bearish,
+                reasoning=driver_bias.reasoning + " [Trend guard: DEFER down-weighted, not suppressed]",
             )
 
-    # Apply the mean shift to the forecast going into the optimizer
+    # Apply the mean shift to the forecast going into the optimizer.
+    # IMPORTANT (#2): keep the UNSHIFTED `forecast_mean` intact -- it is used
+    # later to RE-PRICE the chosen plan at the honest Sybilion mean. The shifted
+    # mean is only what the optimizer searches over.
     shifted_mean = {h: v * (1.0 + mean_shift) for h, v in forecast_mean.items()}
 
     # Use the driver bias as a soft prior for the optimizer's initial guess.
@@ -555,33 +670,52 @@ def make_procurement_decision(
     # CVaR objective has multiple near-optimal solutions.
     front_load = float(np.clip(driver_bias.bias + 0.5 * structural_shift, -0.5, 0.5))
 
-    # EPU spike: nudge mean upward (lock in before vol surge) per Dai et al.
-    # Magnitude: 3% reflects the empirical EPU-on-EUA effect at 1-2sigma shock
-    # in the Dai 2020 GARCH-MIDAS specification.
-    if epu and epu.spike:
-        logger.info("EPU spike: shifting forecast mean +3%% (z=%.2f)", epu.z_score)
-        shifted_mean = {h: v * 1.03 for h, v in shifted_mean.items()}
+    # EPU spike (#9): NO mean shift. The EPU spike enters through ONE channel
+    # only -- the volatility/sigma widening + the derive_constraints min-spot
+    # floor (Dai 2020 is about volatility, not direction). The previous +3% mean
+    # shift here was removed to stop EPU being triple-counted (composite +0.7,
+    # +3% mean shift, 30% spot floor). See compute_layer_composite docstring.
 
     # Regime RED: structural break → emergency freeze, skip optimization.
     if regime.level == "RED":
         logger.warning("Regime RED -> FREEZE (25%% lump at spot)")
+        # FREEZE buys ONLY 25% now and defers the remaining 75%. The plan must
+        # report what it actually does -- not pretend it covers the full
+        # obligation, and never book the cost of the UNBOUGHT 75% as "savings".
+        # (#1)
+        bought_tons = int(allowances_needed * 0.25)
+        uncovered = allowances_needed - bought_tons          # the deferred 75%
+        bought_cost = bought_tons * current_price
+        deferred_liability = uncovered * current_price       # still owed, NOT saved
         return ProcurementPlan(
-            total_tons=allowances_needed,
+            # total_tons = tons ACTUALLY PURCHASED (not the full obligation).
+            total_tons=bought_tons,
             windows=[PurchaseWindow(
-                horizon=1, label="NOW", tons=int(allowances_needed * 0.25),
+                horizon=1, label="NOW", tons=bought_tons,
                 expected_price=current_price,
                 price_low=current_price * 0.8,
                 price_high=current_price * 1.5,
-                cost_expected=int(allowances_needed * 0.25) * current_price,
-                cost_worst_case=int(allowances_needed * 0.25) * current_price * 1.5,
+                cost_expected=bought_cost,
+                cost_worst_case=bought_cost * 1.5,
             )],
-            total_cost_expected=int(allowances_needed * 0.25) * current_price,
-            total_cost_worst_case=int(allowances_needed * 0.25) * current_price * 1.5,
+            total_cost_expected=bought_cost,
+            total_cost_worst_case=bought_cost * 1.5,
             cost_if_all_now=allowances_needed * current_price,
-            expected_savings=allowances_needed * current_price - int(allowances_needed * 0.25) * current_price,
-            worst_case_savings=allowances_needed * current_price - int(allowances_needed * 0.25) * current_price * 1.5,
+            # FREEZE is a risk-management hold, not a savings play. The unbought
+            # 75% is a deferred LIABILITY, so savings are exactly zero.
+            expected_savings=0.0,
+            worst_case_savings=0.0,
             strategy="FREEZE",
-            reasoning="REGIME RED: Minimal purchase to cover compliance. Freeze remaining until regime clears.",
+            reasoning=(
+                f"REGIME RED: buy {bought_tons:,} t now (25%) to cover immediate "
+                f"compliance; freeze the rest until the regime clears. "
+                f"{uncovered:,} t of mandatory compliance remain UNCOVERED — "
+                f"deferred, not saved (deferred liability "
+                f"~EUR{deferred_liability:,.0f} at the current price)."
+            ),
+            tons_required=allowances_needed,
+            uncovered_tons=uncovered,
+            deferred_liability_eur=deferred_liability,
         )
 
     # Adaptive risk aversion: λ scales with forecast uncertainty.
@@ -595,12 +729,17 @@ def make_procurement_decision(
         risk_lambda = risk_profile.risk_adjusted_lambda
         logger.info("Company risk layer: using risk_lambda=%.2f (sector=%s size=%s)", risk_lambda, risk_profile.sector, risk_profile.size)
 
-    # Derive layer-driven allocation constraints (paper-cited bounds).
-    alloc_constraints = derive_constraints(regime, epu, driver_bias, structural, demand)
+    # Derive layer-driven allocation constraints (paper-cited bounds). Only
+    # "live"/"neutral" layers contribute (#5).
+    alloc_constraints = derive_constraints(
+        regime, epu, driver_bias, structural, demand, layer_status=layer_status,
+    )
     # Composite-confidence override: when layers AGREE strongly, force a
     # high-conviction directional bet so the layer-specific edge can show
     # above the CVaR-spreading null.
-    composite_score = compute_layer_composite(structural, driver_bias, epu, demand)
+    composite_score = compute_layer_composite(
+        structural, driver_bias, epu, demand, layer_status=layer_status,
+    )
     alloc_constraints = apply_composite_override(
         composite_score, alloc_constraints, trend_guard_active,
     )
@@ -609,6 +748,11 @@ def make_procurement_decision(
             "Allocation constraints active: %s",
             " | ".join(alloc_constraints.binding_reasons),
         )
+
+    # Keep the HONEST (unshifted) Sybilion forecast mean for clean re-pricing
+    # below (#2). `forecast_mean` is about to be reassigned to the shifted mean
+    # the optimizer searches over.
+    honest_forecast_mean = dict(forecast_mean)
 
     # Run CVaR optimizer (scipy SLSQP over allocation fractions).
     forecast_mean = shifted_mean
@@ -630,9 +774,46 @@ def make_procurement_decision(
             front_load_bias=front_load,
             risk_lambda=risk_lambda,
             constraints=alloc_constraints,
+            # Deterministic-but-input-varying seed (#12): omit -> optimizer
+            # derives it from the (shifted-mean, tons, lambda) inputs so every
+            # scenario draws its own MC noise. Pass through explicitly for trace.
+            seed=None,
         )
-        # Populate diagnostics for backtest trace / audit logging.
-        plan.diagnostics = {
+
+        # ---- Re-price at the HONEST (unshifted) Sybilion mean (#2) ----
+        # The optimizer prices the chosen allocation at the INFLATED shifted
+        # mean. Comparing that against honest spot contaminates "savings vs
+        # spot" with the engine's own mean-shift. Re-price the SAME windows at
+        # the unshifted forecast mean (spot/horizon-1 windows at current_price)
+        # to get a clean reported cost. Keep the optimizer's shifted numbers in
+        # diagnostics for audit.
+        optimizer_expected_cost_shifted = plan.total_cost_expected
+        optimizer_worst_case_shifted = plan.total_cost_worst_case
+        reported_expected_cost = 0.0
+        for w in plan.windows:
+            if w.label in ("SPOT", "NOW") or w.horizon <= 1:
+                # Spot / nearest horizon is transacted at the live price.
+                honest_mu = current_price
+            else:
+                honest_mu = honest_forecast_mean.get(w.horizon, current_price)
+            # Re-price the window itself at the honest mean so window-level and
+            # plan-level numbers stay consistent. Preserve the band half-width
+            # (a per-line ±2 sigma uncertainty band -- NOT a CVaR) by recentring
+            # it on the honest mean.
+            half_band = max(0.0, w.price_high - w.expected_price)
+            w.expected_price = honest_mu
+            w.price_low = max(1.0, honest_mu - half_band)
+            w.price_high = honest_mu + half_band
+            w.cost_expected = w.tons * honest_mu
+            w.cost_worst_case = w.tons * w.price_high
+            reported_expected_cost += w.cost_expected
+        plan.total_cost_expected = reported_expected_cost
+        plan.expected_savings = plan.cost_if_all_now - reported_expected_cost
+
+        # Merge optimizer-provided diagnostics (solver/seed/max_path_cost/CVaR)
+        # with the caller's audit fields rather than overwriting them.
+        opt_diag = dict(plan.diagnostics) if plan.diagnostics else {}
+        opt_diag.update({
             "driver_shift": driver_shift,
             "structural_shift": structural_shift,
             "demand_shift": demand_shift_val,
@@ -646,11 +827,18 @@ def make_procurement_decision(
             "max_single": alloc_constraints.max_single_fraction,
             "constraint_reasons": list(alloc_constraints.binding_reasons),
             "risk_lambda": risk_lambda,
-        }
+            "optimizer_expected_cost_shifted": optimizer_expected_cost_shifted,
+            "optimizer_worst_case_shifted": optimizer_worst_case_shifted,
+            "reported_expected_cost_unshifted": reported_expected_cost,
+        })
+        plan.diagnostics = opt_diag
+        plan.tons_required = allowances_needed
         logger.info(
-            "Procurement plan: %s, %d tons, EUR%.0f expected, EUR%+.0f vs spot",
+            "Procurement plan: %s, %d tons, EUR%.0f expected (honest re-priced), "
+            "EUR%+.0f vs spot [optimizer shifted E=%0.f]",
             plan.strategy, plan.total_tons,
             plan.total_cost_expected, plan.expected_savings,
+            optimizer_expected_cost_shifted,
         )
     except (ValueError, KeyError) as exc:
         logger.warning(
@@ -671,13 +859,18 @@ def make_procurement_decision(
             if label == "FREEZE":
                 continue
             h = {"NOW": 1, "M3": 3, "M4": 4, "M6": 6, "M8": 8, "M12": 12}.get(label, 1)
+            # Price the ladder at the HONEST (unshifted) Sybilion mean (#2), so
+            # the fallback's "savings vs spot" is not contaminated by the
+            # engine's own mean-shift. Spot/horizon-1 at the live price.
+            honest_mu = current_price if h <= 1 else honest_forecast_mean.get(h, current_price)
+            sig = forecast_sigma.get(h, current_price * 0.1)
             windows.append(PurchaseWindow(
                 horizon=h, label=label, tons=qty,
-                expected_price=forecast_mean.get(h, current_price),
-                price_low=forecast_mean.get(h, current_price) - forecast_sigma.get(h, current_price * 0.1),
-                price_high=forecast_mean.get(h, current_price) + forecast_sigma.get(h, current_price * 0.1),
-                cost_expected=qty * forecast_mean.get(h, current_price),
-                cost_worst_case=qty * (forecast_mean.get(h, current_price) + forecast_sigma.get(h, current_price * 0.1)),
+                expected_price=honest_mu,
+                price_low=honest_mu - sig,
+                price_high=honest_mu + sig,
+                cost_expected=qty * honest_mu,
+                cost_worst_case=qty * (honest_mu + sig),
             ))
         plan = ProcurementPlan(
             total_tons=allowances_needed,
@@ -688,13 +881,22 @@ def make_procurement_decision(
             expected_savings=allowances_needed * current_price - sum(w.cost_expected for w in windows),
             worst_case_savings=allowances_needed * current_price - sum(w.cost_worst_case for w in windows),
             strategy="LADDER",
-            reasoning="Heuristic ladder (CVaR optimization data insufficient).",
+            reasoning="Heuristic ladder (CVaR optimization data insufficient). "
+                      "Priced at unshifted Sybilion mean.",
+            tons_required=allowances_needed,
+            diagnostics={"solver": "ladder-fallback", "fallback_reason": repr(exc)},
         )
         logger.info(
             "Ladder fallback: %s, %d tons, EUR%.0f expected, EUR%+.0f vs spot",
             plan.strategy, plan.total_tons,
             plan.total_cost_expected, plan.expected_savings,
         )
+
+    # Disclose the trend guard in the plan reasoning so the buy-now lean is
+    # visible, not hidden (#10).
+    if trend_disclosure:
+        plan.reasoning = (plan.reasoning + " " + trend_disclosure).strip()
+        plan.diagnostics["trend_guard_disclosure"] = trend_disclosure
 
     return plan
 
@@ -724,7 +926,7 @@ def run_decision_agent(
     """
 
     # ---- Enhancement Pipeline ----
-    regime, epu, driver_bias, structural, demand = build_enhancement_pipeline(
+    regime, epu, driver_bias, structural, demand, layer_status = build_enhancement_pipeline(
         ets_forecast, current_ets_price,
         regime_monitor, historical_prices,
         fundamental_model, driver_monitor,
@@ -737,6 +939,7 @@ def run_decision_agent(
         regime, epu, driver_bias, structural,
         demand=demand, risk_profile=risk_profile,
         historical_prices=historical_prices,
+        layer_status=layer_status,
     )
 
     # ---- Alerts ----
@@ -788,10 +991,40 @@ def run_decision_agent(
 
     # Procurement alerts
     alerts.append(
-        f"[PROCUREMENT] {procurement.strategy}: {procurement.total_tons:,} tons, "
+        f"[PROCUREMENT] {procurement.strategy}: {procurement.total_tons:,} tons purchased, "
         f"expected cost EUR{procurement.total_cost_expected:,.0f}, "
         f"savings EUR{procurement.expected_savings:+,.0f} vs spot."
     )
+    # Disclose deferred (uncovered) compliance when the plan does not buy the
+    # full obligation (e.g. FREEZE) -- never let it read as savings. (#1)
+    if procurement.uncovered_tons > 0:
+        alerts.append(
+            f"[COMPLIANCE GAP] {procurement.uncovered_tons:,} t of "
+            f"{procurement.tons_required:,} t mandatory compliance remain UNCOVERED "
+            f"(deferred, not saved; deferred liability "
+            f"~EUR{procurement.deferred_liability_eur:,.0f})."
+        )
+    # Disclose the trend-guard lean if it fired. (#10)
+    tg_disclosure = procurement.diagnostics.get("trend_guard_disclosure")
+    if tg_disclosure:
+        alerts.append(f"[TREND GUARD] {tg_disclosure}")
+    # Surface solver degradation so a coarse heuristic isn't read as a true optimum. (#17)
+    solver_status = procurement.diagnostics.get("solver")
+    if solver_status and ("unavailable" in str(solver_status) or "fail" in str(solver_status)
+                          or "did not" in str(solver_status) or solver_status == "ladder-fallback"):
+        alerts.append(f"[SOLVER] {solver_status}")
+    # Disclose degraded layers (#4). Anything not live/neutral is flagged.
+    degraded = {k: v for k, v in layer_status.items() if v not in ("live", "neutral")}
+    if degraded:
+        alerts.append(
+            "[LAYERS] Non-live layers ignored in composite/constraints: "
+            + ", ".join(f"{k}={v}" for k, v in sorted(degraded.items()))
+        )
+    # Disclose if FOCuS backend is unavailable (RED/FREEZE unreachable). (#17)
+    if not regime.focus_available:
+        alerts.append(
+            "[REGIME] FOCuS backend unavailable -- RED/FREEZE via structural break is unreachable."
+        )
 
     # ---- Budget Allocation ----
     reduction_plan = allocate_budget(
@@ -824,4 +1057,5 @@ def run_decision_agent(
         },
         demand=demand,
         risk_profile=risk_profile,
+        layer_status=layer_status,
     )

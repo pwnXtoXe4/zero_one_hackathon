@@ -11,8 +11,19 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
-import crosshair
-from crosshair import with_realized_args
+# crosshair is an optional symbolic-execution dependency used only by the two
+# @with_realized_args contract tests (run via `python -m crosshair check`). Under
+# plain pytest those two functions just define+return an inner `check` (no-ops),
+# so a no-op decorator fallback lets the module import WITHOUT crosshair and the
+# ~20 real assertion tests still run. Previously a hard `import crosshair` aborted
+# collection of the whole module.
+try:
+    from crosshair import with_realized_args
+except ImportError:  # crosshair not installed — symbolic tests degrade to no-ops
+    def with_realized_args(*_args, **_kwargs):
+        def _decorator(fn):
+            return fn
+        return _decorator
 
 
 # ============================================================================
@@ -56,7 +67,6 @@ def test_optimizer_total_allocation_matches_request():
 def test_optimizer_fractions_sum_to_one():
     """Internal fractions must sum to 1.0 for all valid bias ranges."""
     from carbonedge.procurement.optimizer import optimize_procurement
-    import numpy as np
 
     @with_realized_args
     def check(front_load_bias: float):

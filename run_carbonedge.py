@@ -168,7 +168,7 @@ def run(scenario: str = None):
             ts = _json.load(f)
             historical_prices = [float(v) for _, v in sorted(ts.items())]
 
-    from zero_one_hackathon.carbonedge.main import run_carbonedge_with_forecast
+    from carbonedge.main import run_carbonedge_with_forecast
 
     report = run_carbonedge_with_forecast(
         forecast_json_path=str(FORECAST_PATH),

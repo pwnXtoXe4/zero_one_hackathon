@@ -1,5 +1,6 @@
 import { ArrowRight, Clock, Zap } from 'lucide-react'
 import { Card, SectorDot } from './primitives'
+import { IllustrativeBadge, anyIllustrative } from './StatusBadges'
 import type { Match, Scenario } from '@/data/types'
 import { tons } from '@/lib/utils'
 
@@ -24,7 +25,10 @@ export function SmartMatchFeed({ matches, scenario }: { matches: Match[]; scenar
           <span className="h-2 w-2 rounded-sm" style={{ background: '#D66A2E' }} />
           OTC desk · bilateral offers
         </span>
-        <span className="chip">{matches.length} live</span>
+        <div className="flex items-center gap-1.5">
+          {anyIllustrative(matches) && <IllustrativeBadge provenance={matches.find((m) => m.illustrative)?.provenance} />}
+          <span className="chip">{matches.length} offers</span>
+        </div>
       </div>
       <div className="space-y-2.5">
         {matches.map((m) => (

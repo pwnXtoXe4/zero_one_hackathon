@@ -28,22 +28,16 @@ from __future__ import annotations
 
 import csv
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import numpy as np
-
 from .backtest import (
     BacktestResult,
-    StatisticalSummary,
-    _diebold_mariano,
-    _newey_west_hac,
     format_backtest_report,
     run_backtest,
 )
-from .config import CARBON_EXPOSURE
 
 logger = logging.getLogger(__name__)
 

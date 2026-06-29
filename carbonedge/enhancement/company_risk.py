@@ -36,7 +36,9 @@ _LAMBDA_CEIL = 0.50
 _SEASONAL_LAG = 12
 
 # Module-level cache: 62 MB parse -> a few KB of bucket profiles.
-_PROFILES: Optional[Dict[str, "CompanyRiskProfile"]] = None
+# Keyed by the as_of cutoff ("" == full series) so a backtest at an earlier
+# date does not reuse profiles computed on the full (future-leaking) history.
+_PROFILES_BY_ASOF: Dict[str, Dict[str, "CompanyRiskProfile"]] = {}
 
 
 @dataclass
@@ -60,8 +62,24 @@ class CompanyRiskLayer:
         if not self._profiles:
             self._profiles = _get_profiles()
 
-    def get_profile(self, sector: str, size: str) -> Optional[CompanyRiskProfile]:
-        return self._profiles.get(f"{sector}_{size}")
+    def get_profile(
+        self, sector: str, size: str, as_of: Optional[str] = None
+    ) -> Optional[CompanyRiskProfile]:
+        """Return the peer-group risk profile for a (sector, size) archetype.
+
+        Parameters
+        ----------
+        as_of : optional "YYYY-MM"/"YYYY-MM-DD". When provided, per-company
+            CV / trend / seasonality are computed only on dates <= as_of,
+            preventing look-ahead leakage in backtests. None (default) uses the
+            profiles built on the full series (the pre-cached set on this
+            instance) so existing callers are unaffected.
+        """
+        if as_of:
+            profiles = _get_profiles(as_of=as_of)
+        else:
+            profiles = self._profiles
+        return profiles.get(f"{sector}_{size}")
 
 
 def _yoy_pct(series: np.ndarray) -> float:
@@ -94,11 +112,11 @@ def _risk_lambda(predictability: float) -> float:
     return float(np.clip(_LAMBDA_CEIL - 0.35 * predictability, _LAMBDA_FLOOR, _LAMBDA_CEIL))
 
 
-def _build_profiles(data_path: Path) -> Dict[str, CompanyRiskProfile]:
+def _build_profiles(data_path: Path, as_of: Optional[str] = None) -> Dict[str, CompanyRiskProfile]:
     if not data_path.exists():
         raise FileNotFoundError(f"Company risk source not found: {data_path}")
 
-    logger.info("Company risk: parsing %s (one-time)", data_path.name)
+    logger.info("Company risk: parsing %s (as_of=%s)", data_path.name, as_of or "(full)")
     with data_path.open(encoding="utf-8") as f:
         payload = json.load(f)
     companies = payload.get("companies", {})
@@ -106,6 +124,9 @@ def _build_profiles(data_path: Path) -> Dict[str, CompanyRiskProfile]:
     buckets: Dict[str, Dict[str, List[float]]] = {}
     counts: Dict[str, int] = {}
     skipped: Dict[str, int] = {}
+
+    # When as_of is set, only consider dates <= the YYYY-MM cutoff (no look-ahead).
+    cutoff = as_of[:7] if as_of else None
 
     for company in companies.values():
         sector = company.get("sector", "other")
@@ -115,9 +136,10 @@ def _build_profiles(data_path: Path) -> Dict[str, CompanyRiskProfile]:
         ts = company.get("timeseries", {})
         if not ts:
             continue
-        values = np.array(
-            [ts[d] for d in sorted(ts.keys())], dtype=float
-        )
+        kept_dates = sorted(d for d in ts.keys() if cutoff is None or d[:7] <= cutoff)
+        if not kept_dates:
+            continue
+        values = np.array([ts[d] for d in kept_dates], dtype=float)
 
         counts[key] = counts.get(key, 0) + 1
         agg = buckets.setdefault(key, {"cv": [], "trend": [], "seasonality": []})
@@ -169,8 +191,12 @@ def _build_profiles(data_path: Path) -> Dict[str, CompanyRiskProfile]:
     return profiles
 
 
-def _get_profiles(data_path: Optional[Path] = None) -> Dict[str, CompanyRiskProfile]:
-    global _PROFILES
-    if _PROFILES is None:
-        _PROFILES = _build_profiles(data_path or _DATA_FILE)
-    return _PROFILES
+def _get_profiles(
+    data_path: Optional[Path] = None, as_of: Optional[str] = None
+) -> Dict[str, CompanyRiskProfile]:
+    cache_key = (as_of or "")[:7]
+    cached = _PROFILES_BY_ASOF.get(cache_key)
+    if cached is None:
+        cached = _build_profiles(data_path or _DATA_FILE, as_of=as_of)
+        _PROFILES_BY_ASOF[cache_key] = cached
+    return cached

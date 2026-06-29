@@ -8,7 +8,7 @@ and carbon market exposure for decision-making.
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 # ---------------------------------------------------------------------------
 # Base paths
@@ -165,12 +165,6 @@ ALLOCATOR_CONFIG = {
     "max_upfront_pct": 0.30,     # max 30% allocated to "immediate" bucket
     "emission_trigger_ratio": 0.85,  # deploy reserve if emissions > 85% of target
 }
-
-# ---------------------------------------------------------------------------
-# Decision thresholds
-# ---------------------------------------------------------------------------
-
-DECISION_THRESHOLDS = ...  # removed (dead code)
 
 # ---------------------------------------------------------------------------
 # Helper: load a JSON time series

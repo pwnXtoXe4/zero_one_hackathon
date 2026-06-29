@@ -18,7 +18,7 @@ Ref: EC C/2025/3180 — TNAC communication (May 2025)
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import List
 
 MSR_INTAKE_RATE_HIGH = 0.24       # 24% when TNAC > 1,096M
 MSR_INTAKE_RATE_LOW = 0.12        # 12% when 833M < TNAC <= 1,096M

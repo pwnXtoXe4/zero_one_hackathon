@@ -15,9 +15,8 @@ toward buying earlier or later.
 """
 
 from dataclasses import dataclass
-from typing import Optional
 
-from ..fundamental.driver_monitor import DriverMonitor, DriverState
+from ..fundamental.driver_monitor import DriverMonitor
 
 BIAS_FRONT_LOAD = +0.3   # pull purchases forward by 30%
 BIAS_NEUTRAL = 0.0

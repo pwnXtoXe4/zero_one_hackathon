@@ -8,9 +8,7 @@ Standard MAC curves are static; CarbonEdge makes them dynamic using Sybilion for
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
-
-import numpy as np
+from typing import Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +28,11 @@ class RankedOption:
     cost_per_ton: float              # original or forecast-adjusted
     max_reduction_tons: float        # maximum reducible tons
     adjusted_cost_per_ton: float = 0.0  # after applying energy price adjustments
-    roi_pct: float = 0.0             # return on investment: savings / cost
+    # One-year contribution margin per ton as a %: (ETS price - cost) / cost.
+    # This is a SINGLE-YEAR margin (avoided allowance cost minus abatement cost),
+    # NOT a multi-year return on investment. Renamed from `roi_pct` so it is not
+    # misread as a compounding/multi-year ROI. (#15)
+    contribution_margin_pct: float = 0.0
     viability: bool = True
     timing: str = "NOW"              # NOW / MONTH_X / DEFER
 
@@ -106,7 +108,10 @@ def build_mac_curve(
             )
 
             max_tons = opt.max_reduction_pct * source.tons_co2e_per_year
-            roi = ((current_ets_price - adjusted) / adjusted) * 100 if viability else 0
+            # One-year contribution margin %: avoided allowance cost vs abatement cost.
+            contribution_margin = (
+                ((current_ets_price - adjusted) / adjusted) * 100 if viability else 0
+            )
 
             ranked.append(RankedOption(
                 option=opt,
@@ -115,7 +120,7 @@ def build_mac_curve(
                 cost_per_ton=opt.cost_per_ton,
                 max_reduction_tons=max_tons,
                 adjusted_cost_per_ton=adjusted,
-                roi_pct=roi,
+                contribution_margin_pct=contribution_margin,
                 viability=viability,
                 timing=timing,
             ))
@@ -196,13 +201,13 @@ def mac_summary(mac_curve: MACCurve) -> str:
     """Format the MAC curve as a readable table."""
     lines = [
         f"{'Rank':<5} {'Option':<35} {'EUR/ton':<8} {'Max Tons':<10} "
-        f"{'ROI%':<7} {'Timing':<12} {'Viable'}",
+        f"{'Margin%':<8} {'Timing':<12} {'Viable'}",
         "-" * 90,
     ]
     for i, ro in enumerate(mac_curve.options, 1):
         lines.append(
             f"{i:<5} {ro.option.name:<35} {ro.adjusted_cost_per_ton:<8.1f} "
-            f"{ro.max_reduction_tons:<10.0f} {ro.roi_pct:<7.0f} "
+            f"{ro.max_reduction_tons:<10.0f} {ro.contribution_margin_pct:<8.0f} "
             f"{ro.timing:<12} {'[v]' if ro.viability else '[x]'}"
         )
     lines.append("-" * 90)

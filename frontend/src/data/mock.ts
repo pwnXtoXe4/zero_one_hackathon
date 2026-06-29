@@ -180,28 +180,37 @@ export function recommendation(f: Firm, scenario: Scenario): Recommendation {
   const pos = positionOf(f)
   const vol = Math.abs(pos.deficit)
   const plan = executionPlan(f, scenario)
+  // Derive headline numbers from the SAME forecast the chart draws, so the
+  // offline RecommendationCard never contradicts the charted forecast / live path.
+  const fcStart = (scenario === 'shock' ? SHOCK_P50 : BASE_P50)[0]
+  const fcEnd = FORECAST_END(scenario) // shock ≈ €91, baseline ≈ €79
+  const risePct = Math.round(((fcEnd - CURRENT_PRICE) / CURRENT_PRICE) * 100)
+  const sellAbove = Math.round(fcEnd - 3) // ladder out just under the forecast peak
+  // Per-month delay cost ≈ the monthly p50 step over the horizon × the deficit.
+  const monthlyStep = Math.max(0, (fcEnd - fcStart) / (SHOCK_P50.length - 1))
+  const delayCostM = Math.round((vol * monthlyStep) / 1e6)
   if (pos.side === 'LONG') {
     return scenario === 'shock'
       ? {
           action: 'WAIT', headline: 'HOLD surplus — sell into the spike', lockNowPct: 0, confidence: 'high',
-          rationale: ['Reform shock lifts EUA to €121 (p50, +66%)', 'Your surplus gains value every week held', 'Sell laddered above €110'],
+          rationale: [`Reform shock lifts EUA to €${fcEnd.toFixed(0)} (p50, +${risePct}%)`, 'Your surplus gains value every week held', `Sell laddered above €${sellAbove}`],
           costAtRisk: plan.expectedTotal, savingsVsNaive: plan.savingsVsNaive ?? plan.savingsVsBuyAllNow,
         }
       : {
           action: 'WAIT', headline: 'HOLD surplus — structural drift up', lockNowPct: 0, confidence: 'medium',
-          rationale: ['Cap tightens −4.2%/yr → rising floor', 'Forecast drifts to €83 by Oct', 'Sell partial above €82'],
+          rationale: ['Cap tightens −4.2%/yr → rising floor', `Forecast drifts to €${fcEnd.toFixed(0)} by Oct`, `Sell partial above €${sellAbove}`],
           costAtRisk: plan.expectedTotal, savingsVsNaive: plan.savingsVsNaive ?? plan.savingsVsBuyAllNow,
         }
   }
   return scenario === 'shock'
     ? {
         action: 'BUY', headline: 'BUY 100% NOW — lock before the reform spike', lockNowPct: 100, confidence: 'high',
-        rationale: ['EU accelerates ETS cap −20% → p50 €121 by Oct', 'Confidence band narrowed after policy confirmation', `Each month of delay ≈ €${Math.round((vol * 8) / 1e6)}M extra`],
+        rationale: [`EU accelerates ETS cap −20% → p50 €${fcEnd.toFixed(0)} by Oct (+${risePct}%)`, 'Confidence band narrowed after policy confirmation', `Each month of delay ≈ €${delayCostM}M extra`],
         costAtRisk: plan.expectedTotal, savingsVsNaive: plan.savingsVsNaive ?? plan.savingsVsBuyAllNow,
       }
     : {
         action: 'LADDER', headline: 'BUY 60% NOW, ladder the rest', lockNowPct: 60, confidence: 'medium',
-        rationale: ['Trajectory up €73 → €79 (p50)', 'Near-term band narrow, month 6 wide', '“EU ETS reform” driver importance rising'],
+        rationale: [`Trajectory up €${fcStart.toFixed(0)} → €${fcEnd.toFixed(0)} (p50)`, 'Near-term band narrow, month 6 wide', '“EU ETS reform” driver importance rising'],
         costAtRisk: plan.expectedTotal, savingsVsNaive: plan.savingsVsNaive ?? plan.savingsVsBuyAllNow,
       }
 }

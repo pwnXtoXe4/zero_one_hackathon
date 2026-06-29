@@ -29,7 +29,7 @@ Signal logic (from BN conditional probabilities in Maciejowski §4.2):
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 import warnings
 
 import numpy as np

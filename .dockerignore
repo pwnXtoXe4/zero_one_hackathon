@@ -1,0 +1,87 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Docker build context exclusions for the CarbonEdge backend image.
+#
+# Goal: keep the context small and secret-free while STILL shipping the data
+# files the running app reads at request time. The decision engine loads from
+# data/mock, data/raw, data/prepared (incl. the 62MB
+# all_companies_co2_timeseries.json used by the demand + company-risk layers),
+# plus data/eu-ets.csv (structural layer) and
+# data/Europe_Policy_Uncertainty_Data.xlsx (EPU layer) — so the data/ tree is
+# KEPT by default and we only carve out the regenerable cache below.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Virtualenvs (a committed venv/ lives in the repo — never ship it) ─────────
+venv/
+.venv/
+env/
+
+# ── Python caches / build artifacts (regenerated inside the image) ────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / frontend (the backend image does not build or serve the SPA) ───────
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ── VCS & editor / IDE noise ──────────────────────────────────────────────────
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+
+# ── Secrets — MUST NOT enter the image (injected at runtime via env) ──────────
+.env
+.env.*
+!.env.example
+*.env
+*secret*
+*credential*
+*credentials*
+*.pem
+*.key
+*.pfx
+*.p12
+_QUARANTINE_secrets_rotate_me/
+
+# ── CI / deploy / container metadata (not needed inside the image) ────────────
+.github/
+.dockerignore
+Dockerfile
+frontend/Dockerfile
+docker-compose.yml
+
+# ── Docs, planning, media — not needed at runtime ─────────────────────────────
+*.md
+assignment/
+submission/
+videoSkript.txt
+data/ets_price_history.png
+
+# ── Regenerable PSY critical-value cache ──────────────────────────────────────
+# Performance cache only: carbonedge/enhancement/psy_bubble.py recreates this
+# directory (os.makedirs(..., exist_ok=True)) and recomputes any missing key on
+# first use, then writes it back to /app/data/psy_critical_cache. Safe to drop
+# from the image — the running container regenerates what it needs.
+data/psy_critical_cache/
+
+# Loose Sybilion job dumps at the data/ root are dev scratch, not request-path
+# inputs (the API reads forecasts from data/prepared/). Exclude to save space.
+data/sybilion_job_*.json
+
+# NOTE (intentionally KEPT, do not add here):
+#   data/mock/                                  — companies / auctions / offers
+#   data/raw/                                   — EUA prices, futures, company CSVs
+#   data/prepared/                              — forecast templates + per-company
+#   data/prepared/all_companies_co2_timeseries.json (62MB) — demand/risk layers
+#   data/eu-ets.csv                             — structural/fundamental layer
+#   data/Europe_Policy_Uncertainty_Data.xlsx    — EPU layer

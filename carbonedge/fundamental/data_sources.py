@@ -9,14 +9,11 @@ Sources:
 """
 
 import csv
-import json
 import logging
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-
-import numpy as np
+from typing import Dict
 
 logger = logging.getLogger(__name__)
 

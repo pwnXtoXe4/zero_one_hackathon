@@ -14,7 +14,7 @@ or back-loads, but does not override the optimizer.
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from ..fundamental.balance_model import FundamentalModel

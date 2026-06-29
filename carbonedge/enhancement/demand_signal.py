@@ -127,19 +127,66 @@ class DemandSignal:
     def __init__(self, data_path: Optional[Path] = None):
         self._index = _get_index(data_path)
 
-    def evaluate(self) -> DemandState:
+    def evaluate(self, as_of: Optional[str] = None) -> DemandState:
+        """Evaluate the demand index.
+
+        Parameters
+        ----------
+        as_of : optional "YYYY-MM" or "YYYY-MM-DD". When provided, the
+            timeseries is sliced to dates <= as_of BEFORE computing composite,
+            YoY and per-sector momentum. This prevents look-ahead leakage in
+            backtests (the previous behaviour always used the latest month).
+            None (default) = use the full series (latest month) so existing
+            callers are unaffected.
+        """
         idx = self._index
-        composite_yoy = _yoy_pct(idx.composite_monthly)
+
+        # ---- Slice to dates <= as_of (no look-ahead, #7) ----
+        dates = idx.dates
+        composite = idx.composite_monthly
+        sector_totals = idx.sector_monthly_totals
+        if as_of and dates:
+            cutoff = as_of[:7]  # compare on YYYY-MM granularity
+            n_keep = sum(1 for d in dates if d[:7] <= cutoff)
+            if n_keep == 0:
+                logger.warning(
+                    "DemandSignal.evaluate: as_of=%s precedes all data (%s..%s); "
+                    "returning neutral state.",
+                    as_of, dates[0], dates[-1],
+                )
+                return DemandState(
+                    date="", composite_index=0.0, composite_yoy_change_pct=0.0,
+                    sector_momentum={}, sector_divergence=0.0, demand_pressure=0.0,
+                    signal="NEUTRAL", active_sectors=0,
+                    reasoning=f"No demand data on or before {as_of}.",
+                )
+            if n_keep < len(dates):
+                dates = dates[:n_keep]
+                composite = composite[:n_keep]
+                sector_totals = {s: arr[:n_keep] for s, arr in sector_totals.items()}
+
+        composite_yoy = _yoy_pct(composite)
 
         sector_momentum = {
             sector: round(_yoy_pct(arr), 2)
-            for sector, arr in sorted(idx.sector_monthly_totals.items())
+            for sector, arr in sorted(sector_totals.items())
         }
 
         momentums = np.array(list(sector_momentum.values()), dtype=float)
-        mean_abs = float(np.mean(np.abs(momentums))) if momentums.size else 0.0
-        divergence = float(np.std(momentums) / mean_abs) if mean_abs > 0 else 0.0
-        divergence = float(np.clip(divergence, 0.0, 1.0))
+
+        # ---- Divergence requires >= 2 ACTIVE sectors (#13) ----
+        # A single mover used to saturate CV-style divergence to 1.0 and fire a
+        # misleading "sectors pulling apart" alert. Divergence is meaningful
+        # only when at least two sectors show a clear trend; otherwise report 0.
+        active_mask = np.abs(momentums) >= _ACTIVE_TREND_PCT
+        active_sectors = int(np.sum(active_mask))
+        if active_sectors >= 2:
+            active_moms = momentums[active_mask]
+            mean_abs = float(np.mean(np.abs(active_moms)))
+            divergence = float(np.std(active_moms) / mean_abs) if mean_abs > 0 else 0.0
+            divergence = float(np.clip(divergence, 0.0, 1.0))
+        else:
+            divergence = 0.0
 
         demand_pressure = float(np.clip(composite_yoy / _YOY_FULL_PCT, -1.0, 1.0))
         if demand_pressure > 0.3:
@@ -149,11 +196,9 @@ class DemandSignal:
         else:
             signal = "NEUTRAL"
 
-        active_sectors = int(np.sum(np.abs(momentums) >= _ACTIVE_TREND_PCT))
-
         return DemandState(
-            date=idx.dates[-1] if idx.dates else "",
-            composite_index=float(idx.composite_monthly[-1]) if idx.dates else 0.0,
+            date=dates[-1] if dates else "",
+            composite_index=float(composite[-1]) if len(composite) else 0.0,
             composite_yoy_change_pct=round(composite_yoy, 2),
             sector_momentum=sector_momentum,
             sector_divergence=round(divergence, 3),

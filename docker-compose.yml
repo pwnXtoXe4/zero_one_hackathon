@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CarbonEdge local / single-host deployment.
+#
+#   docker compose up --build        # backend (built image) + frontend (dev)
+#   docker compose up backend        # backend only
+#
+# The backend reads secrets from the repo-root .env at runtime (copy
+# .env.example → .env first). Nothing secret is baked into any image.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  # ── FastAPI backend (the real service) ──────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: carbonedge-backend:local
+    # Inject SYBILION_API_TOKEN / CARBONEDGE_API_KEY / CORS_ALLOW_ORIGINS /
+    # SYBILION_DAILY_SUBMIT_CAP etc. from the gitignored .env at runtime.
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    # Mirrors the image HEALTHCHECK so compose/orchestrators see readiness too.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # ── Frontend dev server (optional convenience) ──────────────────────────────
+  # Vite dev server in a throwaway node:20 container. No frontend Dockerfile is
+  # needed for this dev workflow — source is bind-mounted and deps install on
+  # start. For a production SPA build, add frontend/Dockerfile and swap this for
+  # a built image. Start only this profile's services with: `--profile frontend`.
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    profiles: ["frontend"]
+    # Browser code can only reach the backend on the host's published port, not
+    # the compose-internal hostname — so VITE_API_BASE points at localhost:8000.
+    environment:
+      VITE_API_BASE: "http://localhost:8000"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      # Bind-mount the source; keep node_modules inside the container so the
+      # host's (or absent) modules never shadow the freshly installed ones.
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped

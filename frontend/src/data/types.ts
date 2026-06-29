@@ -104,7 +104,22 @@ export interface Recommendation {
   savingsVsNaive: number
 }
 
-export interface Match {
+/** Per-enhancement-layer liveness reported by the backend enhancement block.
+ *  e.g. { regime: "live", epu: "fallback", driver: "inactive", ... }.
+ *  Values are open strings ("live" | "fallback" | "inactive" | ...) so the UI
+ *  can render whatever the backend reports without a brittle enum. */
+export type LayerStatus = Record<string, string>
+
+/** Rows that the backend fabricates / simulates carry these provenance markers.
+ *  Older payloads may omit them, so always treat as optional. */
+export interface Illustrative {
+  /** When truthy, the row is demo/simulated data — render an "illustrative" badge. */
+  illustrative?: boolean
+  /** Free-text origin, e.g. "simulated OTC desk" or "EEX 2026 calendar". */
+  provenance?: string
+}
+
+export interface Match extends Illustrative {
   id: string
   counterparty: string
   counterpartySector: Sector
@@ -116,7 +131,7 @@ export interface Match {
   rationale: string
 }
 
-export interface Order {
+export interface Order extends Illustrative {
   id: string
   firm: string
   sector: Sector
@@ -138,7 +153,7 @@ export type MixKey = ChannelKey | 'WAIT'
 export type TrancheStatus = 'EXECUTE' | 'SCHEDULED' | 'WAIT'
 
 /** One procurement channel scored for the active deficit. */
-export interface ChannelOption {
+export interface ChannelOption extends Illustrative {
   key: ChannelKey
   effCost: number // risk-adjusted €/t (the ranking metric)
   expectedPrice: number // raw €/t
@@ -150,7 +165,7 @@ export interface ChannelOption {
 }
 
 /** A concrete primary-market auction in the planning horizon. */
-export interface AuctionDay {
+export interface AuctionDay extends Illustrative {
   id: string
   type: 'CAP3' | 'GERMANY' | 'POLAND'
   date: string // YYYY-MM-DD

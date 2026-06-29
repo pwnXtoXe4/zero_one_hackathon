@@ -9,7 +9,7 @@ Based on Abate et al. (2021) and the decision logic documented in GAME_PLAN.md.
 
 import logging
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict
 
 logger = logging.getLogger(__name__)
 

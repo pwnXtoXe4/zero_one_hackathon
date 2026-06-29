@@ -10,3 +10,39 @@ sybilion/
 logs*.txt
 backtest_*.txt
 backtest_logs.txt
+
+# Environments, dependencies, build & test caches
+venv/
+node_modules/
+.pytest_cache/
+dist/
+*.pyo
+
+# Secrets — never commit. Real secrets live in .env (loaded via python-dotenv)
+# or outside the repo entirely. These patterns are defence-in-depth so a stray
+# credential file can't be `git add`-ed by accident.
+.env
+.env.*
+!.env.example
+*.env
+*API*KEY*.txt
+*api*key*.txt
+*API*KEY*
+*credential*
+*credentials*
+*secret*
+*.secret
+ssh*cred*
+*ssh*cred*
+id_rsa
+id_ed25519
+*.pem
+*.key
+*.pfx
+*.p12
+database/
+_QUARANTINE_secrets_rotate_me/
+
+# Regenerable test/scratch artifacts (written by run_carbonedge.py during runs)
+*_artifact.json
+carbonedge_strategy_report.txt

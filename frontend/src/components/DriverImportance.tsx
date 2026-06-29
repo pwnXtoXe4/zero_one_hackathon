@@ -2,7 +2,15 @@ import { Card } from './primitives'
 import type { Driver } from '@/data/types'
 
 export function DriverImportance({ drivers }: { drivers: Driver[] }) {
-  const max = Math.max(...drivers.map((d) => d.importance))
+  if (!drivers?.length) {
+    return (
+      <Card className="bg-[#F6FCF9]" style={{ '--card-accent': '#009B72' } as React.CSSProperties}>
+        <span className="label">What's moving the price · signals</span>
+        <div className="mt-3 text-sm text-muted">No driver signals available</div>
+      </Card>
+    )
+  }
+  const max = Math.max(...drivers.map((d) => d.importance), 1)
   return (
     <Card className="bg-[#F6FCF9]" style={{ '--card-accent': '#009B72' } as React.CSSProperties}>
       <span className="label">What's moving the price · signals</span>

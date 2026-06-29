@@ -10,16 +10,16 @@ Recomputes MAC curve, re-evaluates viability, and generates before/after delta.
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from .config import COMPANY_PROFILE, CARBON_EXPOSURE
+from .config import CARBON_EXPOSURE
 
 logger = logging.getLogger(__name__)
 from .mac_curve import MACCurve, build_mac_curve, mac_summary
 from .sybilion_client import ForecastResult
 from .procurement.optimizer import ProcurementPlan
-from .decision_agent import EnhancedDecision, make_procurement_decision
+from .decision_agent import make_procurement_decision
 from .enhancement.regime_enhancer import RegimeBand
 from .enhancement.epu_modulator import EpuState
 from .enhancement.driver_filter import DriverBias

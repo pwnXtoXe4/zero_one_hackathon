@@ -1,14 +1,15 @@
 """Sybilion API wrapper with mock fallback for offline/demo use."""
 
 import json
-import os
-import time
+import logging
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
 
 from src.sybilion.keywords import select_keywords
+
+logger = logging.getLogger(__name__)
 
 # Try importing the real SDK; fall back to mock if unavailable
 try:
@@ -109,29 +110,17 @@ class SybilionWrapper:
             self._save_cache(cache_key, artifacts)
         return artifacts
 
-    def get_drivers_sync(
-        self,
-        series: pd.Series,
-        keywords: Optional[list[str]] = None,
-    ) -> dict:
-        """Synchronous driver recommendations (no polling needed)."""
-        if keywords is None:
-            keywords = select_keywords(target="eua_price", max_keywords=16)
-        # For simplicity, this uses the same submit flow in mock mode
-        # In live mode, would call POST /api/v1/drivers directly
-        return {}
-
     # ─── Internal ─────────────────────────────────────────────────
 
     def _submit_live(self, body: dict, max_wait: int, poll_interval: int) -> ForecastArtifacts:
         """Submit to live API and poll."""
         submit = self._client.submit_forecast(self._to_request(body))
         job_id = submit.job_id
-        print(f"  [Sybilion] Job submitted: {job_id}")
-        print(f"  [Sybilion] Polling (max {max_wait}s, every {poll_interval}s)...")
+        logger.info("Sybilion job submitted: %s", job_id)
+        logger.info("Sybilion polling (max %ss, every %ss)...", max_wait, poll_interval)
 
         job = self._client.wait_forecast(job_id, poll_s=poll_interval, timeout_s=max_wait)
-        print(f"  [Sybilion] Job completed. Cost: {getattr(job, 'eur_cents_final', '?')} cents")
+        logger.info("Sybilion job completed. Cost: %s cents", getattr(job, "eur_cents_final", "?"))
 
         # Fetch artifacts
         forecast_data = json.loads(self._client.get_forecast_artifact(job_id, "forecast.json"))
@@ -199,7 +188,6 @@ class MockSybilionClient:
         """Generate realistic synthetic forecast artifacts."""
         series = body["timeseries"]
         horizon = body["soft_horizon"]
-        keywords = body["timeseries_metadata"]["keywords"]
 
         dates = sorted(series.keys())
         values = list(series.values())
@@ -216,7 +204,6 @@ class MockSybilionClient:
         for i in range(1, horizon + 1):
             month_date = _add_months(dates[-1], i)
             point = base_value + trend * i * 0.3 + mean_recent * 0.005 * i
-            noise = std_recent * 0.15
             band_width = std_recent * (0.10 + 0.04 * i)  # bands widen over time
 
             forecast_series[month_date] = {

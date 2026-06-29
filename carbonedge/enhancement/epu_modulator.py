@@ -21,6 +21,11 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# NOTE: the absolute thresholds below were calibrated for a ~100-mean index
+# scale. The European_News_Index can sit on a very different scale, which made
+# the old absolute "> 250 == CRISIS" rule fire permanently. `level` is now
+# derived RELATIVELY from the trailing z-score (see evaluate()); these absolute
+# constants are retained only as documentation of the historical calibration.
 EPU_NORMAL = 100.0
 EPU_ELEVATED = 150.0
 EPU_CRISIS = 250.0
@@ -28,6 +33,10 @@ VOLATILITY_AMPLIFIER_NORMAL = 1.0
 VOLATILITY_AMPLIFIER_ELEVATED = 1.3
 VOLATILITY_AMPLIFIER_CRISIS = 1.8
 EPU_SPIKE_SIGMA = 2.0
+# Relative (z-score based) level thresholds. ELEVATED = >1 sigma above the
+# trailing 12m mean; CRISIS = >2 sigma. This is scale-invariant.
+EPU_LEVEL_ELEVATED_Z = 1.0
+EPU_LEVEL_CRISIS_Z = 2.0
 
 
 def _load_epu_data() -> Dict[str, float]:
@@ -81,14 +90,18 @@ def _load_epu_data() -> Dict[str, float]:
 @dataclass
 class EpuState:
     """Snapshot of EPU volatility assessment."""
-    date: str
+    date: str        # the REAL month the value came from (may differ from the
+                     # requested month when the requested month is absent -- see `stale`)
     epu_value: float
     epu_12m_mean: float
     epu_12m_std: float
     z_score: float
     volatility_multiplier: float
-    level: str  # NORMAL, ELEVATED, CRISIS
+    level: str  # NORMAL, ELEVATED, CRISIS (relative z-score based)
     spike: bool  # >2 sigma above 12m mean
+    stale: bool = False  # True when the requested month was absent and an older
+                         # month was substituted (the agent marks the EPU layer
+                         # status "fallback" in that case).
 
 
 @dataclass
@@ -104,29 +117,35 @@ class EpuModulator:
 
     def evaluate(self, date_str: str, epu_value: Optional[float] = None) -> EpuState:
         data: Dict[str, float] = {}
+        stale = False
+        requested_key = date_str[:7]  # "YYYY-MM"
         if epu_value is None:
-            date_key = date_str[:7]  # "YYYY-MM"
+            date_key = requested_key
             data = _load_epu_data()
             epu_value = data.get(date_key)
             if epu_value is None and data:
-                # Use most recent available month when current month not in data
+                # Requested month is absent -> substitute the most recent
+                # available month, mark the result STALE, and carry the REAL
+                # month into date_key so the output `date` is not misleading.
                 latest_key = max(data.keys())
                 epu_value = data[latest_key]
-                logger.info(
-                    "EPU: requested %s not in data, falling back to latest %s=%.0f",
+                stale = True
+                logger.warning(
+                    "EPU: requested %s not in data, falling back to latest %s=%.0f "
+                    "(marking state STALE)",
                     date_key, latest_key, epu_value,
                 )
                 date_key = latest_key
             if epu_value is None:
                 logger.warning("EPU evaluate(%s): no value resolvable -> UNKNOWN state", date_str)
                 return EpuState(
-                    date=date_str, epu_value=float("nan"),
+                    date=requested_key, epu_value=float("nan"),
                     epu_12m_mean=float("nan"), epu_12m_std=float("nan"),
                     z_score=0.0, volatility_multiplier=1.0,
-                    level="UNKNOWN", spike=False,
+                    level="UNKNOWN", spike=False, stale=True,
                 )
         else:
-            date_key = date_str[:7]
+            date_key = requested_key
 
         # 12-month trailing baseline: prefer running history (warm-started by
         # backtests or repeated evaluate() calls); otherwise sample 12 months
@@ -150,10 +169,14 @@ class EpuModulator:
             std_12m = 30.0
         z_score = (epu_value - mean_12m) / std_12m
 
-        if epu_value > EPU_CRISIS:
+        # ---- RELATIVE level (#8a) -------------------------------------------
+        # Level is derived from the trailing z-score, NOT the old absolute
+        # cutoffs (which were calibrated for a different index scale and made
+        # CRISIS the permanent default). >2 sigma = CRISIS, >1 sigma = ELEVATED.
+        if z_score > EPU_LEVEL_CRISIS_Z:
             multiplier = VOLATILITY_AMPLIFIER_CRISIS
             level = "CRISIS"
-        elif epu_value > EPU_ELEVATED:
+        elif z_score > EPU_LEVEL_ELEVATED_Z:
             multiplier = VOLATILITY_AMPLIFIER_ELEVATED
             level = "ELEVATED"
         else:
@@ -163,7 +186,7 @@ class EpuModulator:
         spike = z_score > EPU_SPIKE_SIGMA
 
         state = EpuState(
-            date=date_str,
+            date=date_key,  # the REAL month used (not necessarily the request)
             epu_value=epu_value,
             epu_12m_mean=mean_12m,
             epu_12m_std=std_12m,
@@ -171,6 +194,7 @@ class EpuModulator:
             volatility_multiplier=multiplier,
             level=level,
             spike=spike,
+            stale=stale,
         )
         self._history.append(state)
         return state

@@ -1,18 +1,22 @@
 """Integration point for the decision engine (src/engine/).
 
 This module owns NO decision logic. It loads the company position and a
-forecast, then attempts to hand off to ``CarbonEdgeAgent``. Until the engine
-teammate adds ``src/engine/agent.py``, every endpoint returns a structured
-mock response so the frontend has a stable contract.
+forecast, then hands off to ``CarbonEdgeAgent``. The engine (``src/engine/agent.py``)
+is present and live; the ``mock_engine_not_connected`` contract is returned ONLY
+when the engine module genuinely fails to import. A crash *inside* the running
+engine is logged and surfaced as HTTP 500 — never masked as "not connected".
 """
 
 import glob
 import json
+import logging
 from typing import Any, Optional
 
 from fastapi import HTTPException
 
 from src.api.services import PREPARED_DIR, company_service, forecast_service
+
+logger = logging.getLogger("carbonedge.api.decision_adapter")
 
 SCENARIO_EVENTS = [
     "msr_auction_cut",
@@ -72,6 +76,9 @@ def _load_forecast(forecast_source: str) -> Optional[dict]:
         if not candidates:
             candidates = sorted(glob.glob(str(PREPARED_DIR / "cache_*.json")))
 
+        # A forecast read off disk is "cache" (real but possibly stale), never
+        # "live" — override any mode baked into the file so the UI badge is honest.
+        result_mode = "cache" if forecast_source == "cache" else "mock"
         for path in candidates:
             try:
                 with open(path, encoding="utf-8") as f:
@@ -100,10 +107,13 @@ def _load_forecast(forecast_source: str) -> Optional[dict]:
                         pass
                 return {
                     "status": "ok",
+                    "mode": result_mode,
                     "forecast": data,
                     "signals": signals,
                     "backtest": backtest,
                 }
+            if isinstance(data, dict):
+                data["mode"] = result_mode
             return data
         return None
 
@@ -118,23 +128,9 @@ def run_decision(company_id: str, forecast_source: str = "cache") -> dict:
 
     try:
         from src.engine.agent import CarbonEdgeAgent  # type: ignore
-
-        agent = CarbonEdgeAgent()
-        decision = agent.run(
-            company=company,
-            position=position,
-            forecast=forecast,
-            forecast_source=forecast_source,
-        )
-        return {
-            "status": "ok",
-            "company_id": company_id,
-            "forecast_source": forecast_source,
-            "position": _position_payload(position),
-            "decision": decision,
-            "engine": {"connected": True},
-        }
-    except (ImportError, AttributeError):
+    except ImportError:
+        # The engine module is genuinely absent — return the stable mock contract.
+        logger.warning("src.engine.agent not importable; returning mock contract.")
         return {
             "status": "mock_engine_not_connected",
             "message": f"Decision engine not connected yet. {_ENGINE_HINT}",
@@ -144,6 +140,27 @@ def run_decision(company_id: str, forecast_source: str = "cache") -> dict:
             "available_market_data": _MARKET_DATA_LINKS,
             "engine": {"connected": False},
         }
+
+    try:
+        agent = CarbonEdgeAgent()
+        decision = agent.run(
+            company=company,
+            position=position,
+            forecast=forecast,
+            forecast_source=forecast_source,
+        )
+    except Exception as exc:  # engine ran and FAILED — surface it, never mask as "not connected"
+        logger.exception("Decision engine failed for company_id=%s", company_id)
+        raise HTTPException(status_code=500, detail="Decision engine error.") from exc
+
+    return {
+        "status": "ok",
+        "company_id": company_id,
+        "forecast_source": forecast_source,
+        "position": _position_payload(position),
+        "decision": decision,
+        "engine": {"connected": True},
+    }
 
 
 def run_scenario(
@@ -157,26 +174,8 @@ def run_scenario(
     try:
         from src.engine.agent import CarbonEdgeAgent  # type: ignore
         from src.engine.agent import ScenarioManager  # type: ignore
-
-        agent = CarbonEdgeAgent()
-        manager = ScenarioManager(agent)
-        result = manager.run_scenario(
-            company=company,
-            position=position,
-            forecast=forecast,
-            event=event,
-            forecast_source=forecast_source,
-        )
-        return {
-            "status": "ok",
-            "company_id": company_id,
-            "event": event,
-            "forecast_source": forecast_source,
-            "position": _position_payload(position),
-            "scenario": result,
-            "engine": {"connected": True},
-        }
-    except (ImportError, AttributeError):
+    except ImportError:
+        logger.warning("src.engine.agent not importable; returning mock scenario contract.")
         return {
             "status": "mock_engine_not_connected",
             "company_id": company_id,
@@ -188,6 +187,36 @@ def run_scenario(
             "engine": {"connected": False},
             "available_events": SCENARIO_EVENTS,
         }
+
+    if event not in SCENARIO_EVENTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown scenario event '{event}'. Valid: {SCENARIO_EVENTS}",
+        )
+
+    try:
+        agent = CarbonEdgeAgent()
+        manager = ScenarioManager(agent)
+        result = manager.run_scenario(
+            company=company,
+            position=position,
+            forecast=forecast,
+            event=event,
+            forecast_source=forecast_source,
+        )
+    except Exception as exc:  # engine ran and FAILED — surface it, never mask as "not connected"
+        logger.exception("Scenario engine failed for company_id=%s event=%s", company_id, event)
+        raise HTTPException(status_code=500, detail="Scenario engine error.") from exc
+
+    return {
+        "status": "ok",
+        "company_id": company_id,
+        "event": event,
+        "forecast_source": forecast_source,
+        "position": _position_payload(position),
+        "scenario": result,
+        "engine": {"connected": True},
+    }
 
 
 def _position_payload(position: dict[str, Any]) -> dict:

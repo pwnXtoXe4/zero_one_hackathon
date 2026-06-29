@@ -19,11 +19,14 @@ CarbonEdge is a 36h hackathon project (Zero One Hackathon). A CO2/EUA procuremen
 
 | What | Where |
 |------|-------|
-| FastAPI backend (CORS open, 13 endpoints) | `src/api/main.py` |
-| Health, companies, position routes | `src/api/routes/` |
+| FastAPI app (bearer auth + env CORS allowlist) | `src/api/main.py` |
+| Auth dependency (constant-time bearer compare) | `src/api/security.py` |
+| Env-driven settings (.env, CORS, spend cap) | `src/api/config.py` |
+| Health, companies, position, emissions-outlook routes | `src/api/routes/` |
 | Market data routes (prices, futures, offers, auctions) | `src/api/routes/market.py` |
 | Forecast routes (template + Sybilion submission) | `src/api/routes/forecasts.py` |
-| Decision adapter (tries importing engine, falls back to mock) | `src/api/services/decision_adapter.py` |
+| Decision adapter (runs the live engine; mock contract ONLY on a true ImportError) | `src/api/services/decision_adapter.py` |
+| Engine bridge (thin adapter → carbonedge pipeline) | `src/engine/agent.py` |
 | Service layer (file loading, CSV parsing, position calc) | `src/api/services/` |
 | Sybilion API wrapper (caching + mock fallback) | `src/sybilion/client.py` |
 
@@ -81,9 +84,9 @@ CVaR Optimizer → Procurement Plan (tons × window × EUR)
 | 6 Individual Company CSVs | 🟢 echt | `data/raw/*.csv` (Salzgitter, Lengerich, Deuna, Nordzucker, Uxheim, Adolf) |
 | Heidelberg Materials Emissions | 🟡 synth. Monatsauflösung | `data/raw/synthetic/heidelberg_materials_monthly_emissions.csv` (echte Firma, monatliche Disaggregation synthetisch) |
 | Sybilion Forecast Request Template | 🟢 echt | `data/prepared/eua_forecast_request.json` |
-| Backend Companies (greenchem, alpine_paper, voest_steel) | 🔴 synthetisch | `data/mock/companies.json` (statische Zahlen, keine echten Emissionen) |
-| Auction Calendar | 🔴 Mock | `data/mock/auction_calendar.json` (kein echter EEX-Kalender) |
-| Sell Offers (OTC) | 🔴 Mock | `data/mock/sell_offers.json` |
+| Backend Companies (5 echte DE-Firmen: salzgitter_steel, lengerich_cement, deuna_cement, nordzucker_food, uxheim_cement) | 🟡 teils echt | `data/mock/companies.json` — Emissionen/Defizit aus Climate-TRACE echt; `free_allocation`/`current_allowances` noch Mock |
+| Auction Calendar | 🟡 teils echt | `data/mock/auction_calendar.json` — EEX-Volumen/Kadenz echt; Clearing-Preis & Gebote modelliert (illustrativ), Daten ggf. demo-verschoben |
+| Sell Offers (OTC) | 🔴 Mock | `data/mock/sell_offers.json` (illustrative Gegenparteien) |
 | Inter-Firmen-Trade-Daten | ⚫ existiert nicht | Nicht öffentlich verfügbar (Union Registry zeigt das nicht) |
 
 ## Tech Stack
@@ -94,7 +97,8 @@ CVaR Optimizer → Procurement Plan (tons × window × EUR)
 - **Optional:** pandas, openpyxl (for EPU data), changepoint_online (for FOCuS)
 - **Data:** JSON files + CSV (NO database)
 - **Forecasting:** Sybilion API (api.sybilion.dev)
-- **No Docker, no ORM, no auth**
+- **Auth:** bearer token (`CARBONEDGE_API_KEY`) on all routes except `/health`; env-driven CORS allowlist; optional slowapi rate limiting; Sybilion daily spend cap.
+- **Ops:** Dockerfile + docker-compose.yml + GitHub Actions CI (pytest + frontend build + gitleaks). No ORM (file-based data, no DB).
 
 ## Sybilion Integration (Critical)
 
@@ -102,27 +106,37 @@ CVaR Optimizer → Procurement Plan (tons × window × EUR)
 - **Auth header:** `Authorization: Bearer <token>`
 - **Token env var:** `SYBILION_API_TOKEN`
 - **DO NOT use:** `mcp.sybilion.dev` — MCP proxy has user-mapping bugs
-- **Account:** `e909b765`, Tier 4, hackathon grant ~€10,000 (expires June 1 2026)
+- **Account:** `e909b765`, Tier 4. Hackathon grant is now financially DEAD (€0 balance, trial expired 2026-06-13) — live forecasts unavailable until refunded / a fresh funded token is provisioned
 - Sybilion liefert volle p05–p95 Quantile (19 pro Monat) — KEIN Aufweiten nötig
 
-## Known Gaps (was noch fehlt)
+## Production Hardening (updated 2026-06-29, branch `hardening-prototype`)
 
-1. **Backend-Engine-Brücke fehlt:** `src/engine/agent.py` existiert nicht. Der `decision_adapter.py` sucht danach und gibt `mock_engine_not_connected` zurück. Die Pipeline in `carbonedge/` ist standalone per CLI nutzbar, aber nicht über die API-Endpoints `/decisions/run` und `/decisions/scenario` erreichbar.
+Turning the demo into a real prototype. What changed:
 
-2. **Emissions-Forecast nicht verdrahtet:** Heidelberg Materials hat 137 Monate echte/synthetische Emissionsdaten + einen Sybilion-Forecast. Aber der Forecast ist nicht an eine im Frontend auswählbare Firma gekoppelt.
+- **Engine IS wired** (the old "Known Gap #1" is obsolete): `src/engine/agent.py` exists; `/decisions/run` and `/decisions/scenario` run the real CVaR pipeline per company. `decision_adapter` now only returns `mock_engine_not_connected` on a true ImportError — a crash *inside* the engine logs + returns HTTP 500 (no longer masked).
+- **Layer honesty:** the API surfaces `enhancement.layerStatus` (per layer: `live` / `neutral` / `fallback` / `inactive`). **All five layers now fire in the API path** — regime, EPU, demand, plus structural (real ETS cap schedule + verified-emissions CSV via `_get_fundamental_model`) and driver (seeded from EUA-price proxies — coal≈10% of EUA, gas≈3×coal, energy≈1.5% — until real coal/gas/MSCI-Energy feeds are wired, see `_get_driver_monitor`). A layer still reports `inactive`/`fallback` if its input data is missing at runtime, so the "5-layer" framing remains conditional, never overstated.
+- **Euro-number correctness:** FREEZE no longer books the unbought 75% as "savings" (exposes `uncoveredTons`/`deferredLiability`); savings are re-priced against the *unshifted* forecast; "worst case" is the CVaR, not the single max MC path. EPU "CRISIS" is now relative (no longer permanent); the trend guard dampens (not zeroes) DEFER and discloses itself. Look-ahead leakage fixed (demand/risk respect `as_of`).
+- **Security:** bearer auth on all routes except `/health` (`CARBONEDGE_API_KEY`), env-driven CORS allowlist (no more `*`), optional slowapi rate limiting, Sybilion daily spend cap + graceful 502, sanitized exception handlers. Secrets quarantined out of the tree + `.gitignore` hardened (see `SECURITY.md`). **Rotate the leaked credentials — see `_QUARANTINE_secrets_rotate_me/`.**
+- **Per-company abatement budget:** the flat €2M profile is gone — `_company_budget` now scales the profile's €/tonne intensity (≈€4/t) by each company's own emissions.
+- **Runnability:** `pyproject.toml` → `pip install -e .` (imports no longer depend on cwd); `.env` actually loads (python-dotenv); `pytest` runs (20 engine tests pass); `run_carbonedge.py` import fixed. **Dockerfile + docker-compose.yml + `.github/workflows/ci.yml` (pytest + frontend build + gitleaks) now exist.**
+- **Companies are 5 real German firms** grounded in Climate-TRACE: `salzgitter_steel`, `lengerich_cement`, `deuna_cement`, `nordzucker_food`, `uxheim_cement` (the old greenchem/alpine_paper/voest_steel are gone). Emissions/deficits are real; `free_allocation`/`current_allowances` are still mock.
+- **Exec layer (auctions/OTC/channels) is illustrative** — each row carries `illustrative: true` + `provenance`; the frontend badges them. Only the procurement plan's volumes/costs are engine-derived. Stale mock auction/offer dates roll forward relative to today.
+- **Sybilion grant is financially dead** (€0 balance, trial expired 2026-06-13) — live forecasts are unavailable until refunded / a fresh funded token lands in `.env`; otherwise the app serves clearly-labelled cache/synthetic (`forecastMode` = cache/fallback, not "live"). Vendor backtest metrics currently look like placeholders (identical MAE==RMSE across windows) — treat them as unverified.
 
-3. **EUA-Preis-Forecast veraltet:** Der gecachte EUA-Forecast hat nur p10/p50/p90. Sollte neu gezogen werden für volle p05–p95 wie der Emissions-Forecast.
-
-4. **Frontend zeigt unverbundene Karten:** Keine Kausalkette zwischen Emissions-Verlauf → Überschreitungs-Zeitpunkt → Defizit → Kaufplan. Fehlende Timeline-Visualisierung.
-
-5. **requirements.txt hat Merge-Conflict-Marker** (<<<<<<< / ======= / >>>>>>>). Muss bereinigt werden.
+### Still open (next steps)
+1. Swap the EUA-price-proxy driver feed for real coal/gas/MSCI-Energy series so the driver layer is fully independent.
+2. Async Sybilion job pattern (202 + job_id) instead of the inline poll.
+3. Purge large data files from git history before going public (see `SECURITY.md`).
+4. Fix the backtest step-size perf issue: `step=3`/`step=6` runs hit pathological windows and stall; only `step=12` (8 windows, ~5s) is reliable today (see `docs/TESTING.md`).
 
 ## How to Run Backend
 
 ```bash
-pip install -r requirements.txt
+pip install -e .            # editable install (preferred — fixes cwd-dependent imports)
+# or: pip install -r requirements.txt
+cp .env.example .env        # then set SYBILION_API_TOKEN and CARBONEDGE_API_KEY
 uvicorn src.api.main:app --reload
-# Docs at http://localhost:8000/docs
+# Docs at http://localhost:8000/docs ; protected routes need: Authorization: Bearer <CARBONEDGE_API_KEY>
 ```
 
 ## How to Run Decision Engine (CLI)

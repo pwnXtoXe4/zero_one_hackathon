@@ -6,7 +6,6 @@ With SYBILION_API_TOKEN unset it uses the mock-from-real forecast (fast);
 with it set it exercises the live Sybilion path (and caches the result).
 """
 
-import json
 import sys
 from pathlib import Path
 

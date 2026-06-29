@@ -1,0 +1,95 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CarbonEdge CI — backend tests, frontend typecheck/build, and a secret scan.
+#
+# Runs on every push and pull request. The three jobs are independent and run
+# in parallel.  This repo previously leaked credentials (see SECURITY.md /
+# _QUARANTINE_secrets_rotate_me), so gitleaks runs on every change as a guard.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: CI
+
+# Quoted to avoid YAML 1.1 parsers folding the bare `on` key into boolean true;
+# GitHub Actions accepts either form.
+"on":
+  push:
+  pull_request:
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Backend: install the package + run the engine test suite ────────────────
+  backend:
+    name: Backend (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package (editable)
+        # pip install -e . pulls deps dynamically from requirements.txt
+        # (see pyproject.toml) and makes both `src` and `carbonedge` importable.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run tests
+        # pytest config (testpaths = carbonedge/tests) lives in pyproject.toml.
+        run: pytest
+
+  # ── Frontend: type-check then production build ──────────────────────────────
+  frontend:
+    name: Frontend (tsc + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check (no emit)
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+  # ── Secret scanning (defence-in-depth after the credential leak) ────────────
+  gitleaks:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so gitleaks can scan past commits, not just the tip.
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # GITLEAKS_LICENSE is only required for gitleaks-action in GitHub
+          # organizations; it is ignored for personal/public repos.
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

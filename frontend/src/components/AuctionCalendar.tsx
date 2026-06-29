@@ -1,5 +1,6 @@
 import { Gavel } from 'lucide-react'
 import { Card } from './primitives'
+import { IllustrativeBadge, anyIllustrative } from './StatusBadges'
 import type { AuctionDay, Scenario } from '@/data/types'
 import { tons } from '@/lib/utils'
 
@@ -17,9 +18,12 @@ export function AuctionCalendar({ auctions, scenario }: { auctions: AuctionDay[]
         <span className="label flex items-center gap-1.5">
           <Gavel size={13} /> Primary market · EU ETS auctions
         </span>
-        <span className={shock ? 'chip border-amber/40 text-amber' : 'chip'}>
-          {shock ? 'MSR supply −20%' : 'EEX · 09:00–11:00 CET'}
-        </span>
+        <div className="flex items-center gap-1.5">
+          {anyIllustrative(auctions) && <IllustrativeBadge provenance={auctions.find((a) => a.illustrative)?.provenance} />}
+          <span className={shock ? 'chip border-amber/40 text-amber' : 'chip'}>
+            {shock ? 'MSR supply −20%' : 'EEX · 09:00–11:00 CET'}
+          </span>
+        </div>
       </div>
 
 

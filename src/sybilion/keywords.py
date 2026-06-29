@@ -296,9 +296,6 @@ def get_keywords_for_company(
         max_keywords=max_keywords,
     )
 
-    # Fallback
-    return EUA_PRICE_KEYWORDS[:max_keywords]
-
 
 # ═══════════════════════════════════════════════════════════
 # LLM KEYWORD GENERATION

@@ -13,34 +13,44 @@ import type {
  * backend is unreachable or the engine is not connected, every call falls
  * back to the local mock (identical shape), so the UI never breaks on stage.
  *
- * Override the base URL with VITE_API_BASE.
+ * Override the base URL with VITE_API_BASE (see frontend/.env.example).
  */
 const getApiBase = (): string => {
-  if (import.meta.env.VITE_API_BASE) {
-    return import.meta.env.VITE_API_BASE as string
+  const configured = import.meta.env.VITE_API_BASE
+  // In a production build a missing base almost always means a misconfig:
+  // the bundle would silently fall back to localhost and never reach a backend.
+  if (!configured && import.meta.env.PROD) {
+    console.warn(
+      '[CarbonEdge] VITE_API_BASE is not set in this production build — ' +
+        'falling back to http://localhost:8000. Set VITE_API_BASE at build time ' +
+        '(see frontend/.env.example) to point the UI at your deployed backend.',
+    )
   }
-  if (typeof window !== 'undefined') {
-    const { hostname, protocol } = window.location
-    // If accessed via network IP or domain other than localhost/127.0.0.1
-    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      // Support VS Code dev tunnels / GitHub Codespaces and Gitpod port maps:
-      if (hostname.includes('github.dev') || hostname.includes('gitpod.io')) {
-        return `${protocol}//${hostname.replace('5173', '8000')}`
-      }
-      return `${protocol}//${hostname}:8000`
-    }
-  }
-  return 'http://localhost:8000'
+  return configured ?? 'http://localhost:8000'
 }
 const API = getApiBase()
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Where the rendered data came from, surfaced in the footer for honesty. */
+/** Where the rendered data came from, surfaced in the badge/footer for honesty. */
 export type DataSource = 'live' | 'mock'
+/** How the *price forecast* inside a live view was produced. The real live
+ *  sentinel is 'live' (a fresh Sybilion forecast); 'cache' is a stored Sybilion
+ *  forecast that may be stale; 'fallback'/'mock' are synthetic / deterministic. */
+export type ForecastMode = 'live' | 'cache' | 'fallback' | 'mock'
 export interface SourceState {
   source: DataSource
-  forecastMode?: string // 'sybilion' | 'cache' | 'fallback' | 'mock'
+  forecastMode?: ForecastMode
   reason?: string // why we fell back, if we did
+  /** True when the EUA price history fell back to mock (independent of the main view). */
+  historyMock?: boolean
+  /** True when the emissions outlook fell back to mock (independent of the main view). */
+  outlookMock?: boolean
+}
+const FORECAST_MODES: readonly ForecastMode[] = ['live', 'cache', 'fallback', 'mock']
+function normalizeForecastMode(v: unknown): ForecastMode | undefined {
+  return typeof v === 'string' && (FORECAST_MODES as readonly string[]).includes(v)
+    ? (v as ForecastMode)
+    : undefined
 }
 let _state: SourceState = { source: 'mock', reason: 'backend not yet reached' }
 const _listeners = new Set<(s: SourceState) => void>()
@@ -53,7 +63,12 @@ export function onSourceChange(fn: (s: SourceState) => void): () => void {
 }
 function setSource(s: SourceState) {
   _state = s
-  _listeners.forEach((fn) => fn(s))
+  _listeners.forEach((fn) => fn(_state))
+}
+/** Merge a partial update so secondary fallbacks (history/outlook) don't clobber
+ *  the main view's source flag, and vice-versa. */
+function patchSource(patch: Partial<SourceState>) {
+  setSource({ ..._state, ...patch })
 }
 
 /** A network failure (backend down) vs a valid HTTP error response. */
@@ -64,6 +79,14 @@ class HttpError extends Error {
 }
 function isNetworkError(e: unknown): boolean {
   return e instanceof TypeError || (e instanceof Error && e.name === 'AbortError')
+}
+/** Human-readable reason for a fallback, used in source flags and console warns. */
+function reasonOf(e: unknown): string {
+  if (isNetworkError(e)) return 'backend unreachable'
+  if (e instanceof HttpError) return `backend error (${e.status})`
+  if (e instanceof ValidationError) return `malformed payload: ${e.message}`
+  if (e instanceof Error) return e.message
+  return 'unknown error'
 }
 
 interface ViewShape {
@@ -82,10 +105,12 @@ interface ViewShape {
   recommendation: Recommendation
   ladder: LadderStep[]
   orders: import('./types').Order[]
+  /** Per-layer liveness from the backend enhancement block (optional in older payloads). */
+  layerStatus?: import('./types').LayerStatus
 }
 
 /** Derive the headline recommendation from the engine's execution plan. */
-function deriveRecommendation(plan: ExecutionPlan, firmId: string): Recommendation {
+function deriveRecommendation(plan: ExecutionPlan): Recommendation {
   const D = Math.abs(plan.deficitVolume) || 1
   const executed = plan.tranches.filter((t) => t.status === 'EXECUTE').reduce((s, t) => s + t.volume, 0)
   const lockNowPct = Math.max(0, Math.min(100, Math.round((executed / D) * 100)))
@@ -166,24 +191,61 @@ function mapPosition(decision: any, firmId: string): Position {
   }
 }
 
+/** Raised when a 200 OK payload is structurally present but its key numeric
+ *  fields are not trustworthy. Distinct from HttpError so we can surface
+ *  "backend returned malformed data" rather than silently trusting it. */
+class ValidationError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ValidationError'
+  }
+}
+const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/**
+ * Lightweight runtime validation of the live decision payload BEFORE we set
+ * source='live'. No zod dependency is used — manual Number.isFinite / Array
+ * guards keep this dep-free. Throws ValidationError on the first problem so the
+ * caller falls back to mock AND records an observable reason.
+ */
+function assertValidDecision(decision: any): void {
+  if (!decision || typeof decision !== 'object') throw new ValidationError('decision missing')
+  const plan = decision.plan
+  if (!plan || typeof plan !== 'object') throw new ValidationError('decision.plan missing')
+  if (!isFiniteNum(plan.deficitVolume)) throw new ValidationError('plan.deficitVolume not finite')
+  if (!isFiniteNum(plan.expectedTotal)) throw new ValidationError('plan.expectedTotal not finite')
+  if (!Array.isArray(plan.tranches)) throw new ValidationError('plan.tranches not an array')
+  if (!isFiniteNum(decision.currentPrice)) throw new ValidationError('currentPrice not finite')
+  // forecast may legitimately be [] in fallback mode, but if present every
+  // point must carry a finite p50 — otherwise the chart renders "€NaN".
+  if (!Array.isArray(decision.forecast)) throw new ValidationError('forecast not an array')
+  for (const f of decision.forecast) {
+    if (!f || !isFiniteNum(f.p50)) throw new ValidationError('forecast point missing finite p50')
+  }
+}
+
 function mockView(firmId: string, scenario: Scenario): ViewShape {
   const firm = mock.FIRMS.find((f) => f.id === firmId) ?? mock.FIRMS[0]
+  // Offline mock: the routing tables (channels/auctions/OTC matches/order book)
+  // are simulated, so tag every row illustrative to drive the "demo data" badge.
+  const mark = <T,>(rows: T[], provenance: string): (T & { illustrative: boolean; provenance: string })[] =>
+    rows.map((r) => ({ ...r, illustrative: true, provenance }))
   return {
     firm,
     position: mock.positionOf(firm),
     plan: mock.executionPlan(firm, scenario),
-    channels: mock.channels(firm, scenario),
-    auctions: mock.auctions(firm, scenario),
+    channels: mark(mock.channels(firm, scenario), 'offline mock channel router'),
+    auctions: mark(mock.auctions(firm, scenario), 'offline mock auction calendar'),
     diff: mock.scenarioDiff(firm),
     forecast: mock.forecast(scenario),
     drivers: mock.drivers(scenario),
     driverSource: mock.DRIVER_SOURCE,
     policyEvents: mock.policyEvents(scenario),
-    matches: mock.matches(firm, scenario),
+    matches: mark(mock.matches(firm, scenario), 'offline mock OTC desk'),
     currentPrice: mock.CURRENT_PRICE,
     recommendation: mock.recommendation(firm, scenario),
     ladder: mock.ladder(firm, scenario),
-    orders: mock.orders(),
+    orders: mark(mock.orders(), 'offline mock order book'),
   }
 }
 
@@ -198,16 +260,27 @@ export const api = {
 
   async getHistory(): Promise<HistoryPoint[]> {
     try {
-      return mapHistory((await jget('/market/eua-prices')).data)
-    } catch {
+      const rows = (await jget('/market/eua-prices')).data
+      if (!Array.isArray(rows) || !rows.length) throw new ValidationError('eua-prices empty')
+      const mapped = mapHistory(rows)
+      patchSource({ historyMock: false })
+      return mapped
+    } catch (e) {
+      // Don't silently swallow — record that price history is mock so the UI can say so.
+      console.warn(`[CarbonEdge] EUA price history falling back to mock: ${reasonOf(e)}`)
+      patchSource({ historyMock: true })
       return mock.history()
     }
   },
 
   async getEmissionsOutlook(firmId: string): Promise<EmissionsOutlook> {
     try {
-      return mapOutlook(await jget(`/companies/${firmId}/emissions-outlook`))
-    } catch {
+      const outlook = mapOutlook(await jget(`/companies/${firmId}/emissions-outlook`))
+      patchSource({ outlookMock: false })
+      return outlook
+    } catch (e) {
+      console.warn(`[CarbonEdge] emissions outlook falling back to mock: ${reasonOf(e)}`)
+      patchSource({ outlookMock: true })
       const firm = mock.FIRMS.find((f) => f.id === firmId) ?? mock.FIRMS[0]
       return mock.emissionsOutlook(firm)
     }
@@ -222,7 +295,10 @@ export const api = {
       const sc = scen.scenario
       if (!sc || !sc.baseline) throw new Error('engine not connected: no scenario payload')
       const decision = scenario === 'shock' ? sc.shocked : sc.baseline
-      setSource({ source: 'live', forecastMode: decision.forecastMode })
+      // Validate the key numeric fields BEFORE trusting this as a live source.
+      // On failure this throws → the catch below falls back to mock AND records why.
+      assertValidDecision(decision)
+      setSource({ ..._state, source: 'live', forecastMode: normalizeForecastMode(decision.forecastMode) })
       const plan = decision.plan as ExecutionPlan
       return {
         firm: mapFirm(company),
@@ -237,23 +313,24 @@ export const api = {
         policyEvents: (decision.policyEvents as PolicyEvent[]) ?? mock.policyEvents(scenario),
         matches: decision.matches as Match[],
         currentPrice: decision.currentPrice as number,
-        recommendation: deriveRecommendation(plan, firmId),
+        recommendation: deriveRecommendation(plan),
         ladder: deriveLadder(plan),
-        orders: mock.orders(), // no public live order book exists — illustrative
+        // No public live order book exists — these are simulated even on the live path.
+        orders: mock.orders().map((o) => ({ ...o, illustrative: true, provenance: 'simulated order book' })),
+        // Enhancement-layer liveness (optional in older payloads — guard defensively).
+        layerStatus: (decision.enhancement?.layerStatus ?? decision.layerStatus) as
+          | import('./types').LayerStatus
+          | undefined,
       }
     } catch (e) {
-      // Network failure → backend is simply down. HTTP error / bad payload →
-      // surface a clearer reason. Either way we fall back to the mock so the
-      // stage demo never breaks, but the footer makes the source explicit.
-      const reason = isNetworkError(e)
-        ? 'backend unreachable'
-        : e instanceof HttpError
-          ? `backend error (${e.status})`
-          : e instanceof Error
-            ? e.message
-            : 'unknown error'
+      // Network failure → backend is simply down. HTTP error / malformed payload
+      // → surface a clearer reason. Either way we fall back to the mock so the
+      // stage demo never breaks, but the badge/footer make the source explicit.
+      const reason = reasonOf(e)
       console.warn(`[CarbonEdge] falling back to mock data: ${reason}`)
-      setSource({ source: 'mock', reason })
+      // Preserve secondary flags (history/outlook) but mark the view mock and
+      // its forecast synthetic so the badge degrades honestly.
+      setSource({ ..._state, source: 'mock', forecastMode: 'mock', reason })
       return mockView(firmId, scenario)
     }
   },

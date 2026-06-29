@@ -6,7 +6,6 @@ In hackathon context, forecasts come from the MCP tool calls.
 This module provides helpers to structure requests and parse responses.
 """
 
-import json
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -32,7 +31,9 @@ class ForecastResult:
             low = d.get("low", d["value"])
             high = d.get("high", d["value"])
             if d["value"] > 0:
-                ratios.append((high - low) / d["value"])
+                # abs() guards against any residual inverted band so the ratio
+                # (and the sigma derived from it downstream) stays non-negative.
+                ratios.append(abs(high - low) / d["value"])
         return sum(ratios) / len(ratios) if ratios else 1.0
 
     @property
@@ -208,20 +209,59 @@ def parse_forecast_response(
                     except (ValueError, TypeError):
                         continue
 
+                # Track whether either band edge had to be synthesised from a
+                # fallback factor (rather than read from a real quantile) so we
+                # can log it -- a fallback band is far less trustworthy.
+                fallback_used = {"hit": False}
+
                 def _q(key: float, fallback_factor: float) -> float:
                     v = qf.get(key)
                     if v is not None:
-                        return v
+                        return float(v)
                     # Fuzzy: try keys within ±0.005
                     for qk in qf:
                         if abs(float(qk) - key) < 0.005:
                             return float(qf[qk])
+                    fallback_used["hit"] = True
                     return float(median) * fallback_factor
 
+                value = float(median)
+                # Treat a non-positive / non-finite median as malformed: a
+                # price <= 0 is meaningless and would poison sigma/band math.
+                if not (value == value) or value <= 0:  # NaN-safe
+                    logger.warning(
+                        "parse_forecast_response: skipping point %r with non-positive/"
+                        "non-finite value=%r", date_str, median,
+                    )
+                    skipped += 1
+                    continue
+
+                low = _q(0.10, 0.85)
+                high = _q(0.90, 1.15)
+                # ---- Enforce low <= value <= high (#11) ----
+                # A malformed/inverted band could otherwise yield high < low,
+                # which downstream collapses sigma = (high-low)/4 to a negative
+                # number floored at a meaningless 1.0. Swap if inverted, then
+                # clamp so the band brackets the median.
+                if high < low:
+                    logger.warning(
+                        "parse_forecast_response: inverted band at %r (low=%.2f > high=%.2f) "
+                        "-- swapping.", date_str, low, high,
+                    )
+                    low, high = high, low
+                low = min(low, value)
+                high = max(high, value)
+                if fallback_used["hit"]:
+                    logger.warning(
+                        "parse_forecast_response: synthesised band for %r from fallback "
+                        "factors (low=%.2f, high=%.2f, value=%.2f) -- missing quantiles.",
+                        date_str, low, high, value,
+                    )
+
                 forecast_series[month_offset] = {
-                    "value": median,
-                    "low": _q(0.10, 0.85),
-                    "high": _q(0.90, 1.15),
+                    "value": value,
+                    "low": low,
+                    "high": high,
                 }
             except (ValueError, TypeError) as exc:
                 logger.debug("Skipped forecast point %r: %s", date_str, exc)
@@ -263,6 +303,12 @@ def parse_forecast_response(
             else:
                 low = point.get("low", value * 0.85)
                 high = point.get("high", value * 1.15)
+            # Same low<=value<=high enforcement as the real-format branch (#11).
+            if high < low:
+                low, high = high, low
+            if value > 0:
+                low = min(low, value)
+                high = max(high, value)
             forecast_series[month_offset] = {
                 "value": value,
                 "low": low,

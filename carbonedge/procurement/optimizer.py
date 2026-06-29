@@ -18,7 +18,7 @@ For procurement: lambda controls risk aversion.
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -78,10 +78,12 @@ class PurchaseWindow:
     label: str              # human-readable label
     tons: int               # quantity to purchase
     expected_price: float   # EUR/ton, midpoint of adjusted band
-    price_low: float        # low end of adjusted band
-    price_high: float       # high end of adjusted band
+    price_low: float        # low end of adjusted band (mu - 2 sigma)
+    price_high: float       # high end of adjusted band (mu + 2 sigma)
     cost_expected: float    # expected total cost in EUR
-    cost_worst_case: float  # CVaR worst-case cost
+    cost_worst_case: float  # per-window cost at the +2 sigma UPPER BAND (a per-line
+                            # uncertainty band, NOT a CVaR tail). The plan-level
+                            # ProcurementPlan.total_cost_worst_case carries the CVaR.
 
 
 @dataclass
@@ -90,17 +92,34 @@ class ProcurementPlan:
     total_tons: int
     windows: List[PurchaseWindow]
     total_cost_expected: float
-    total_cost_worst_case: float
+    total_cost_worst_case: float  # CVaR (avg cost in worst alpha% of MC paths) of the
+                                  # chosen allocation -- consistent with the CVaR objective
+                                  # the optimizer minimises. NOT the single max path.
     cost_if_all_now: float
     expected_savings: float
-    worst_case_savings: float
+    worst_case_savings: float     # cost_if_all_now - total_cost_worst_case (CVaR-based)
     strategy: str           # "FRONT_LOAD", "BALANCED", "BACK_LOAD", "LUMP_SUM"
     reasoning: str
-    # Diagnostics populated by callers (decision_agent.make_procurement_decision)
-    # for audit / trace logging. Keys: 'driver_shift', 'structural_shift',
+    # Compliance accounting fields (#1). For normal plans total_tons == the full
+    # obligation and these default to 0/unset. For a partial-buy plan (e.g.
+    # FREEZE buys only 25%), `total_tons` is the tons ACTUALLY PURCHASED, while:
+    #   tons_required        : the full mandatory obligation
+    #   uncovered_tons       : obligation NOT yet purchased (deferred, NOT saved)
+    #   deferred_liability_eur : approx EUR still owed to cover uncovered_tons
+    #                            (uncovered_tons * current_price) -- a liability,
+    #                            never booked as savings.
+    tons_required: int = 0
+    uncovered_tons: int = 0
+    deferred_liability_eur: float = 0.0
+    # Diagnostics populated by the optimizer AND by callers
+    # (decision_agent.make_procurement_decision) for audit / trace logging.
+    # Optimizer keys: 'solver' (status string), 'max_path_cost' (np.max of MC
+    # path costs -- the single worst path, kept for reference), 'seed',
+    # 'mc_floor_fraction'. Caller keys: 'driver_shift', 'structural_shift',
     # 'demand_shift', 'total_mean_shift', 'trend_log_return',
     # 'trend_guard_active', 'min_spot', 'max_spot', 'max_back', 'max_single',
-    # 'constraint_reasons', 'risk_lambda'.
+    # 'constraint_reasons', 'risk_lambda', 'optimizer_expected_cost_shifted',
+    # 'optimizer_worst_case_shifted'.
     diagnostics: Dict[str, object] = field(default_factory=dict)
 
 
@@ -110,23 +129,58 @@ def _sample_price_path(
     sigma: Dict[int, float],
     correlation: float = 0.7,
     rng: Optional[np.random.Generator] = None,
+    floor_counter: Optional[Dict[str, int]] = None,
 ) -> Dict[int, float]:
-    """Generate one correlated price path across horizons."""
+    """Generate one correlated price path across horizons.
+
+    `floor_counter` (optional) is a shared mutable dict; when provided we
+    increment 'floored'/'total' so the caller can detect if the 1.0 price
+    floor is engaging on a meaningful fraction of paths (a sign that mu/sigma
+    are mis-scaled and the MC is sampling negative prices).
+    """
     if rng is None:
         rng = np.random.default_rng()
     n = len(horizons)
+    # ---- Validate mu/sigma finite at entry (#16) ----
+    # A NaN/inf mean or sigma would silently propagate through the cholesky
+    # and the objective, producing a meaningless "optimum". Fail loudly.
+    for h in horizons:
+        if not np.isfinite(mu[h]):
+            raise ValueError(f"_sample_price_path: non-finite mu at horizon {h}: {mu[h]!r}")
+        if not np.isfinite(sigma[h]):
+            raise ValueError(f"_sample_price_path: non-finite sigma at horizon {h}: {sigma[h]!r}")
+
     cov = np.zeros((n, n))
     for i, hi in enumerate(horizons):
         for j, hj in enumerate(horizons):
             cov[i, j] = correlation ** abs(i - j) * sigma[hi] * sigma[hj]
 
-    L = np.linalg.cholesky(cov + np.eye(n) * 1e-6)
+    # ---- Cholesky with covariance-scaled jitter + LinAlgError fallback (#16) ----
+    # The fixed 1e-6 jitter is meaningless when prices/sigmas are O(100); scale
+    # the jitter to the covariance magnitude so the regularisation is consistent
+    # across price scales. If the matrix is still not PD, fall back to a
+    # diagonal (uncorrelated) covariance and log it rather than crashing.
+    diag_scale = float(np.mean(np.diag(cov))) if n else 1.0
+    jitter = max(diag_scale * 1e-9, 1e-12)
+    try:
+        L = np.linalg.cholesky(cov + np.eye(n) * jitter)
+    except np.linalg.LinAlgError:
+        logger.warning(
+            "_sample_price_path: cholesky failed (cov not PD); falling back to "
+            "diagonal covariance (uncorrelated horizons)."
+        )
+        L = np.diag(np.sqrt(np.maximum(np.diag(cov), 0.0)))
     z = rng.standard_normal(n)
     shocks = L @ z
 
     path = {}
     for idx, h in enumerate(horizons):
-        path[h] = max(1.0, mu[h] + shocks[idx])
+        raw = mu[h] + shocks[idx]
+        if floor_counter is not None:
+            floor_counter["total"] = floor_counter.get("total", 0) + 1
+            if raw < 1.0:
+                floor_counter["floored"] = floor_counter.get("floored", 0) + 1
+        path[h] = max(1.0, raw)
     return path
 
 
@@ -143,6 +197,7 @@ def optimize_procurement(
     cvar_alpha: float = DEFAULT_CVAR_ALPHA,
     n_paths: int = DEFAULT_MONTE_CARLO_PATHS,
     constraints: Optional[AllocationConstraints] = None,
+    seed: Optional[int] = None,
 ) -> ProcurementPlan:
     """
     CVaR optimization of procurement schedule.
@@ -160,6 +215,11 @@ def optimize_procurement(
     risk_lambda : risk aversion weight (0 = risk neutral, 1 = max risk averse)
     cvar_alpha : CVaR confidence level
     n_paths : monte-carlo simulation paths
+    seed : RNG seed for the Monte-Carlo draw. When None, a deterministic-but-
+        input-varying seed is derived from a hash of the key inputs so that
+        DIFFERENT scenarios draw DIFFERENT noise (the old fixed seed=42 made
+        every scenario share identical MC paths) while remaining reproducible
+        for identical inputs.
     """
     horizons = sorted(forecast_mean.keys())
     if not purchase_windows:
@@ -194,12 +254,42 @@ def optimize_procurement(
     adjusted_mu = {h: forecast_mean[h] for h in purchase_windows}
 
     # ---- Generate correlated MC price paths for the purchase horizons ----
-    rng = np.random.default_rng(42)
+    # Derive a deterministic-but-input-varying seed when none is supplied, so
+    # different scenarios (different forecast means / tons / risk_lambda) draw
+    # DIFFERENT noise instead of all sharing the old hard-coded seed=42. Same
+    # inputs -> same seed -> reproducible.
+    if seed is None:
+        seed_material = (
+            tuple(sorted(forecast_mean.items())),
+            int(total_tons),
+            round(float(risk_lambda), 6),
+        )
+        # Mask to 32 bits for a stable, portable numpy seed.
+        seed = abs(hash(seed_material)) % (2 ** 32)
+    logger.debug("optimize_procurement: MC seed=%d (n_paths=%d)", seed, n_paths)
+    rng = np.random.default_rng(seed)
+    mc_floor_counter: Dict[str, int] = {"floored": 0, "total": 0}
     horizon_prices = np.zeros((n_paths, len(purchase_windows)))
     for p in range(n_paths):
-        path = _sample_price_path(purchase_windows, adjusted_mu, adjusted_sigma, rng=rng)
+        path = _sample_price_path(
+            purchase_windows, adjusted_mu, adjusted_sigma,
+            rng=rng, floor_counter=mc_floor_counter,
+        )
         for j, h in enumerate(purchase_windows):
             horizon_prices[p, j] = path[h]
+
+    # If the 1.0 price floor engaged on a meaningful fraction of samples, the
+    # mu/sigma are likely mis-scaled (MC sampling negative prices) -> warn (#16).
+    floor_fraction = (
+        mc_floor_counter["floored"] / mc_floor_counter["total"]
+        if mc_floor_counter["total"] else 0.0
+    )
+    if floor_fraction > 0.01:
+        logger.warning(
+            "optimize_procurement: price floor (1.0) engaged on %.1f%% of MC samples "
+            "-- mu/sigma may be mis-scaled (negative prices being clamped).",
+            floor_fraction * 100,
+        )
 
     # ---- Add spot-at-NOW as an additional choice with no uncertainty ----
     # This lets the optimizer naturally pick "buy all now" when the expected
@@ -471,7 +561,13 @@ def optimize_procurement(
         anchor.cost_worst_case = anchor.tons * anchor.price_high
 
     expected_savings = cost_all_now - expected_cost
-    worst_case_cost = float(np.max(realized_costs))
+    # "Worst case" = the CVaR tail (avg cost in the worst alpha% of paths),
+    # consistent with the CVaR objective the optimizer minimises. The single
+    # max-path cost is kept only as a diagnostic ('max_path_cost'). Using
+    # np.max here previously reported a far more extreme number than the engine
+    # actually optimises against. (#3)
+    max_path_cost = float(np.max(realized_costs))
+    worst_case_cost = cvar_cost
     worst_case_savings = cost_all_now - worst_case_cost
 
     # ---- Strategy label from realized allocation across horizons ----
@@ -513,6 +609,15 @@ def optimize_procurement(
         parts.append("Standard allocation based on Sybilion forecast bands")
     if alloc_cons.binding_reasons:
         parts.extend(alloc_cons.binding_reasons)
+    # Surface solver degradation in the reasoning so a coarse-candidate result
+    # is never presented as a true SLSQP optimum (#17).
+    if not _HAVE_SCIPY:
+        parts.append(
+            "NOTE: scipy unavailable -- result is a coarse best-candidate heuristic, "
+            "not an SLSQP-refined optimum"
+        )
+    elif "SLSQP" not in solver_status:
+        parts.append(f"NOTE: SLSQP did not run/refine ({solver_status})")
 
     return ProcurementPlan(
         total_tons=total_tons,
@@ -524,4 +629,13 @@ def optimize_procurement(
         worst_case_savings=worst_case_savings,
         strategy=strategy,
         reasoning="; ".join(parts),
+        diagnostics={
+            "solver": solver_status,
+            "scipy_available": _HAVE_SCIPY,
+            "max_path_cost": max_path_cost,
+            "cvar_cost": cvar_cost,
+            "cvar_alpha": cvar_alpha,
+            "seed": int(seed),
+            "mc_floor_fraction": floor_fraction,
+        },
     )

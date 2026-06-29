@@ -75,8 +75,14 @@ def allocate_budget(
 
     Strategy:
       1. Reserve 10% for year-end offsets.
-      2. From remaining 90%, allocate to NOW first (up to 30% cap),
-         then spread remainder based on option timing and cost-effectiveness.
+      2. From the remaining (post-reserve) allocatable budget, allocate to NOW
+         first (up to `max_upfront_pct` of the POST-RESERVE allocatable, not of
+         the total), then spread the remainder based on option timing and
+         cost-effectiveness.
+
+    A per-source cap ensures that the cumulative reduction booked against any
+    single emission source never exceeds that source's annual emissions (two
+    options on one source must not "reduce" more than the source emits).
 
     Parameters
     ----------
@@ -103,13 +109,20 @@ def allocate_budget(
         else:
             later_options.append(ro)
 
-    # Phase 1: Allocate to NOW (capped at 30% of total budget)
-    now_budget = min(allocatable * max_upfront_pct, allocatable)
-    now_bucket = _fill_bucket(now_options, now_budget)
+    # Shared cap on cumulative tons reduced per source_id (must not exceed the
+    # source's annual emissions). Threaded through both fill phases so options
+    # sharing a source can't over-reduce it.
+    source_remaining: Dict[str, float] = {}
+
+    # Phase 1: Allocate to NOW (capped at max_upfront_pct of the post-reserve
+    # allocatable). The previous `min(allocatable * pct, allocatable)` was a
+    # no-op since pct < 1; dropped.
+    now_budget = allocatable * max_upfront_pct
+    now_bucket = _fill_bucket(now_options, now_budget, source_remaining)
 
     # Phase 2: Distribute remainder to later phases
     remaining = allocatable - now_bucket.budget_eur
-    later_bucket = _fill_bucket(later_options, remaining)
+    later_bucket = _fill_bucket(later_options, remaining, source_remaining)
 
     # Phase 3: Reserve
     reserve_bucket = AllocationBucket(horizon="RESERVE", budget_eur=reserve)
@@ -140,6 +153,7 @@ def allocate_budget(
 def _fill_bucket(
     options: List[RankedOption],
     available_budget: float,
+    source_remaining: Optional[Dict[str, float]] = None,
 ) -> AllocationBucket:
     """
     Fill a budget bucket with the cheapest-available reduction options.
@@ -147,27 +161,47 @@ def _fill_bucket(
     Uses a greedy approach: sort by cost-per-ton, allocate until budget exhausted.
     For production use, this could be a knapsack solver, but greedy is optimal
     for independent options with additive costs and no selection constraints.
+
+    `source_remaining` (optional, shared across calls) tracks how many tons each
+    source_id can still have reduced. Cumulative reduction per source is capped
+    at the source's annual emissions so two options on the same source cannot
+    jointly "reduce" more than the source emits.
     """
     bucket = AllocationBucket(
         horizon=options[0].timing if options else "UNALLOCATED",
         budget_eur=0,
     )
+    if source_remaining is None:
+        source_remaining = {}
 
     remaining = available_budget
     for ro in options:
         if remaining <= 0:
             break
 
-        max_cost = ro.adjusted_cost_per_ton * ro.max_reduction_tons
+        # Tons still reducible from this source (initialised to source_tons).
+        src_cap = source_remaining.setdefault(ro.source_id, float(ro.source_tons))
+        if src_cap <= 0:
+            continue
+        # Option's own tonnage limit, further capped by the source's remaining
+        # headroom across all options that draw from it.
+        option_max_tons = min(ro.max_reduction_tons, src_cap)
+        if option_max_tons <= 0:
+            continue
+
+        max_cost = ro.adjusted_cost_per_ton * option_max_tons
         if max_cost <= remaining:
             allocate_cost = max_cost
-            allocate_tons = ro.max_reduction_tons
+            allocate_tons = option_max_tons
         else:
             allocate_tons = remaining / ro.adjusted_cost_per_ton
-            allocate_cost = remaining
+            # Never exceed the source cap even when budget would allow it.
+            allocate_tons = min(allocate_tons, option_max_tons)
+            allocate_cost = allocate_tons * ro.adjusted_cost_per_ton
 
         bucket.reductions.append((ro.option.name, allocate_tons, allocate_cost))
         bucket.budget_eur += allocate_cost
         remaining -= allocate_cost
+        source_remaining[ro.source_id] = src_cap - allocate_tons
 
     return bucket

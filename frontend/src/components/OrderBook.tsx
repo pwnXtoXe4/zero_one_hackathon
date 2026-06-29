@@ -1,4 +1,5 @@
 import { Card, SectorDot } from './primitives'
+import { IllustrativeBadge, anyIllustrative } from './StatusBadges'
 import type { Order } from '@/data/types'
 import { tons } from '@/lib/utils'
 
@@ -34,7 +35,10 @@ export function OrderBook({ orders }: { orders: Order[] }) {
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <span className="label">Order book · illustrative</span>
+        <span className="label flex items-center gap-1.5">
+          Order book
+          {anyIllustrative(orders) && <IllustrativeBadge provenance={orders.find((o) => o.illustrative)?.provenance} />}
+        </span>
         <span className="chip">{orders.length} firms · simulated</span>
       </div>
       <div className="grid grid-cols-2 gap-4">

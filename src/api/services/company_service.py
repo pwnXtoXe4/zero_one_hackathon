@@ -27,14 +27,32 @@ def get_company(company_id: str) -> Optional[dict]:
     return None
 
 
+_REQUIRED_NUMERIC = ("free_allocation", "current_allowances", "forecast_emissions")
+
+
+def _as_number(company: dict, field: str) -> float:
+    value = company.get(field)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        raise ValueError(
+            f"Company '{company.get('id', '?')}' has a missing/invalid '{field}' "
+            "(server data integrity issue)."
+        )
+    return float(value)
+
+
 def compute_position(company: dict) -> dict:
-    """Pure arithmetic position summary (LONG/SHORT). Not decision logic."""
-    available = company["free_allocation"] + company["current_allowances"]
-    required = company["forecast_emissions"]
+    """Pure arithmetic position summary (LONG/SHORT). Not decision logic.
+
+    Raises ValueError on a malformed company record (→ a sanitized 500 via the
+    global handler) rather than a bare KeyError, so bad server data is a clear
+    integrity error, not an opaque crash.
+    """
+    available = _as_number(company, "free_allocation") + _as_number(company, "current_allowances")
+    required = _as_number(company, "forecast_emissions")
     net_position = available - required
     return {
-        "company_id": company["id"],
-        "company": company["name"],
+        "company_id": company.get("id", ""),
+        "company": company.get("name", ""),
         "required_allowances": required,
         "available_allowances": available,
         "net_position": net_position,

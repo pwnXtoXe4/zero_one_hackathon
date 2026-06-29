@@ -7,6 +7,7 @@ import { SectorDot } from './primitives'
 import { cn, tons } from '@/lib/utils'
 import type { HistoryPoint } from '@/data/types'
 
+// Illustrative ticker — invented quotes for visual texture, NOT live market data.
 const TAPE = [
   ['EUA Dec-26', '€80.10', '+1.4%', 'ticker-up'],
   ['CAP3 Jun02', '29.0k t', 'bid ≤ €80.3', 'ticker-up'],
@@ -17,10 +18,14 @@ const TAPE = [
 ]
 
 function FirmSelector() {
-  const { firmId, setFirmId } = useScenario()
+  const { firmId, setFirmId, livePosition } = useScenario()
   const [open, setOpen] = useState(false)
   const active = FIRMS.find((f) => f.id === firmId)!
-  const pos = positionOf(active)
+  // Prefer the live view's position for the active firm; fall back to the
+  // offline estimate (labelled "est.") so the header never silently shows mock
+  // numbers as if they were live.
+  const live = livePosition?.firmId === active.id ? livePosition : null
+  const pos = live ?? positionOf(active)
   return (
     <div className="relative">
       <button
@@ -35,6 +40,7 @@ function FirmSelector() {
             <span className={pos.side === 'SHORT' ? 'text-amber' : 'text-signal'}>
               {pos.side} {tons(Math.abs(pos.deficit))}
             </span>
+            {!live && <span className="ml-1 text-muted/70">· est.</span>}
           </div>
         </div>
         <ChevronDown size={16} className={cn('text-muted transition-transform', open && 'rotate-180')} />
@@ -43,6 +49,9 @@ function FirmSelector() {
         <>
           <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
           <div className="absolute right-0 z-30 mt-2 max-h-[420px] w-[320px] overflow-auto rounded-lg border border-border bg-surface p-1.5 shadow-raised">
+            <div className="px-3 py-1.5 text-[10px] uppercase tracking-wide text-muted/70">
+              Positions are offline estimates · live figure shown once selected
+            </div>
             {FIRMS.map((f) => {
               const p = positionOf(f)
               return (
@@ -94,8 +103,11 @@ function ShockButton() {
 function MarketTape() {
   const items = [...TAPE, ...TAPE, ...TAPE]
   return (
-    <div className="market-tape">
-      <div className="market-tape-track">
+    <div className="market-tape relative" title="Illustrative ticker — not live market data">
+      <span className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded bg-black/30 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/70">
+        illustrative
+      </span>
+      <div className="market-tape-track pl-20">
         {items.map(([name, value, change, tone], i) => (
           <span key={`${name}-${i}`} className="inline-flex items-center gap-2">
             <span className="text-white/70">{name}</span>

@@ -18,12 +18,11 @@ These can be captured with a simple supply-demand balance.
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import numpy as np
 
-from .cap_schedule import CapSchedule, build_cap_schedule
+from .cap_schedule import CapSchedule
 from .data_sources import EtsData, get_annual_emissions
 from .msr_model import MSRModel, _M
 

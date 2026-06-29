@@ -56,7 +56,7 @@ export function PriceForecastChart({
     return (
       <Card className="col-span-full bg-[#F8FBFF]" style={{ '--card-accent': accent } as React.CSSProperties}>
         <span className="label">EUA price · history &amp; probabilistic forecast</span>
-        <div className="mt-3 text-sm text-muted">Forecast unavailable — no forecast points returned by the engine.</div>
+        <div className="mt-3 text-sm text-muted">No forecast available — the engine returned no forecast points.</div>
       </Card>
     )
   }
