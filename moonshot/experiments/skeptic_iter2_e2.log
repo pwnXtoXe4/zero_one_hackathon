@@ -1,0 +1,34 @@
+[e2] N=2847 returns; exact zeros in series: 36
+[e2][G1-probe] target-vs-manual max|diff| = 5.031e-17 (target = r2[origin+1..origin+h] only)
+[e2][G1-probe] EWMA truncated-recursion max|diff| = 0.000e+00
+[e2] refitting garch11+gjr at 370 origins ...
+    100/370 (7s)
+    200/370 (13s)
+    300/370 (20s)
+[e2] nonconvergence: {'garch11': 0, 'gjr': 0}
+[e2] EGARCH seeded-distribution determinism (1 origin, 2 runs): max|diff| = 0.000e+00
+
+[e2] h=1 n=370 dropped=0 (landed n=370 dropped=0)
+    har      vs ewma094 : mine ratio=1.0173 p=0.8016 | landed 1.0173 p=0.8016 MATCH
+    har      vs roll21  : mine ratio=1.0001 p=0.502 | landed 1.0001 p=0.502 MATCH
+    garch11  vs ewma094 : mine ratio=0.9921 p=0.2653 | landed 0.9921 p=0.2653 MATCH
+    garch11  vs roll21  : mine ratio=0.9754 p=0.07485 | landed 0.9754 p=0.07485 MATCH
+    gjr      vs ewma094 : mine ratio=0.9941 p=0.3205 | landed 0.9941 p=0.3205 MATCH
+    gjr      vs roll21  : mine ratio=0.9773 p=0.09182 | landed 0.9773 p=0.09182 MATCH
+
+[e2] h=5 n=369 dropped=0 (landed n=369 dropped=0)
+    har      vs ewma094 : mine ratio=1.0228 p=0.5908 | landed 1.0228 p=0.5908 MATCH
+    har      vs roll21  : mine ratio=0.9332 p=0.2291 | landed 0.9332 p=0.2291 MATCH
+    garch11  vs ewma094 : mine ratio=0.9703 p=0.2444 | landed 0.9703 p=0.2444 MATCH
+    garch11  vs roll21  : mine ratio=0.8852 p=0.007932 | landed 0.8852 p=0.007932 MATCH
+    gjr      vs ewma094 : mine ratio=0.9725 p=0.2592 | landed 0.9725 p=0.2592 MATCH
+    gjr      vs roll21  : mine ratio=0.8873 p=0.008106 | landed 0.8873 p=0.008106 MATCH
+
+[e2] h=21 n=366 dropped=0 (landed n=366 dropped=0)
+    har      vs ewma094 : mine ratio=0.9400 p=0.3998 | landed 0.9400 p=0.3998 MATCH
+    har      vs roll21  : mine ratio=0.7505 p=0.1387 | landed 0.7505 p=0.1387 MATCH
+    garch11  vs ewma094 : mine ratio=0.9099 p=0.2244 | landed 0.9099 p=0.2244 MATCH
+    garch11  vs roll21  : mine ratio=0.7264 p=0.02463 | landed 0.7264 p=0.02463 MATCH
+    gjr      vs ewma094 : mine ratio=0.9146 p=0.2349 | landed 0.9146 p=0.2349 MATCH
+    gjr      vs roll21  : mine ratio=0.7301 p=0.02505 | landed 0.7301 p=0.02505 MATCH
+[merged section 'e2' -> skeptic_iter2.json]

@@ -1,0 +1,41 @@
+[G1] ADF kernel cross-check vs psy_bubble._right_tailed_adf: max|diff| = 2.138e-11
+[FOCuS] triggers: 1 on 2848 days (['2022-03-14'])
+[PSY] tail=504 min_window=45 cv={90%: 0.316, 95%: 0.633, 99%: 1.156} (bsadf wall 0.5s)
+[G1] online spot-check (truncated-series recompute, 5 draws): max|diff| = 0.000e+00
+
+[flags@cv95] 199/2345 days flagged (8.5%); label base rate (all defined) = 0.185
+[episodes] (gap-merge 5 trading days)
+    2017-09-06 .. 2017-09-14  (7d, max BSADF 1.528)
+    2018-01-23 .. 2018-01-25  (3d, max BSADF 1.746)
+    2018-02-13 .. 2018-02-13  (1d, max BSADF 0.679)
+    2018-03-07 .. 2018-10-12  (156d, max BSADF 2.773)
+    2020-03-16 .. 2020-03-23  (6d, max BSADF 5.106)
+    2020-07-01 .. 2020-07-08  (6d, max BSADF 1.217)
+    2021-05-10 .. 2021-05-17  (6d, max BSADF 1.692)
+    2021-12-07 .. 2021-12-08  (2d, max BSADF 1.67)
+    2022-03-07 .. 2022-03-07  (1d, max BSADF 1.239)
+    2022-09-09 .. 2022-09-09  (1d, max BSADF 0.66)
+    2024-02-13 .. 2024-02-26  (10d, max BSADF 1.107)
+    2026-02-12 .. 2026-02-17  (4d, max BSADF 1.412)
+
+[OOS] 265 folds, origins 2021-03-04 .. 2026-04-24, OOS outcome rate = 0.113, flagged-at-origin rate = 0.011
+
+[baseline] expanding base rate Brier = 0.1145
+[descr.]   deterministic persistence (p=flag_t) Brier = 0.1019 (no test)
+[E6a_m1_vs_base] Brier 0.0932 vs 0.1145 (ratio 0.814) DM=-2.84 p=0.00245 n=265
+[E6b_m2_vs_base] Brier 0.0968 vs 0.1145 (ratio 0.846) DM=-1.96 p=0.0255 n=265
+[E6c_m2_vs_m1] Brier 0.0968 vs 0.0932 (ratio 1.039) DM=1.06 p=0.855 n=265
+[calibration m1] {'flag=0': {'n': 262, 'mean_pred_m1': 0.13654093798905279, 'outcome_rate': 0.10305343511450382}, 'flag=1': {'n': 3, 'mean_pred_m1': 0.9589429812893501, 'outcome_rate': 1.0}}
+
+[G1 shuffled-label] m1 Brier 0.1145 vs base 0.1145 (ratio 1.000) p=0.562  -> skill must vanish
+[G4] halves skill%: H1 12.8 | H2 27.2; 8-chunk win-rate = 0.75
+[sens validated-era >=2021-10-18] n=232 Brier 0.0878 vs 0.1078 p=0.00844
+
+[E6d onset] folds=238 onsets_OOS=27 warn@origin=7 Brier 0.0947 vs base 0.1024 p=0.0416
+
+[sensitivities E6a: m1 vs base]
+    cv90_tail504: Brier 0.1602 vs 0.1919 (ratio 0.835) p=0.00537 n=265
+    cv99_tail504: Brier 0.0650 vs 0.0730 (ratio 0.890) p=0.00296 n=265
+    cv95_tail252: Brier 0.1114 vs 0.1228 (ratio 0.907) p=0.0171 n=316
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp007_results.json

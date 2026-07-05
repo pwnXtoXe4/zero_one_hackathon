@@ -1,0 +1,5 @@
+[syb] alignment: realized=True months=True train_len=True
+[syb] my sybilion CRPS 4.6320 vs landed 4.6320 (max|diff| 0.00e+00)
+[syb] seasonal m12 recompute max|diff| 0.00e+00; my ratio 1.0241 vs landed 1.0241
+[syb] commit order: {'baselines_commit_d5c040a': '2026-07-05T03:00:31+02:00', 'first_submission_utc': '2026-07-05T01:01:34+00:00', 'baselines2_commit_e23900a': '2026-07-05T10:18:23+02:00', 'batch2_first_submit_utc': '2026-07-05T08:20:45+00:00'}
+[merged section 'syb' -> skeptic_iter2.json]

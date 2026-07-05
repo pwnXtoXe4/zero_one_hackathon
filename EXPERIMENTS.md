@@ -24,6 +24,67 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | E1f | QuantReg event probability P(d<−0.1%) beats expanding base rate (Brier) | T-auction (E1) | Brier 0.2442 vs 0.2633 (−7.2%), p=6.66e-3 | PASS (isolated event-prob signal); INCLUDE p=6.66e-3 in BH family |
 | E1g | G5-lite: "bid at auction iff roll20 forecast < −0.1%" beats always-secondary @ prior-day carry-adjusted settle after 0.05 EUR/t fee | T-auction (E1, economic) | +0.1052 EUR/t mean over all 837 OOS auctions (+0.196/participation, part-rate 54%, win 59.5%), p=4.55e-5; vs always-auction p=9.0e-17 | **PASS G5-lite** (marginal vs 2×0.10-EUR/t haircut assumption; full CVaR-window G5 not attempted); INCLUDE p=4.55e-5 in BH family · **Skeptic V-E1: CORRECTED** — number replicates exactly but edge vs always-secondary dies at fee 0.20 (prior-day p=0.18) or +50 bp carry-spread stress (p=0.15); only the edge vs ALWAYS-AUCTION is assumption-robust (p≤1e-15 in all 18 scenarios) |
 | E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) |
+| E6a | PSY-flag conditional P(explosive episode within 21d) beats unconditional expanding base rate (Brier, walk-forward h=21, one-sided DM-HLN) | T-regime (E6, WHEN overlay) | Brier 0.0932 vs 0.1145 (−18.6%), p=2.45e-3, 265 OOS folds 2021-03..2026-04 | **PASS** G1/G2/G4 (full entry Exp #7); INCLUDE p=2.45e-3 in BH family · **Skeptic V-iter2: CONFIRMED as registered (exact fresh-code replication; survives BH m=68) with interpretation CORRECTED** — a PSY-free rolling-504d base rate already reaches ratio 0.892 vs the expanding base; m1 vs rolling base = 0.913, p=0.14 (n.s.); on the 262 unflagged origins the rolling base rate slightly BEATS m1 — incremental PSY signal beyond recency is unproven |
+| E6b | PSY+FOCuS 4-bucket conditional beats expanding base rate (Brier) | T-regime (E6) | Brier 0.0968 vs 0.1145 (−15.4%), p=2.55e-2 | PASS raw but DOMINATED (worse than E6a's PSY-only model); raw p in BH family · **Skeptic V-iter2: replicates exactly but DROPS at full-family BH m=68** |
+| E6c | FOCuS adds information over PSY alone (4-bucket vs 2-bucket, Brier) | T-regime (E6) | ratio 1.039 (m2 WORSE than m1), p=0.855 | FAIL; raw p in BH family |
+| E6d | Onset leg: among days with no flag in last 21d, cv90 warn level beats eligible-day base rate (Brier) | T-regime (E6) | Brier 0.0947 vs 0.1024 (−7.6%), p=4.16e-2, 238 folds, only 27 OOS onsets / 7 warn-at-origin | MARGINAL raw pass (underpowered as pre-registered); raw p in BH family · **Skeptic V-iter2: replicates exactly; falls at full-family BH m=68** |
+| E2a | h=1 HAR-RV beats EWMA(0.94) on QLIKE, walk-forward, one-sided DM-HLN (370 OOS folds) | T-vol (E2) | QLIKE ratio 1.0173, p=0.802 | FAIL (worse than EWMA); raw p in BH family (full entry Exp #4) |
+| E2b | h=1 HAR-RV beats roll21 hist-var | T-vol (E2) | ratio 1.0001, p=0.502 | FAIL; raw p in BH family |
+| E2c | h=1 GARCH(1,1) beats EWMA(0.94) | T-vol (E2) | ratio 0.9921, p=0.265 | FAIL (effect also < 2%); raw p in BH family |
+| E2d | h=1 GARCH(1,1) beats roll21 | T-vol (E2) | ratio 0.9754, p=0.0748 | FAIL; raw p in BH family |
+| E2e | h=1 EGARCH beats EWMA(0.94) | T-vol (E2) | ratio 0.9990, p=0.476 | FAIL; raw p in BH family |
+| E2f | h=1 EGARCH beats roll21 | T-vol (E2) | ratio 0.9821, p=0.182 | FAIL; raw p in BH family |
+| E2g | h=1 GJR beats EWMA(0.94) | T-vol (E2) | ratio 0.9941, p=0.321 | FAIL; raw p in BH family |
+| E2h | h=1 GJR beats roll21 | T-vol (E2) | ratio 0.9773, p=0.0918 | FAIL; raw p in BH family |
+| E2i | h=5 HAR-RV beats EWMA(0.94) (369 folds) | T-vol (E2) | ratio 1.0228, p=0.591 | FAIL (worse than EWMA); raw p in BH family |
+| E2j | h=5 HAR-RV beats roll21 | T-vol (E2) | ratio 0.9332, p=0.229 | FAIL; raw p in BH family |
+| E2k | h=5 GARCH(1,1) beats EWMA(0.94) | T-vol (E2) | ratio 0.9703, p=0.244 | FAIL; raw p in BH family |
+| E2l | h=5 GARCH(1,1) beats roll21 | T-vol (E2) | ratio 0.8852 (−11.5%), p=7.93e-3 | **PASS raw + G4 ✓** (halves +16.9%/+0.3%, chunks 5/8, dist-t no flip); provisionally survives BH q=0.10 at current m=35; INCLUDE in BH family · **Skeptic V-iter2: CONFIRMED** (independent refit + hand DM exact); SURVIVES full-family BH m=68 |
+| E2m | h=5 EGARCH beats EWMA(0.94) | T-vol (E2) | ratio 0.9950, p=0.466 | FAIL; raw p in BH family |
+| E2n | h=5 EGARCH beats roll21 | T-vol (E2) | ratio 0.9077, p=0.0503 | FAIL (borderline; the non-deterministic first run gave p=0.0438 — the pinned deterministic rerun decides; see Exp #4 lesson 1); raw p in BH family |
+| E2o | h=5 GJR beats EWMA(0.94) | T-vol (E2) | ratio 0.9725, p=0.259 | FAIL; raw p in BH family |
+| E2p | h=5 GJR beats roll21 | T-vol (E2) | ratio 0.8873 (−11.3%), p=8.11e-3 | **PASS raw + G4 ✓** (halves +16.4%/+0.6%, chunks 5/8, dist-t no flip); provisionally survives BH q=0.10 at m=35; INCLUDE in BH family · **Skeptic V-iter2: CONFIRMED** (independent refit + hand DM exact); SURVIVES full-family BH m=68 |
+| E2q | h=21 HAR-RV beats EWMA(0.94) (366 folds) | T-vol (E2) | ratio 0.9400, p=0.400 | FAIL; raw p in BH family |
+| E2r | h=21 HAR-RV beats roll21 | T-vol (E2) | ratio 0.7505, p=0.139 | FAIL; raw p in BH family |
+| E2s | h=21 GARCH(1,1) beats EWMA(0.94) | T-vol (E2) | ratio 0.9099, p=0.224 | FAIL (largest vs-EWMA effect −9.0%, insignificant; tight-lag diagnostic p=0.224 — not a HAC-power artifact); raw p in BH family |
+| E2t | h=21 GARCH(1,1) beats roll21 | T-vol (E2) | ratio 0.7264 (−27.4%), p=0.0246 | **PASS raw + G4 ✓**; provisionally survives BH q=0.10 at current m=35 (machine-checked; borderline — can drop if family grows); INCLUDE in BH family · **Skeptic V-iter2: numbers CONFIRMED but G3 now FAIL — DROPS at full-family BH m=68 (q=0.10); the flagged borderline risk materialized** |
+| E2u | h=21 EGARCH beats EWMA(0.94) | T-vol (E2) | ratio 0.9430, p=0.368 | FAIL; raw p in BH family |
+| E2v | h=21 EGARCH beats roll21 | T-vol (E2) | ratio 0.7529, p=0.0852 | FAIL; raw p in BH family |
+| E2w | h=21 GJR beats EWMA(0.94) | T-vol (E2) | ratio 0.9146, p=0.235 | FAIL; raw p in BH family |
+| E2x | h=21 GJR beats roll21 | T-vol (E2) | ratio 0.7301 (−27.0%), p=0.0250 | **PASS raw + G4 ✓**; provisionally survives BH q=0.10 at current m=35 (machine-checked; borderline — can drop if family grows); INCLUDE in BH family · **Skeptic V-iter2: numbers CONFIRMED but G3 now FAIL — DROPS at full-family BH m=68 (q=0.10)** |
+| E4a | Daily AutoARIMA beats RW-drift-log Gaussian bands on CRPS, h=1 (370 OOS folds, one-sided DM-HLN) | T-bands floor (E4) | CRPS ratio 1.0382, p=0.970 | FAIL (worse than naive bands); raw p in BH family (full entry Exp #5) |
+| E4b | Daily AutoARIMA h=5 (369 folds) | T-bands floor (E4) | ratio 1.0284, p=0.947 | FAIL; raw p in BH family |
+| E4c | Daily AutoARIMA h=21 (366 folds) | T-bands floor (E4) | ratio 0.9893, p=0.346 | FAIL; raw p in BH family |
+| E4d | Daily AutoETS beats RW-drift-log on CRPS, h=1 | T-bands floor (E4) | ratio 1.0009, p=0.579 | FAIL; raw p in BH family |
+| E4e | Daily AutoETS h=5 | T-bands floor (E4) | ratio 0.9931, p=0.135 | FAIL (effect < 2%); raw p in BH family |
+| E4f | Daily AutoETS h=21 | T-bands floor (E4) | ratio 0.9760, p=0.0891 | FAIL raw (closest classical; holds the h=21 mean-CRPS floor 3.6201 but not significant); raw p in BH family |
+| E4g | Daily AutoTheta beats RW-drift-log on CRPS, h=1 | T-bands floor (E4) | ratio 1.0255, p=0.967 | FAIL; raw p in BH family |
+| E4h | Daily AutoTheta h=5 | T-bands floor (E4) | ratio 1.0311, p=0.967 | FAIL; raw p in BH family |
+| E4i | Daily AutoTheta h=21 | T-bands floor (E4) | ratio 0.9907, p=0.379 | FAIL; raw p in BH family |
+| E4j | ARIMAX (log gas/coal/Brent, lag 21 trading days) beats plain AutoARIMA on identical X-subsample folds, h=1 (221 folds) | T-bands floor (E4) | ratio 1.0133, p=0.902 | FAIL (covariates add nothing); raw p in BH family |
+| E4k | ARIMAX vs plain AutoARIMA, h=5 (220 folds) | T-bands floor (E4) | ratio 1.0023, p=0.592 | FAIL; raw p in BH family |
+| E4l | ARIMAX vs plain AutoARIMA, h=21 (217 folds) | T-bands floor (E4) | ratio 0.9927, p=0.364 | FAIL; raw p in BH family |
+| E4m | Monthly AutoARIMA beats RW-drift-log on CRPS, h=1 (74 folds, confirmatory) | T-bands floor (E4, monthly) | ratio 1.1143, p=0.994 | FAIL; raw p in BH family |
+| E4n | Monthly AutoARIMA h=3 (72 folds) | T-bands floor (E4, monthly) | ratio 1.0234, p=0.640 | FAIL; raw p in BH family |
+| E4o | Monthly AutoARIMA h=6 (69 folds) | T-bands floor (E4, monthly) | ratio 0.9724, p=0.410 | FAIL; raw p in BH family |
+| E4p | Monthly AutoETS h=1 | T-bands floor (E4, monthly) | ratio 0.9942, p=0.412 | FAIL; raw p in BH family |
+| E4q | Monthly AutoETS h=3 | T-bands floor (E4, monthly) | ratio 0.9531, p=0.220 | FAIL; raw p in BH family |
+| E4r | Monthly AutoETS h=6 | T-bands floor (E4, monthly) | ratio 0.9020, p=0.226 | FAIL; raw p in BH family |
+| E4s | Monthly AutoTheta h=1 | T-bands floor (E4, monthly) | ratio 1.0273, p=0.790 | FAIL; raw p in BH family |
+| E4t | Monthly AutoTheta h=3 | T-bands floor (E4, monthly) | ratio 0.9364, p=0.180 | FAIL; raw p in BH family |
+| E4u | Monthly AutoTheta h=6 | T-bands floor (E4, monthly) | ratio 0.8662, p=0.159 | FAIL (largest monthly effect −13.4%, n=69 underpowered); raw p in BH family |
+| E3a | Chronos-2 zero-shot beats RW-drift-log Gaussian bands on CRPS, daily h=1 (370 OOS folds, one-sided DM-HLN) | T-bands (E3) | CRPS ratio 1.0204, p=0.811 | FAIL (worse than naive bands); raw p in BH family (full entry Exp #6) |
+| E3b | Chronos-2 zero-shot vs RW-drift-log, h=5 (369 folds) | T-bands (E3) | ratio 0.9986, p=0.470 | FAIL; raw p in BH family |
+| E3c | Chronos-2 zero-shot vs RW-drift-log, h=21 (366 folds) | T-bands (E3) | ratio 0.9751 (−2.5%), p=0.204 | FAIL (clears the 2% effect floor but insignificant; halves 1.004/0.951 — H1-negative); raw p in BH family |
+| E3d | Chronos-2 zero-shot vs AutoETS (best classical), h=1 | T-bands (E3) | ratio 1.0195, p=0.803 | FAIL; raw p in BH family |
+| E3e | Chronos-2 zero-shot vs AutoETS (floor holder), h=5 — E5-unlock row | T-bands (E3) | ratio 1.0056, p=0.640 | FAIL; raw p in BH family |
+| E3f | Chronos-2 zero-shot vs AutoETS (floor holder), h=21 — E5-unlock row | T-bands (E3) | ratio 0.9991, p=0.483 | FAIL; raw p in BH family |
+| E3g | Split-conformal RW bands beat Gaussian RW-drift-log bands on CRPS, h=1 | T-bands (E3) | ratio 0.9907 (−0.93%), p=7.05e-3 | significant raw BUT effect < 2% G2 min-effect floor ⇒ NOT claimed (noise-mining guard); raw p in BH family · **Skeptic V-iter2: CONFIRMED (fresh conformal recompute pointwise-exact, calibration train-only); survives BH m=68 but stays UNCLAIMED per the pre-registered effect floor** |
+| E3h | Split-conformal RW bands vs RW-drift-log, h=5 | T-bands (E3) | ratio 0.9900 (−1.00%), p=2.87e-3 | significant raw BUT effect < 2% ⇒ NOT claimed; raw p in BH family · **Skeptic V-iter2: CONFIRMED; survives BH m=68 but stays UNCLAIMED per the pre-registered effect floor** |
+| E3i | Split-conformal RW bands vs RW-drift-log, h=21 | T-bands (E3) | ratio 0.9889 (−1.1%), p=0.061 | FAIL; raw p in BH family |
+| E3j | Chronos-2 past-only covariates (gas/coal/Brent/power) beat own zero-shot on identical subsample folds, h=1 (221 folds) | T-bands (E3) | ratio 1.0474, p=0.965 | FAIL (covariates actively HURT at h=1); raw p in BH family |
+| E3k | Chronos-2 covariates vs own zero-shot, h=5 (220 folds) | T-bands (E3) | ratio 0.9968, p=0.407 | FAIL; raw p in BH family |
+| E3l | Chronos-2 covariates vs own zero-shot, h=21 (217 folds) | T-bands (E3) | ratio 0.9903, p=0.260 | FAIL; raw p in BH family |
 
 ---
 
@@ -351,3 +412,325 @@ Two consecutive flat years (2023–24) — the Exp-#2 "H2-concentrated" flag und
 **Consequence for shipping:** frame the roll20 signal as an auction-avoidance overlay with regime-dependent payoff; do not book +0.105 EUR/t as expected savings vs secondary execution. If E1g is ever promoted to a headline demo number, quote the conservative cell (+0.03 EUR/t, n.s.) alongside it or fetch a real 3M Euribor series and re-run the carry strip (cheap follow-up, closes the 50 bp ambiguity).
 
 **Wall-time:** ~25 min.
+
+---
+
+## Exp #7 — regime-overlay (E6, WHEN axis)          [status: PASS — E6a PSY monitor; FOCuS adds nothing (E6c FAIL)]
+
+*(Iteration-2b task, 2026-07-05. Pre-registered in `experiments.jsonl` before the run (line "E6/exp007 REGISTERED"); script `moonshot/experiments/exp007_regime_overlay.py` (written by the killed iteration-2 session, reviewed against spec + eval.py, one addition: validated-era subset sensitivity + pointwise per-fold dump) → `exp007_results.json` + `exp007_stdout.log`.)*
+
+**Hypothesis:** A real-time PSY/BSADF explosivity monitor on daily EUA log settle (+ the existing FOCuS changepoint layer) produces conditional probability forecasts of "explosive day within the next 21 trading days" that beat the unconditional expanding base rate on Brier, walk-forward.
+
+**Target:** T-regime (E6 in RESEARCH_INPUTS §1) — WHEN-gate **overlay**, explicitly NOT price alpha (prior: dating replicated in literature, overlay value MED).
+
+**Data (provenance — REAL):** `data/moonshot/daily_drivers.parquet::eua_settle` (Infra D2; real exchange futures CSV, 2,848 trading days 2015-04-30..2026-05-29; CO2.L return-corr 0.961 from 2021-10). Honesty note vs the pre-registration: the first OOS origin lands **2021-03-04**, i.e. **33 of 265 folds predate the 2021-10-18 CO2.L-validated window** — the pre-registration's "all inferential folds in the validated era" was optimistic. Mitigation: validated-era subset (origins ≥ 2021-10-18, n=232) run as a registered sensitivity → **p=8.44e-3, ratio 0.815** — conclusion unchanged. Pre-2021 data feeds flags/labels only descriptively and as training history.
+
+**Model + config (all real-time by construction):**
+- **PSY leg:** endpoint statistic BSADF_t = sup over admissible starts of the right-tailed ADF t-stat (0 lags, intercept) on log settle over a **rolling 504-day tail** (hardening PSY_TAIL convention); min sub-window = PSY-2015 r0 rule = 45. Vectorised kernel is an exact port of `carbonedge.enhancement.psy_bubble._right_tailed_adf` (G1 cross-check max|diff| = 2.1e-11 over 200 random sub-windows). Critical values: 2,000-sim pure-RW Monte-Carlo of the same endpoint statistic, seed 42 → cv90/95/99 = 0.316/0.633/1.156. **flag_t = BSADF_t > cv95** (primary).
+- **FOCuS leg:** `carbonedge.regime_detector.FocusDetector` (changepoint_online NPFocus), daily config threshold 5.0, return_window 5, min_obs 60, cooldown 21; `focus_recent_t` = trigger within last 21 trading days. **Fired exactly once in 11 years (2022-03-14, war crash)** — see E6c verdict.
+- **Label:** Y_t = 1 iff any flag in (t, t+21]; each flag_s uses data ≤ s only, so Y_t resolves exactly at the eval-module test index t+21.
+- **Models:** bucket-conditional frequencies with Laplace (k+1)/(n+2), fit on the embargoed history s ≤ origin−21 only. base = unconditional expanding base rate (baseline, computed on identical splits FIRST); m1 = P(Y|flag_t); m2 = P(Y|flag_t, focus_recent_t); onset leg = among days with no flag in last 21d, condition on cv90 warn. Deterministic persistence (p = flag_t) reported descriptively only (Brier 0.1019, no test).
+
+**Decision-time discipline:** `moonshot/eval.py::daily_splits` (expanding, min_train=1000, step=5, h=21, purge/embargo=21) → **265 OOS folds, origins 2021-03-04..2026-04-24**; `assert_features_at_origin` per fold; DM = one-sided NW-HAC(lag 20)+HLN on pointwise Brier (lag 20 in *fold* units where folds are 5 days apart — over-conservative relative to the ≤4-fold label overlap, accepted).
+
+**Metrics (primary cv95/tail504; OOS outcome rate 0.113, flagged-at-origin rate 1.1%):**
+
+| Leg | Brier | vs | ratio | p (one-sided DM-HLN) | Verdict |
+|---|---:|---:|---:|---:|---|
+| base (expanding rate) | 0.1145 | — | — | — | baseline |
+| **E6a: m1 = P(Y\|PSY flag)** | **0.0932** | 0.1145 | **0.814** | **2.45e-3** | **PASS (−18.6%)** |
+| E6b: m2 = P(Y\|PSY, FOCuS) | 0.0968 | 0.1145 | 0.846 | 2.55e-2 | pass raw, dominated by m1 |
+| E6c: m2 vs m1 | 0.0968 | 0.0932 | 1.039 | 0.855 | **FAIL — FOCuS adds nothing** |
+| E6d: onset (cv90 warn, eligible days) | 0.0947 | 0.1024 | 0.924 | 4.16e-2 | marginal; 27 onsets, 7 warns — underpowered as pre-registered |
+
+**Gates:**
+- **G1 ✓** — kernel cross-check 2.1e-11; online spot-check (BSADF from truncated series) max|diff| = 0.0; shuffled-label control: m1 skill vanishes exactly (ratio 1.0002, p=0.562); no NaN forecasts; splits self-validate.
+- **G2 ✓** — Brier ratio 0.814 ≪ 0.98, 265 ≥ 100 folds, effect −18.6% ≥ 2%.
+- **G3 (raw) ✓ pending BH** — p=2.45e-3 one-sided; enters the end-of-night BH q=0.10 family with E6b/E6c/E6d raw p's.
+- **G4 ✓** — halves positive both: H1 (2021-03..2023-09) +12.8%, H2 (2023-09..2026-04) +27.2%; 8-chunk win-rate 6/8 = 0.75 ≥ 0.55; hyperparameter steps don't flip sign: cv90 ratio 0.835 (p=5.37e-3), cv99 0.890 (p=2.96e-3), tail=252 with own bootstrap cv 0.907 (p=1.71e-2); validated-era subset 0.815 (p=8.44e-3).
+- **G5 — DESIGN ONLY this iteration (per task spec).** Hook: map flag@cv95 → RED and cv90 → YELLOW in the existing regime layer (`carbonedge/enhancement/regime_enhancer.py`); during **upward** explosivity cap the per-window discretionary buy fraction (delay), on flag-clear after a **downward** episode front-load — the direction check (sign of trailing 21d return) is mandatory because BSADF is direction-blind (see dating below: 5 of 12 episodes are crashes). Economic run must use `src/backtest_e2e.py` windows vs buy-now-100% under **hardening cost semantics (uncovered-tons charge; worktree `C:/Users/masho/AppData/Local/Temp/claude/hardening_repro`)**, gates G5(a)–(c). NOT run now, deliberately: flags sit at origin on only 1.1% of OOS folds (3 of 265), so a gated backtest would decide on ~3 windows — underpowered by construction; revisit when combined with E2 vol sizing or on a live flag.
+
+**Descriptive episode dating (cv95, gap-merge 5d; direction = settle move from 21d pre-start to episode end):** 2017-09 (+32%), 2018-01 (+19%), 2018-02 (+28%), **2018-03-07..2018-10-12 (156d, max BSADF 2.77, +159%)** — reproduces the replicated "explosivity from Mar 2018" dating; 2020-03 COVID crash (max BSADF **5.11**, −34%); 2020-07 (+32%); **2021-05-10..17 (+29%) and 2021-12-02..08 (+47%)** — the 2021 bull episodes are caught but only briefly (6d/2d), weaker than the literature's extended 2021 dating; 2022-03 war crash (−40%); 2022-09 (−25%); 2024-02 slide to €54 (−20%); 2026-02 (−24%). **7 up-episodes, 5 crash-episodes → the endpoint BSADF on demeaned log prices flags accelerating moves in BOTH directions** — fine for a "get cautious" WHEN-gate, but any bubble-specific claim needs the direction filter.
+
+**Skeptic verdict:** The Brier skill is real and stable but its content is humbler than "bubble prediction": ~99% of OOS origins are unflagged, where m1's value is *suppressing* the inflated expanding base rate (which carries the 2018 flag density forward into the quieter 2021+ era) — calibration flag=0: mean pred 0.137 vs outcome 0.103, base ≈ 0.15–0.19. The flag=1 cell is n=3 (all continued; pred 0.96, outcome 1.0) — persistence, not foresight. The genuinely valuable question — onset prediction — is only marginal (E6d p=0.042 on 27 events) and would not survive a strict multiplicity stance alone. FOCuS in its daily configuration is inert (1 trigger/11y) — E6c's FAIL is a verdict on this config, not on changepoint detection generally. DM lag choice is over-conservative (favors the null), so the PASS is not a HAC artifact. Ship as: regime-conditional probability re-weighting + episode-persistence signal for the WHEN gate; do NOT market as a bubble early-warning system.
+
+**Wall-time:** compute <1 min (BSADF vectorised, 0.5 s per frame + 2×2,000-sim bootstrap); iteration-2b review+fix+run+entry ≈ 35 min.
+
+**Lesson → next action:**
+1. The overlay is cheap (settle series only) and gate-stable — wire flag@cv95 + direction sign into the regime layer as a YELLOW/RED modifier; leave the Laplace conditional probabilities as the band-width modulator.
+2. Do not spend more iterations on FOCuS at daily frequency without retuning (threshold/window); as configured it is dead weight (E6c).
+3. Onset prediction is where new information would matter; 27 events is the binding constraint — no amount of modeling fixes n. Park E6d unless a longer panel appears.
+4. End-of-night: E6a/E6b/E6c/E6d raw p's are in the ledger for the BH q=0.10 pass.
+
+---
+
+## Exp #3a — sybilion-pilotB          [status: KILLED — API-infeasible, 0c spent]
+
+*(Iteration-2b TASK S STEP 1, 2026-07-05 08:05–08:20 UTC. Recovery + fresh-submit attempt for origin 2021-01, train = `eu_ets_monthly_prices.json` truncated at 2021-01 (70 pts), h=6.)*
+
+**Recovery finding:** the 02:07 UTC `batch_start` for origin 2021-01 in `moonshot/sybilion_battery_spend_log.jsonl` was NOT followed by a server-side job. `GET /api/v1/jobs` (limit 20): newest job = pilot A (`60b5fc45`, created 01:01:36Z, settled 411c). Balance 8,311c == the 02:07 batch_start value ⇒ the iteration-2 session died after logging `batch_start` but BEFORE submitting. Nothing was paid, nothing to harvest.
+
+**Fresh-submit finding (the substantive result):** submission is now **impossible** — `POST https://api.sybilion.dev/api/v1/forecasts` rejects the request with HTTP 422:
+`{"error":"validation_failed","details":[{"field":"timeseries","message":"timeseries last data point (2021-01-01) is more than 1 year old; provide data within the past 12 months"}]}`
+- 4 SDK retries + 1 direct-HTTP reproduction, all 422, **0c billed** (validation precedes billing).
+- `backtest:true` does NOT bypass the check (tested, 422).
+- Boundary located empirically at zero cost: origin **2025-07** (last point 2025-07-01, 12 mo + 4 d old) → 422 rejected; origin **2025-08** → accepted. The rule is a strict rolling 12-month window on the last timestamp.
+- Poison-probe methodology (deliberately invalid `filters`/`soft_horizon` fields to force free 422s) established that the validator short-circuits on one error at a time, so the recency status of a body cannot be probed without a submittable request — boundary testing used real submits of origins we wanted anyway.
+
+**Consequence:** every battery origin ≤ 2025-06 (18 of the 21 spec origins; the task's 14-job plan over 2021-06..2025-06 in full) is unsubmittable. The 12-origin verdict floor from D4 **cannot be met**. Feasible fully-scorable set (6/6 targets realized, series ends 2026-05): {2025-08, 2025-09, 2025-10 (= pilot A, settled), 2025-11}. Date-shifting the series to evade the check was considered and REJECTED: it would misalign Sybilion's signal-retrieval/pretraining context with the pretended origin, turning the experiment into a different (and deceptive) test.
+
+**Gates:** n/a — no forecast produced, no hypothesis tested, no BH row. Spend: **0c** (balance 8,311c unchanged).
+
+**Wall-time:** ~15 min.
+
+**Lesson → next action:** (1) The Sybilion API is a *live-forecasting* product — historical-origin backtesting via truncation is structurally blocked; any future skill audit must be **prospective** (submit at the real origin, wait for realization) or use the 4 feasible recent origins. (2) Baselines for the two new origins (2025-08/09) computed and committed (e23900a) BEFORE submission. (3) Battery proceeds at n=4 with an explicit UNDERPOWERED flag (Exp #3).
+
+---
+
+## Exp #4 — volatility (E2, sizing axis)          [status: FAIL vs EWMA — no conditional-vol model beats EWMA(0.94); GARCH(1,1)/GJR beat roll21 at h∈{5,21} (raw)]
+
+*(Iteration-2b task, 2026-07-05. Pre-registered in `experiments.jsonl` ("E2/exp004", result PENDING) by the killed iteration-2 session BEFORE any run. Script `moonshot/experiments/exp004_vol.py` (written by that session, never executed) reviewed against the pre-registration; two gaps fixed BEFORE first execution: the promised G4 hyperparameter-step sensitivity block (HAR m-window 22→17/26, GARCH dist normal→t) was missing from the code, and a mid-run checkpoint write was added. One fix applied AFTER the first execution: EGARCH forecast determinism (lesson 1). Artifacts: `exp004_results.json`, `exp004_stdout.log`, addendum `exp004_dm_lag.py` → `exp004_dm_lag.json`/`.log`.)*
+
+**Hypothesis:** Conditional-volatility models (HAR-RV, GARCH(1,1), EGARCH(1,1,1), GJR-GARCH(1,1,1)) beat naive vol filters (EWMA λ=0.94, rolling-21d historical variance) on QLIKE for daily EUA log-returns at h ∈ {1,5,21}d. Prior HIGH — "best-replicated skill in the EUA literature (5–20% loss reduction)" (RESEARCH_INPUTS §1/§4).
+
+**Target:** T-vol (E2). Forward realized variance `RV_{t,h} = (1/h)·Σ_{i=1..h} r_{t+i}²` (average daily variance over the next h trading days; h=1 = squared next-day return). No intraday data exists in our stack, so daily r² is the RV proxy — unbiased but noisy; QLIKE (Patton 2011) is the proxy-robust primary metric, MSE-of-variance secondary/descriptive only.
+
+**Data (provenance — REAL):** `data/moonshot/daily_drivers.parquet::eua_logret` — 2,847 daily log returns 2015-05-01..2026-05-29 (Infra D2; futures CSV cross-validated vs CO2.L, return-corr 0.961). 36 exact-zero returns in the full series; **0 of them land on an OOS target** (no folds dropped). Banned monthly JSON not touched.
+
+**Models & protocol (baselines computed and printed FIRST on identical folds — iron rule 3):**
+- Splits: `moonshot/eval.py::daily_splits` — expanding, min_train=1000, step=5, purge/embargo=h → **370/369/366 OOS folds** for h=1/5/21, origins 2019-03-21..2026-05-27; leakage asserts green per fold.
+- Baselines: EWMA(λ=0.94) RiskMetrics recursion over full history ≤ origin; rolling-21d mean of r² — both flat across the h-step window (per-day variance forecasts of the average-daily-variance target).
+- HAR-RV: OLS on (r²_d, rv_w5, rv_m22) at feature-origin s, label = h-day forward RV at s; training pairs restricted to s ≤ origin−h (`supervised_feature_end` embargo), refit every fold; forecasts floored at the 1st pctl of positive train labels (**floor never bound: 0 forecasts floored across all 1,105 folds**).
+- GARCH family (`arch` 8.0.0): mean=Constant, dist=normal, returns ×100, rescale=False, refit at every origin (370 union origins); 21-step variance paths — analytic for GARCH/GJR, simulation (1,000 paths) for EGARCH; forecast of E[r²] = mean σ² over steps 1..h + μ̂². **0 non-convergences, 0 carried-forward fits** (normal AND t-dist passes).
+- DM: one-sided (`alternative='less'`), NW-HAC truncation lag h−1 + HLN, as pre-registered.
+
+**Metrics (QLIKE, primary; baseline levels h=1/5/21: EWMA 1.3857/0.3805/0.2749, roll21 1.4096/0.4171/0.3443):**
+
+| Model | h | QLIKE | vs EWMA(0.94) ratio (p) | vs roll21 ratio (p) |
+|---|---:|---:|---:|---:|
+| HAR-RV | 1 | 1.4097 | 1.0173 (0.802) | 1.0001 (0.502) |
+| GARCH(1,1) | 1 | 1.3748 | 0.9921 (0.265) | 0.9754 (0.0748) |
+| EGARCH | 1 | 1.3843 | 0.9990 (0.476) | 0.9821 (0.182) |
+| GJR | 1 | 1.3776 | 0.9941 (0.321) | 0.9773 (0.0918) |
+| HAR-RV | 5 | 0.3892 | 1.0228 (0.591) | 0.9332 (0.229) |
+| GARCH(1,1) | 5 | 0.3692 | 0.9703 (0.244) | **0.8852 (7.93e-3)** |
+| EGARCH | 5 | 0.3786 | 0.9950 (0.466) | 0.9077 (0.0503) |
+| GJR | 5 | 0.3701 | 0.9725 (0.259) | **0.8873 (8.11e-3)** |
+| HAR-RV | 21 | 0.2584 | 0.9400 (0.400) | 0.7505 (0.139) |
+| GARCH(1,1) | 21 | 0.2501 | 0.9099 (0.224) | **0.7264 (0.0246)** |
+| EGARCH | 21 | 0.2592 | 0.9430 (0.368) | 0.7529 (0.0852) |
+| GJR | 21 | 0.2514 | 0.9146 (0.235) | **0.7301 (0.0250)** |
+
+**Headline: all 12 vs-EWMA pairs FAIL** (min p = 0.224, GARCH(1,1) h=21, ratio 0.910). Four vs-roll21 pairs pass raw p<0.05: GARCH(1,1) and GJR at h=5 (−11.5%/−11.3%) and h=21 (−27.4%/−27.0%). EGARCH-vs-roll21 h=5 misses at p=0.0503 (see lesson 1). HAR-RV — the literature favorite — is the WORST model on QLIKE at h≤5 and beats nothing anywhere.
+
+**MSE-of-variance (secondary, descriptive only — no claims, no BH rows):** the ranking inverts — HAR wins MSE at h=1 (0.964 vs EWMA p=0.048; 0.889 vs roll21 p=0.0059) while losing QLIKE. Expected: OLS minimizes squared error, and MSE-of-variance is dominated by a few high-variance episodes while QLIKE punishes variance under-prediction. Exactly the pitfall-4 trap ("RMSE-only wins are how noise ships") — recorded, not claimed.
+
+**DM truncation-lag power diagnostic (descriptive addendum, NOT new BH rows — `exp004_dm_lag.py`, replication guard vs landed JSON at 1e-9 PASSED):** the pre-registered lag h−1 is in FOLD units, but folds are 5 days apart, so actual target overlap is ceil(h/5)−1 folds (0 at h=5, 4 at h=21) — the registered test is over-conservative. At the tight lag: vs-EWMA verdicts UNCHANGED (g11 h=21 p 0.224→0.224 — the failure is genuine noise-limited power at n=366, not a HAC artifact); vs-roll21 passes strengthen (g11 h5 7.93e-3→4.30e-3, gjr h5 8.11e-3→4.60e-3, g11 h21 0.0246→0.0190, gjr h21 0.0250→0.0198; egarch h5 0.0503→0.0340 — would pass at the tight lag, but the registered value stands).
+
+**G1 ✓** — leakage asserts green on every fold; splits self-validate (eval.py); 0 NaN/degenerate forecasts; 0 GARCH non-convergences; HAR floor never bound. Shuffled-target HAR (every 10th fold): h=1 shuffled 1.728 vs real 1.604 — conditional info helps slightly; h=5 shuffled 0.673 vs real 0.768; h=21 0.407 vs 0.417. Interpretation: label-shuffling an intercept-dominated regression collapses to "predict the expanding mean of past RV" — itself a legitimate decision-time forecast, so nonzero shuffled performance is NOT a leak signature (a leak would inflate REAL skill; real HAR failed everywhere). That the unconditional expanding level BEATS real HAR at h=5 and ties at h=21 is itself informative: most of the h≥5 QLIKE game is getting the variance LEVEL right, not the dynamics.
+
+**G4 (for the four raw passes) ✓** — halves both positive: g11-vs-r21 h5 +16.9%/+0.3%, gjr h5 +16.4%/+0.6% (FLAG: H2 barely positive — the h5 edge is H1-concentrated, 2019–22 COVID/energy-crisis era); g11 h21 +33.5%/+10.0%, gjr h21 +32.9%/+10.2% (healthier). 8-chunk win rates 5/8, 5/8, 6/8, 6/8 ≥ 55%. Hyperparameter step: dist normal→t leaves all four ratios essentially unchanged (0.887/0.890/0.720/0.725 — no sign flip); HAR m-window 17/26 flips nothing either; the ONLY sign flip in the whole sensitivity grid is egarch(t)-vs-EWMA h=1, a ratio≈0.999 pair — irrelevant. G2 effect-size screen (≥2%, ratio<0.98): vs EWMA only g11/gjr h5 (~3%) and all models h21 (6–9%) clear it — none significant; vs roll21 all four raw passes clear it comfortably.
+
+**Gates summary:** G1 ✓ · G2 vs the binding baseline (EWMA) FAIL at every horizon (effect present at h=21 but ≤9%) · G3: 24 pre-registered raw p's in the ledger (E2a–E2x); 4 raw passes, all vs roll21; provisional BH q=0.10 at current family m=35 (machine-checked via `eval.benjamini_hochberg`): **all four — E2l, E2p, E2t, E2x — survive** (joint rejected set: E1a/E1f/E1g/E6a/E6b + these four); E2n and every vs-EWMA row fall. The h=21 rows are borderline (p≈0.025 vs threshold ≈0.026) and can drop if tonight's family grows — final pass end-of-night · G4 ✓ for the four raw passes (with the H1-concentration flag at h5) · **G5 NOT EARNED — the pre-condition "beats EWMA at p<0.05" failed; no vol→CVaR-sizing hook for iteration 3.**
+
+**Skeptic verdict:** The literature prior (5–20% loss reduction, "best-replicated skill") did NOT reproduce against the baseline that matters. EWMA(0.94) is a fixed-parameter IGARCH — the estimated GARCH family recovers mean-reversion that a flat 21-day window lacks (hence the large, real wins over roll21 at h=21) but adds at most 9% QLIKE over RiskMetrics, indistinguishable from zero at n≈370 folds. The literature results lean on (a) intraday realized variance — our daily-r² proxy both weakens HAR's regressors and adds proxy noise to every loss — and (b) frequently, MSE-family metrics where HAR "wins" here too (descriptively). The roll21 victories are wins over a straw man; the honest deliverable is: **use EWMA(0.94) (or GARCH(1,1), statistically indistinguishable) as the vol input for CVaR sizing, and stop spending nights on this axis.** Kill criterion "3 variants failing G2 ⇒ abandon target" applies to the vs-EWMA family: 4 model families failed at all 3 horizons.
+
+**Wall-time:** ~50 min (review+fix ~15 min; run 1 117 s; determinism investigation + pinned rerun 186 s; lag addendum ~100 s; entry+ledger ~15 min).
+
+**Lesson → next action:**
+1. **`arch` reproducibility trap:** `forecast(method='simulation', random_state=...)` silently IGNORES `random_state` — simulation shocks come from the distribution object's own entropy-seeded generator. Fix: attach `Normal(seed=...)`/`StudentsT(seed=...)` to `model.distribution` before fitting (verified bit-identical across processes). This mattered: the non-deterministic first run put egarch-vs-roll21 h=5 at p=0.0438 (<0.05), the pinned rerun at p=0.0503 (>0.05) — simulation noise alone flipped a verdict at the 0.05 boundary. Registered value = deterministic run: FAIL.
+2. EWMA(0.94) is the champion practical vol filter for this stack; roll21 is dominated and should never be used for sizing. GARCH(1,1)'s h=21 edge over EWMA (−9%, p=0.22) is a power problem, not evidence of absence — but with effect ≤9% and EWMA free, it is not worth iteration-3 compute. If it ever matters: step=1 folds (~1,846 origins) with overlap-aware HAC is the design, per the lag addendum.
+3. For E3 (bands): the shuffled-target finding — unconditional variance LEVEL beats conditional dynamics at h≥5 on QLIKE — suggests calibrated-width bands need a good slow level estimate more than GARCH dynamics. Feed EWMA/expanding-level variance into the band baseline first.
+4. End-of-night BH: E2a–E2x raw p's are all in the ledger. Provisional machine-checked joint BH at m=35 rejects {E1a, E1f, E1g, E2l, E2p, E2t, E2x, E6a, E6b}; E6d (0.0416) and E2n (0.0503) fall. Procedural warning from this task: BH step-up must scan ALL ranks for the largest i with p_(i) ≤ i·q/m — a hand-scan that stops at the first failing rank wrongly drops E2t/E2x/E6b (E6b at rank 9 rescues ranks 7–8). Use `eval.benjamini_hochberg`, never scan by hand.
+
+
+---
+
+## Exp #5 — classical-floor (E4, mandatory floor for E3)          [status: DONE — ALL 21 legs FAIL vs naive bands; floor = RW-drift-log / AutoETS]
+
+*(Iteration-2b task, 2026-07-05. Pre-registered in `experiments.jsonl` ("E4/exp005", 21 rows) before the run; script `moonshot/experiments/exp005_classical_floor.py` was written by the killed iteration-2 session and reviewed against spec + eval.py before reuse; the daily statsforecast leg had been killed at ~150/370 origins with no results file — rerun from scratch this session (results land atomically at leg end, so no partial contamination). Artifacts: `exp005_baselines_{daily,dailyx,monthly}.json`, `exp005_results_{daily,dailyx,monthly,shuffledx}.json`, `exp005_summary.json`, `exp005_stdout.log`.)*
+
+**Hypothesis:** Classical probabilistic models (statsforecast 2.0.3 AutoARIMA / AutoETS / AutoTheta on price levels, 19 quantiles p05–p95 from prediction intervals) beat naive band baselines (RW-drift Gaussian bands in log space, PRIMARY) on CRPS for daily EUA settle at h∈{1,5,21}d and monthly close at h∈{1,3,6}m (confirmatory); ARIMAX with lagged drivers beats plain AutoARIMA. **Purpose: establish the classical FLOOR that E3 foundation models must beat (MANDATORY per RESEARCH_INPUTS #E4 before crediting any foundation model).**
+
+**Target:** T-bands floor (E4). Daily levels h∈{1,5,21}; monthly h∈{1,3,6} confirmatory. Documented deviation: spec table says "daily returns"; run on daily LEVELS so CRPS is directly comparable to E3 band forecasts (AutoARIMA differences internally via unit-root tests).
+
+**Data (provenance — ALL REAL):** `data/moonshot/daily_drivers.parquet::eua_settle` (Infra D2, real futures CSV, 2,848 trading days 2015-04-30..2026-05-29); X-variant on the contiguous subsample 2017-11-21..2026-01-30 (n=2,104) where 21-trading-day-lagged log gas/coal/Brent all exist (lag ≥ max horizon ⇒ every X row known at origin for all steps to h=21 — no future covariates); `eu_ets_monthly_prices.json` (repo root, 134 real monthly closes, validated Exp #0 — NOT the banned `data/raw/eua_prices_monthly.json`).
+
+**Protocol:** `moonshot/eval.py` `daily_splits` (expanding, min_train=1000, step=5 → 370/369/366 folds at h=1/5/21) and `monthly_splits` (min_train=60, step=1 → 74/72/69 folds); fit once per origin, forecast h_max, score each valid h; baselines computed on identical folds BEFORE any model (iron rule 3); CRPS (19-τ quantile approx) primary; pinball p10/50/90, MASE, 80/90 coverage secondary; DM one-sided (model < baseline) NW-HAC+HLN on pointwise CRPS with dependence horizon in FOLD units = ceil(h/step); quantile rows sorted (monotone enforcement).
+
+**Metrics (daily; mean CRPS, DM p one-sided vs rw_drift_log):**
+
+| Model | h=1 CRPS (p) | h=5 CRPS (p) | h=21 CRPS (p) | cov80 (h=1/5/21) |
+|---|---|---|---|---|
+| rw_drift_log (baseline) | **0.8703** | 1.8929 | 3.7093 | 0.857/0.883/0.904 |
+| rw_drift_arith | 0.8906 | 1.9241 | 3.6474 | 0.614/0.642/0.639 |
+| seasonal_naive m=5 | 2.1032 | 2.0374 | 4.5312 | 0.503/0.518/0.254 |
+| auto_arima | 0.9035 (0.970) | 1.9467 (0.947) | 3.6696 (0.346) | 0.611/0.650/0.615 |
+| auto_ets | 0.8710 (0.579) | **1.8798** (0.135) | **3.6201** (0.0891) | 0.862/0.862/0.883 |
+| auto_theta | 0.8925 (0.967) | 1.9516 (0.967) | 3.6749 (0.379) | 0.638/0.623/0.645 |
+| arima_x vs arima_plain (subsample, ratio/p) | 1.0133 (0.902) | 1.0023 (0.592) | 0.9927 (0.364) | — |
+
+Monthly (confirmatory, n=74/72/69): every model/h FAILS vs rw_drift_log (best raw: auto_theta h=6 ratio 0.8662, p=0.159; auto_ets h=6 0.9020, p=0.226). Full table in `exp005_summary.json`; ledger rows E4m–E4u.
+
+**THE FLOOR (what E3 must beat, per `exp005_summary.json::floor`):** daily h=1 **rw_drift_log 0.8703**; h=5 **auto_ets 1.8798**; h=21 **auto_ets 3.6201**. Monthly h=1 auto_ets 3.7648; h=3 auto_theta 6.2956; h=6 auto_theta 8.7024.
+
+**Gates:**
+- **G1 ✓** — 0 model-fit errors across all legs; shuffled-X control (time-permuted X, seed 42, every 10th origin): arima_x_shuffled vs arima_plain CRPS ratios 1.005/0.979/1.055 at h=1/5/21 — no skill from permuted covariates, no leak signature; splits self-validate (eval.py leakage guards).
+- **G2 ✗ for every classical leg** — no model reaches ratio < 0.98 with significance on ≥100 folds; best daily effect auto_ets h=21 −2.4% (p=0.0891), best monthly −13.4% (p=0.159, n=69).
+- **G3 ✗** — all 21 raw p ≥ 0.089; nothing to correct.
+- **G4** — n/a (no G2 pass); for the record auto_ets h=21 halves = (1.002, 0.954) — H1 side is negative-skill, would have failed the halves criterion anyway.
+- **G5** — n/a.
+
+**Skeptic verdict:** Confirms the mission brief's hard context on a new axis: EUA daily/monthly price LEVELS are ≈ RW even in distribution — auto-selected ARIMA/ETS/Theta cannot out-forecast a drift-adjusted Gaussian band on CRPS at any tested horizon, and lagged energy drivers add nothing (E4j–l, consistent with E1's feature-model failures). AutoETS essentially REPRODUCES the random walk (ratio 1.0009 at h=1) rather than beating it; its h=21 "edge" (−2.4%, p=0.089) is small, insignificant, and H1-negative. Coverage: rw_drift_log and auto_ets are the only well-calibrated band producers (cov80 0.86–0.90); ARIMA/Theta default intervals are badly too narrow (cov80 0.61–0.65) — a warning for any downstream user of statsforecast default intervals on this series. The floor is LOW (a naive band), which is exactly why it is mandatory: any E3 model that cannot beat it has no claim.
+
+**Wall-time:** baselines 9 s + monthly 13 s + daily 315 s + dailyx 393 s + shuffledx 39 s ≈ 13 min compute (7 workers); incl. review + rerun + entry ≈ 35 min.
+
+**Lesson → next action:**
+1. The E3 unlock bar is now numeric: beat 0.8703 / 1.8798 / 3.6201 CRPS on the same folds with DM p<0.05 (floor holders rw_drift_log / auto_ets / auto_ets).
+2. statsforecast default prediction intervals are miscalibrated on EUA (except ETS) — never ship them raw; conformal wrapping is the honest fix (tested in Exp #6).
+3. Covariate levels lagged 21d carry no incremental band information (E4j–l) — consistent with the literature's "covariates matter at business-cycle frequency, not daily bands".
+
+
+---
+
+## Exp #6 — bands-chronos (E3, the Sybilion-replacement axis)          [status: FAIL vs floor — Chronos-2 ties the random walk; covariates add nothing; conformal RW sub-min-effect. E5 STAYS LOCKED]
+
+*(Iteration-2b task, 2026-07-05. Pre-registered in `experiments.jsonl` ("E3/exp006", 12 rows E3a–E3l + unlock rule + coverage gate) BEFORE the run; script `moonshot/experiments/exp006_bands_chronos.py` → `exp006_results_daily.json`, `exp006_results_dailyx.json`, `exp006_summary.json`, `exp006_stdout.log`. All scoring/DM/splits imported from exp005/eval.py — identical folds and conventions as the Exp #5 floor.)*
+
+**Hypothesis:** Chronos-2 zero-shot probabilistic forecasts (19 quantiles p05–p95) and/or split-conformal RW bands beat the Exp #5 classical floor on CRPS for daily EUA settle at h∈{1,5,21}; past-only covariates (gas/coal/Brent/power) improve Chronos-2 over its own zero-shot.
+
+**Target:** T-bands (E3 in RESEARCH_INPUTS §1) — calibrated p05–p95 bands, h=1–21d. Prior MED-HIGH ("calibration achievable without point skill; covariates are the proven lever").
+
+**Data (provenance — ALL REAL):** `data/moonshot/daily_drivers.parquet::eua_settle` (Infra D2, 2,848 trading days); covariate leg on the contiguous window 2017-10-23..2025-12-31 (n=2,104) where all 4 raw covariates are non-NaN. Covariates passed PAST-ONLY (EOD closes known at origin EOD; no future values ever passed — leakage-free by construction, verified in-script by context-ends-at-origin asserts per fold).
+
+**Model + config:** `amazon/chronos-2` via chronos-forecasting 2.3.1 (`Chronos2Pipeline.predict_quantiles`, CPU, batch 32, full context). The spec's chronos-bolt-small CPU fallback was NOT needed — Chronos-2 runs at ~0.3–1.2 s/series on CPU (daily leg 113 s, covariate leg 270 s). Variant (c): split-conformal RW bands — e_i = log y[i+h] − log y[i] for all i+h ≤ origin (train residuals only), two-sided (n+1)-adjusted order statistics, band = y_origin·exp(Q_τ(e)). Quantile crossings in raw Chronos output: 316/370 batched forecasts had ≥1 crossing pre-sort → rows sorted (same enforcement as exp005; logged in meta).
+
+**Protocol:** identical to Exp #5 — `moonshot/eval.py` daily_splits (expanding, min_train=1000, step=5 → 370/369/366 folds), CRPS (19-τ) primary, DM one-sided NW-HAC+HLN with fold-unit horizon ceil(h/5); comparator pointwise CRPS aligned on common origins from the landed exp005 artifacts; subsample leg computed its own rw_drift_log baseline on identical folds BEFORE the models.
+
+**Metrics (daily, mean CRPS; p = one-sided DM-HLN vs stated comparator):**
+
+| Leg | h=1 | h=5 | h=21 |
+|---|---|---|---|
+| floor (exp005): rw_drift_log / auto_ets / auto_ets | 0.8703 | 1.8798 | 3.6201 |
+| **chronos2_zs** | 0.8881 (vs rw: 1.0204, p=0.811) | 1.8903 (vs rw: 0.9986, p=0.470; vs ets: 1.0056, p=0.640) | 3.6170 (vs rw: 0.9751, p=0.204; vs ets: 0.9991, p=0.483) |
+| **conformal_rw** | 0.8622 (0.9907, p=7.1e-3) | 1.8739 (0.9900, p=2.9e-3) | 3.6683 (0.9889, p=0.061) |
+| chronos2_cov vs own zs (subsample, 221/220/217 folds) | 1.1470 vs 1.0952 (1.0474, p=0.965) | 2.4436 vs 2.4515 (0.9968, p=0.407) | 4.4290 vs 4.4725 (0.9903, p=0.260) |
+
+**Coverage gate (task spec: cov80 ∈ [0.72,0.88], cov90 ∈ [0.85,0.95]):** chronos2_zs cov80 = 0.800/0.751/0.779 (all IN), cov90 = 0.886/**0.846 (OUT, −0.4pp)**/0.888; conformal_rw cov80 = 0.814/0.837/0.874 (all IN), cov90 = 0.922/**0.951 (OUT, +0.1pp)**/0.948; chronos2_cov all IN (cov80 0.756–0.811, cov90 0.864–0.903). Both violations are marginal single-cell misses at h=5; every other cell of every variant is in-band — calibration is broadly achievable, exactly as the prior said. For reference the Gaussian rw_drift_log sits at cov80 0.857–0.904 (h=21 slightly over-wide).
+
+**Gates:**
+- **G1 ✓** — context-ends-at-origin asserted every fold; 0 NaN forecasts; crossings sorted+logged; shuffled-covariate control (time-permuted covariates, seed 42, every 10th subsample origin): cov-vs-zs ratios 0.991/0.979/1.018 — statistically indistinguishable from the real covariates' 1.047/0.997/0.990, i.e. the covariate channel carries no signal rather than a leak. **Epistemic caveat (pre-registered): Chronos-2 (released 2025-11) may have EUA-correlated series in its pretraining corpus covering most OOS folds (2019-04..2026-04) — any PASS would only be an upper bound on live skill. It FAILED even with that potential advantage, which makes the FAIL extra-conclusive.**
+- **G2** — chronos2_zs: FAIL at h=1/5 (ratio ≥ 0.999); at h=21 the −2.5% vs rw_drift_log clears the effect floor but not significance. conformal_rw: raw-significant at h=1/5 (p=7.1e-3/2.9e-3) **but effect −0.9%/−1.0% < the pre-registered 2% minimum ⇒ G2 FAIL by the noise-mining guard** — reported, not claimed. chronos2_cov: FAIL (h=1 actively worse).
+- **G3 ✗** — no leg passes G2+G3 jointly; E3g/E3h p-values enter the BH family but the claims are withheld on effect size regardless of BH outcome.
+- **G4 (descriptive)** — conformal edge is at least stable in sign: halves (1.001,0.982)/(0.998,0.984)/(0.996,0.983), 8-chunk win 6/8, 6/8, 4/8 at h=1/5/21; chronos h=21 halves 1.004/0.951 — H2-only. Sensitivity ctx512 (every 10th origin, aligned folds): h=1 ratio 0.89 (better!), h=5 1.02, h=21 1.12 (much worse) — full context is the right default; the mixed sign kills any short-context salvage story.
+- **G5** — n/a (nothing to ship).
+
+**E5-unlock decision (pre-registered rule):** a Chronos variant had to beat the floor holder (h=1 rw_drift_log, h=5/21 auto_ets) at p<0.05 on ≥1 horizon. Best Chronos result anywhere: h=21 vs rw_drift_log ratio 0.9751 at p=0.204; vs the actual floor holder 0.9991 at p=0.483. **Unlock = FALSE → E5 fine-tune stays locked** (`exp006_summary.json::unlock_e5`).
+
+**Skeptic verdict:** The headline claim of the E3 program — "a foundation model gives you calibrated bands worth crediting" — is dead on this series: Chronos-2 zero-shot reproduces the random walk's CRPS almost exactly (±2.5%, never significant), its covariate channel is inert-to-harmful (matching E4's ARIMAX and E1's feature models — third independent confirmation that daily energy-driver levels carry no incremental EUA signal), and the only statistically significant novelty (conformal beats Gaussian bands by ~1%) is below the pre-registered effect floor and rests on band SHAPE, not information. What survives for production is unglamorous and useful: (i) RW + drift bands are the honest default; (ii) if slightly sharper tails are wanted, the split-conformal wrap is free, train-only, and never worse; (iii) calibration gates pass almost everywhere, so the CVaR optimizer can be fed honestly WITHOUT Sybilion — which was the actual mission question. The Sybilion battery's own CRPS-ratio benchmark (1.024 vs best naive on the pilot origin) now has a fully classical in-house reference frame: nobody in this comparison set — commercial API, foundation model, or classical stats — beats naive bands on this series.
+
+**Wall-time:** compute daily 113 s + dailyx 270 s + report <5 s ≈ 7 min; incl. model download, API introspection, script, entries ≈ 50 min.
+
+**Lesson → next action:**
+1. E3/E4/E5 family is CLOSED for price bands: 33 registered legs (21+12), zero G2+G3 joint passes. Per the family kill rule, abandon the "beat naive bands" target; keep rw_drift_log (or its conformal wrap) as the production band generator.
+2. The conformal wrap is the one keeper: identical point behaviour, empirically calibrated tails from train residuals only, ~1% CRPS bonus — wire it into the band feed for the CVaR optimizer as a no-risk default.
+3. Do NOT run E5 fine-tuning (locked by pre-registered rule). Any future foundation-model effort on this series must target a different axis (vol interaction, auction microstructure) — not level bands.
+4. End-of-night: E3a–E3l raw p's are in the ledger for the BH q=0.10 pass across the whole family.
+
+---
+
+## Skeptic V-iter2 — adversarial replication of Exp #4/#5/#6/#7 + Sybilion pilot + full-family BH          [status: DONE — all headline numbers CONFIRMED; two G-status CORRECTIONS]
+
+*(Iteration-2b skeptic task, 2026-07-05. Fresh code path: `moonshot/experiments/skeptic_iter2.py` → `skeptic_iter2.json` + per-leg logs `skeptic_iter2_{e2,e4,e3,e6,syb,bh}.log`. Splits, targets, baselines, CRPS/QLIKE/Brier scoring, alignment and DM (NW-HAC Bartlett + HLN, t(T−1)) all re-implemented from scratch — no imports from `moonshot/eval.py` or the experiment scripts on the verification paths; model refits necessarily go through the same libraries (that IS the model definition). Where full refits were run (GARCH, AutoETS subset, Chronos subset, conformal, BSADF walk-forward), they replicate the landed artifacts to rounding.)*
+
+**(a) E2 / Exp #4 (vol) — CONFIRMED, incl. the negative headline.** Independent rebuild of splits (370/369/366 folds), forward-RV targets, EWMA/roll21 baselines, HAR (fresh lstsq implementation) and full GARCH(1,1)/GJR refits at all 370 origins: **all 18 replicated pairs match the landed ratios and p-values to 4 decimals** (e.g. g11-vs-ewma h21 0.9099/p=0.2244; g11-vs-roll21 h5 0.8852/p=7.93e-3, h21 0.7264/p=0.0246). "0 zero-proxy folds dropped" and "0 non-convergences" confirmed. Leakage probes: target = r2[origin+1..origin+h] only (max|diff| 5e-17 vs manual); EWMA at origin from truncated series identical (0.0) — no RV-window/feature overlap. EGARCH pairs not refit (simulation leg; all registered FAILs stand); the seeded-distribution determinism mechanism verified independently (2 seeded fits bit-identical, 0.0). **The "FAIL vs EWMA" headline is genuine, not a scoring artifact.**
+
+**(b) E4 / Exp #5 (classical floor) — CONFIRMED, all 21 rows.** rw_drift_log baseline recomputed from scratch on every fold: pointwise max|diff| 5e-9 (= the artifact's 8-dp rounding) at all three horizons; floor numbers 0.8703/1.8798/3.6201 exact. AutoETS re-fit on every 5th origin (74 origins × 3 h): pointwise-exact. All 21 DM rows (E4a–E4u incl. ARIMAX and monthly legs) re-derived from landed pointwise CRPS with the hand-rolled DM: **every ratio and p matches** (E4f 0.9760/p=0.08908; E4j–l 0.9022/0.5924/0.3643; E4u 0.8662/p=0.1591).
+
+**(c) E3 / Exp #6 (bands) — CONFIRMED, all 12 rows; leakage hunts negative.** Split-conformal RW bands fully recomputed with a fresh implementation that structurally enforces calibration residuals i+h ≤ origin: pointwise-exact vs the landed artifact (5e-9) ⇒ **the landed conformal calibration never touched test data**. Chronos-2 zero-shot re-run on every 10th origin with contexts hard-clipped at the origin: pointwise CRPS max|diff| ≤ 1.2e-5 (float32 batching noise) ⇒ **the landed contexts did not cross origins** (any leakage would produce macroscopic diffs). All 12 DM rows match (E3g 0.9907/p=7.05e-3, E3h 0.9900/p=2.87e-3, rest FAIL as landed); coverage cells and the marginal h=5 cov90 misses (0.846 / 0.951) confirmed; **E5 unlock = FALSE re-derived independently.** E3g/E3h survive full-family BH (below) but remain correctly UNCLAIMED under the pre-registered 2% G2 effect floor.
+
+**(d) E6 / Exp #7 (regime) — CONFIRMED as registered; interpretation CORRECTED (base-rate confound).**
+- Kernel: endpoint BSADF verified against an EXTERNAL reference for the first time — sup over all admissible starts of `statsmodels adfuller(maxlag=0, regression='c')` on 4 random 504-day windows: max|diff| = 1.4e-14 (the landed run had only cross-checked against carbonedge's own kernel).
+- No label look-ahead: flags recomputed from truncated series identical (0.0); Y_t uses flags in (t, t+21] only; a completely fresh walk-forward (own splits, own embargo, own Laplace conditionals) reproduces the landed pointwise dump exactly (0 y-mismatches, pred diffs = 6-dp rounding) and all four tests: E6a 0.8142/p=2.45e-3, E6b 0.8458/p=0.0255, E6c 1.0387/p=0.855, E6d 0.9240/p=0.0416.
+- **CORRECTION (skeptic sensitivity, no new BH rows):** a PSY-free rolling-504d base rate scores Brier 0.1021 vs expanding 0.1145 (ratio 0.892, p=0.092) — pure recency captures roughly half the claimed skill. m1 vs this rolling base: ratio 0.913, **p=0.14 — not significant**; on the 262 unflagged OOS origins the rolling base rate is marginally BETTER than m1 (0.09399 vs 0.09424); m1's entire edge over recency sits in the 3 flagged origins (episode persistence). E6a stands as registered (the pre-registered comparator was the expanding base rate), but the claim to ship is "recency-corrected base rate + episode persistence", NOT "PSY flag carries incremental predictive signal" — the latter is unproven at n(flagged)=3. This sharpens Exp #7's own skeptic verdict into a quantified negative.
+
+**(e) Sybilion battery — pilot A CONFIRMED; process CONFIRMED; batch 2 settled, unscored.** Actuals alignment: realized targets 2025-11..2026-04 match `eu_ets_monthly_prices.json` exactly; train_len 127 correct. Sybilion CRPS recomputed from the stored quantile grid with fresh code: 4.6320, pointwise diff 0.0; seasonal-naive-m12 baseline recomputed from scratch: pointwise diff 0.0; ratio 1.0241 exact. Commit-before-submission verified from git metadata vs the spend log: d5c040a (baselines) 01:00:31Z < first submit 01:01:34Z; e23900a (2025-08/09 baselines) 08:18:23Z < batch-2 submits 08:20:45Z+. Live probe (free GETs): the 3 batch-2 jobs (2025-08/09/11) settled server-side at 393/387/392c; balance **7,138c** ≥ the 3,000c hard floor; artifacts not yet harvested/scored — the battery verdict (Exp #3) remains open and owned by the battery task. This skeptic task spent **0c**.
+
+**(f) Full-family Benjamini-Hochberg (q=0.10) — the ledger-wide G3 pass, machine-checked via `eval.benjamini_hochberg` AND an independent step-up reimplementation (identical rejections):**
+
+| Family m=68 (E1a–g, E2a–x, E3a–l, E4a–u, E6a–d) | Result |
+|---|---|
+| **SURVIVE** | **E1a (5.73e-5), E1f (6.66e-3), E1g (4.55e-5), E2l (7.93e-3), E2p (8.11e-3), E3g (7.05e-3), E3h (2.87e-3), E6a (2.45e-3)** |
+| DROP vs the provisional m=35 set | **E2t (0.0246), E2x (0.0250), E6b (0.0255)** — the h=21 GARCH/GJR-vs-roll21 rows and the dominated E6b row lose G3 at the full family |
+| Also fall | E6d (0.0416), E2n (0.0503), E3i (0.061), all other rows |
+| Sensitivity | survivor set UNCHANGED at m=70 (two non-significant battery rows added); if the battery verdict later registers p-values < ~0.025 the boundary rows could re-enter — re-run BH once E-SYB lands |
+
+Note E3g/E3h survive BH but are excluded from claims by the pre-registered 2% effect floor (G2), and E2l/E2p pass G3 but their G2-binding baseline (EWMA) comparison FAILED — none of tonight's E2/E3 survivors upgrade to shippable claims; the BH pass changes G-status bookkeeping, not deliverables.
+
+**Verdicts per headline claim:**
+
+| Claim | Verdict |
+|---|---|
+| E2: no vol model beats EWMA(0.94) (min p=0.224); GARCH/GJR beat roll21 raw at h5/h21 | **CONFIRMED** (independent refit exact; leakage probes clean) |
+| E2: E2l/E2p/E2t/E2x survive BH | **CORRECTED** — E2l/E2p survive; **E2t/E2x drop at m=68** (provisional m=35 survival overturned, exactly as flagged) |
+| E4: all 21 classical legs FAIL vs naive bands; floor 0.8703/1.8798/3.6201 | **CONFIRMED** (fresh baseline recompute pointwise-exact; all DM rows match) |
+| E3: Chronos-2 ties RW, covariates inert, conformal ~1% sub-floor; E5 stays locked | **CONFIRMED** (no context crossing, no calibration-test contact; unlock FALSE re-derived) |
+| E6a: PSY monitor beats expanding base rate (−18.6%, p=2.45e-3) | **CONFIRMED as registered; interpretation CORRECTED** — not significant vs a recency-only rolling base rate (p=0.14); survives BH m=68 |
+| E6b marginal pass; E6c FOCuS FAIL; E6d marginal | **CONFIRMED numerically; E6b and E6d fall at full-family BH** |
+| Sybilion pilot A ratio 1.024 vs best naive; baselines pre-committed | **CONFIRMED** (0-diff recompute; git timestamps verified) |
+
+**Wall-time:** ~50 min (E2 refits 25 s + all other legs < 3 min compute; entry/ledger ~20 min).
+
+**Lesson → next action:**
+1. The night's evaluation stack is trustworthy end-to-end: five independent re-implementations (splits, metrics, DM, BH, walk-forwards) reproduced every landed number to rounding — future skeptic passes can focus on interpretation confounds, not arithmetic.
+2. The E6 G5 hook design should gate on the CORRECTED model: rolling/recency base rate as the default band-width modulator, PSY flag only as an episode-persistence RED latch — do not present the overlay as bubble-flag alpha.
+3. Re-run `leg_bh` of `skeptic_iter2.py` after the Sybilion battery verdict registers its rows — the m=68 survivor set is otherwise final for tonight.
+
+---
+
+=== ITERATION 2 SUMMARY ===          (written 2026-07-05, branch `prediction-moonshot`; iteration 2 was killed mid-flight by a session limit and finished as iteration 2b; every headline below was adversarially replicated by Skeptic V-E1 / Skeptic V-iter2 with fresh code)
+
+## What ran / final status (skeptic-corrected)
+
+| Item | Status | Gates | One-line result (incl. skeptic corrections) |
+|---|---|---|---|
+| E1 / Exp #2 — auction discount (WHERE) | **PASS (champion roll20)** | G1 ✓ G2 ✓ G3 ✓ (BH m=68) G4 ✓ G5-lite marginal | roll20 MAE 1.3244 vs zero 1.4384 (−7.9%, p=5.73e-5, 837 OOS folds); ALL feature models (ridge/LGBM/QuantReg) fail; event-prob leg E1f passes (Brier −7.2%, p=6.66e-3). **Skeptic V-E1:** E1a CONFIRMED exactly, but edge is EPISODIC (2023 and 2024 individually ≈0%); E1g CORRECTED — +0.105 EUR/t vs always-secondary dies at fee 0.20 or +50 bp carry stress; **only the edge vs ALWAYS-AUCTION is assumption-robust (p≤1e-15 in all 18 scenarios)** → ship as auction-AVOIDANCE overlay, not alpha vs secondary. |
+| E2 / Exp #4 — volatility (sizing axis) | **FAIL vs EWMA** | G1 ✓ G2 ✗ (binding baseline) G5 NOT earned | No conditional-vol model beats EWMA(0.94) at any h (12 pairs, min p=0.224); GARCH(1,1)/GJR beat roll21 at h=5 (E2l/E2p, −11.5%/−11.3%, survive BH m=68) — but roll21 is a straw man. h=21 rows E2t/E2x DROP at full-family BH (skeptic; the flagged borderline materialized). HAR-RV worst at h≤5. **Deliverable: EWMA(0.94) as the CVaR vol input; axis closed.** Skeptic: all 18 replicated pairs exact; leakage probes clean. |
+| E4 / Exp #5 — classical floor | **DONE — all 21 legs FAIL vs naive bands** | G1 ✓ G2 ✗ G3 ✗ | Floor E3 had to beat: h=1 rw_drift_log **0.8703** / h=5 auto_ets **1.8798** / h=21 auto_ets **3.6201** CRPS; ARIMAX covariates add nothing; statsforecast default intervals miscalibrated except ETS. Skeptic: all 21 rows re-derived exact (rw_drift_log recompute pointwise 5e-9). |
+| E3 / Exp #6 — bands/Chronos-2 (Sybilion-replacement axis) | **FAIL vs floor — E5 STAYS LOCKED** | G1 ✓ G2 ✗ (conformal < 2% floor) G3 ✗ joint | Chronos-2 zero-shot ties the RW (±2.5%, p≥0.20); past-only covariates inert-to-harmful (3rd independent confirmation drivers carry no daily EUA signal); split-conformal RW bands −0.9%/−1.0% at h=1/5 significant raw (E3g/E3h survive BH) **but below the pre-registered 2% effect floor ⇒ reported, not claimed**; coverage gates broadly pass → calibrated bands WITHOUT Sybilion are the production answer (rw_drift_log + free conformal wrap). Skeptic: conformal calibration verifiably train-only; contexts origin-clipped; unlock=FALSE re-derived. |
+| E6 / Exp #7 — regime overlay (WHEN) | **PASS E6a** | G1 ✓ G2 ✓ G3 ✓ (BH m=68) G4 ✓ G5 design-only | PSY monitor Brier 0.0932 vs expanding base 0.1145 (−18.6%, p=2.45e-3, 265 folds); FOCuS adds nothing (E6c FAIL, 1 trigger/11y); E6b/E6d fall at full-family BH. **Skeptic CORRECTION:** a PSY-free rolling-504d base rate captures ~half the skill (ratio 0.892); m1 vs rolling base p=0.14 n.s.; incremental PSY signal beyond recency UNPROVEN (flagged n=3, episode persistence only) → ship recency base rate as default modulator + PSY flag as RED persistence latch. |
+| Sybilion pilot B / Exp #3a | **KILLED — API-infeasible, 0c** | n/a | API rejects any series whose last point is >12 months old (422; boundary 2025-07 rejected / 2025-08 accepted; backtest:true no bypass) ⇒ all 18 pre-2025-07 battery origins unsubmittable; 12-origin verdict floor unreachable. |
+| Sybilion battery / E-SYB Exp #3 | **OPEN — settled server-side, unharvested** | G2 underpowered by design (n=4) | Pilot A scored: CRPS ratio **1.024 vs best naive (seasonal-m12)** — does not beat naive bands on that origin. Batch-2 jobs (origins 2025-08/09/11) settled at 393/387/392c; artifacts NOT yet harvested/scored — **battery verdict owed to iteration 3 (harvest = free GETs); UNDERPOWERED flag mandatory; PASS would be upper bound only (recency contamination), FAIL conclusive.** |
+| Skeptic V-iter2 | DONE | — | Every headline number from E2/E4/E3/E6/Sybilion replicated with fresh code (zero eval.py imports on verification paths); two substantive corrections: full-family BH drops E2t/E2x/E6b(+E6d), and the E6a recency confound (both folded in above). |
+
+**Iteration-2 net:** four claims are fully gated and skeptic-survived (E1a, E1f, E1g-as-avoidance, E6a-as-recency+persistence); three whole model families (conditional vol vs EWMA, classical bands, foundation-model bands) are honestly CLOSED as no-skill vs their binding baselines — which is itself the mission answer: **naive-plus-calibration is the production stack; nobody in the comparison set (commercial API, foundation model, classical stats) beats naive bands on this series.**
+
+## Spend status (live `GET https://api.sybilion.dev/api/v1/me`, this task, 0c spent)
+
+- Balance **7,138c (EUR 71.38)**, tier 2, tranche expires 2026-09-13. Headroom above the 3,000c HARD floor: **4,138c**.
+- Iteration-2 total spend: **1,585c** by balance delta (8,723 → 7,138): pilot A 411c + batch-2 settles 393+387+392 = 1,172c + 2c metering rounding. Exp #3a and both skeptic tasks spent 0c.
+
+## Interim full-family Benjamini-Hochberg (q=0.10) — G4 ledger, machine-checked
+
+Run by this task via `moonshot/eval.py::benjamini_hochberg` over ALL 68 registered raw p-values in `experiments.jsonl` (E1a–g, E2a–x, E3a–l, E4a–u, E6a–d; infra/repro/pilot rows carry no p-value and are excluded per convention). Result IDENTICAL to Skeptic V-iter2's machine + independent reimplementation:
+
+| | Rows |
+|---|---|
+| **SURVIVE (8)** | E1g (4.55e-5, adj 0.0020) · E1a (5.73e-5, adj 0.0020) · E6a (2.45e-3, adj 0.0488) · E3h (2.87e-3, adj 0.0488) · E1f (6.66e-3, adj 0.0689) · E3g (7.05e-3, adj 0.0689) · E2l (7.93e-3, adj 0.0689) · E2p (8.11e-3, adj 0.0689) |
+| Nearest misses | E2t (0.0246) · E2x (0.0250) · E6b (0.0255) · E6d (0.0416) · E2n (0.0503) · E3i (0.061) — all other rows also fall |
+
+**Claim status after applying the pre-registered G2 screens to the BH survivors:**
+- **CLAIMABLE (G1–G4 complete): E1a, E1f, E1g (skeptic-corrected framing: auction-avoidance, robust only vs always-auction), E6a (skeptic-corrected framing: recency-corrected base rate + episode persistence, not PSY alpha).**
+- Survive BH but NOT claimable: E3g/E3h (effect ~1% < the 2% G2 floor — noise-mining guard), E2l/E2p (binding baseline EWMA failed; the roll21 victory is not a shippable claim).
+- This BH pass is INTERIM: the E-SYB battery rows are not yet registered. Sensitivity already checked: survivor set unchanged at m=70 with two non-significant battery rows; re-run `benjamini_hochberg` once the battery verdict lands (iteration-3 item 1) for the FINAL family.
+
+## PRIORITIZED QUEUE — ITERATION 3
+
+1. **E-SYB battery harvest + verdict (0c, first — unblocks the final BH):** GET artifacts for settled jobs 2025-08/09/11, score vs the pre-committed baselines (commit e23900a) through `moonshot/eval.py`, pooled pointwise DM (T=24, NW-HAC lag 6 + HLN) per the pre-registration, register rows, re-run full-family BH (final m). n=4 → verdict carries a mandatory UNDERPOWERED flag; pilot-A reference ratio 1.024.
+2. **G5-A — auction-avoidance overlay (WHERE rule; strongest surviving claim):** wire "roll20 forecast < −0.1% ⇒ participate, else skip auction" into procurement-window economics under **hardening cost semantics (uncovered-tons charge; worktree `C:/Users/masho/AppData/Local/Temp/claude/hardening_repro`)**, gates G5(a)–(c) vs buy-now-100%. Frame vs always-auction (the assumption-robust leg); always quote the conservative cell (+0.03 EUR/t, n.s., fee 0.20/+50 bp) beside any headline. Cheap hardening: fetch a real 3M Euribor series and re-run the carry strip to close the 50 bp ambiguity flagged by Skeptic V-E1.
+3. **G5-B — regime→timing overlay (corrected design):** rolling-504d recency base rate as the DEFAULT band-width/timing modulator; PSY flag@cv95 + trailing-21d-return direction sign only as a RED episode-persistence latch (never marketed as bubble early-warning). G5(a)–(c) on `src/backtest_e2e.py` windows, hardening semantics. Known power problem (flags at origin on 1.1% of folds) — run in the SAME harness as G5-C so the gated windows share infrastructure.
+4. **G5-C — vol→CVaR sizing (wiring, not a claim):** feed EWMA(0.94) variance (champion; GARCH(1,1) indistinguishable) + the conformal-RW band wrap (E3 keeper) into `carbonedge/procurement/optimizer.py`; measure cost/CVaR95 delta vs the current static band feed. No E2 model earned G5, so this ships as engineering QA with measured deltas, NOT as booked alpha.
+5. **T5 — EUTL deficit-bands coverage experiment (WHAT axis):** `data/moonshot/eutl_compliance.parquet` (411,516 installation-years): walk-forward calibrated bands on installation/company net position (verified emissions − free allocation); baselines FIRST (persistence, sector-share naive); annual resolution ⇒ tiny n per entity — pre-register modest coverage/pinball hypotheses, expect a floor-setting result.
+6. **Morning-report prep:** one honest page — 4 claimable results (E1a/E1f/E1g/E6a with corrected framings), the three closed no-skill families as the headline finding, Sybilion battery verdict (n=4, upper-bound caveat), production recommendation: **rw_drift_log + free conformal wrap bands · EWMA(0.94) vol · auction-avoidance WHERE rule · recency/PSY RED latch WHEN gate → CVaR optimizer, no external forecast dependency.**
+
+**Excluded from queue 3:** E5 fine-tune stays **LOCKED** — the pre-registered unlock rule evaluated FALSE (Exp #6) and was re-derived independently by Skeptic V-iter2. No new E2/E3/E4 model variants (family kill rules applied).

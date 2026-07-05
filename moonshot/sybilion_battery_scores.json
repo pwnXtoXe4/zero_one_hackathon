@@ -231,6 +231,7 @@
   },
   "dm_tests": {},
   "best_baseline": "seasonal_naive_m12",
-  "crps_ratio_vs_best": 1.024051917382734
+  "crps_ratio_vs_best": 1.024051917382734,
+  "dm_pooled": {}
  }
 }

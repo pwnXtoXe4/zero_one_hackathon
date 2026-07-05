@@ -1,0 +1,95 @@
+PROVENANCE: daily_drivers.parquet eua_logret — 2847 REAL daily log returns 2015-05-01..2026-05-29 (Infra D2; futures CSV validated vs CO2.L ret-corr 0.961). No synthetic data.
+h=1: 370 folds, origins 999..2844 (2019-03-21..2026-05-27)
+h=5: 369 folds, origins 999..2839 (2019-03-21..2026-05-20)
+h=21: 366 folds, origins 999..2824 (2019-03-21..2026-04-29)
+
+=== BASELINES (computed before any model) ===
+h=1: n=370 (dropped 0 zero-proxy folds) | QLIKE ewma094=1.3857 roll21=1.4096
+h=5: n=369 (dropped 0 zero-proxy folds) | QLIKE ewma094=0.3805 roll21=0.4171
+h=21: n=366 (dropped 0 zero-proxy folds) | QLIKE ewma094=0.2749 roll21=0.3443
+
+=== HAR-RV (refit every fold, embargoed labels) ===
+h=1: 0 forecasts floored at train 1st pctl
+h=5: 0 forecasts floored at train 1st pctl
+h=21: 0 forecasts floored at train 1st pctl
+
+=== GARCH(1,1) / GJR / EGARCH (arch 8.0, x100 scale) ===
+fitting 3 models at 370 origins ...
+    garch fits 50/370 (9s)
+    garch fits 100/370 (18s)
+    garch fits 150/370 (27s)
+    garch fits 200/370 (37s)
+    garch fits 250/370 (47s)
+    garch fits 300/370 (57s)
+    garch fits 350/370 (68s)
+non-convergence counts: {'garch11': 0, 'gjr': 0, 'egarch': 0}; carried-forward: {'garch11': 0, 'gjr': 0, 'egarch': 0}
+
+=== RESULTS (QLIKE primary; MSE-of-variance secondary) ===
+
+-- h=1 (n=370) --
+  QLIKE: har=1.4097  garch11=1.3748  egarch=1.3843  gjr=1.3776  ewma094=1.3857  roll21=1.4096
+  har_vs_ewma094         ratio=1.0173 p=0.802 (mse ratio=0.964 p=0.0479) halves=(+0.024,-0.066) chunks=0.25
+  har_vs_roll21          ratio=1.0001 p=0.502 (mse ratio=0.889 p=0.00588) halves=(+0.056,-0.068) chunks=0.38
+  garch11_vs_ewma094     ratio=0.9921 p=0.265 (mse ratio=1.061 p=0.922) halves=(+0.013,+0.001) chunks=0.62
+  garch11_vs_roll21      ratio=0.9754 p=0.0748 (mse ratio=0.979 p=0.332) halves=(+0.045,-0.001) chunks=0.75
+  egarch_vs_ewma094      ratio=0.9990 p=0.476 (mse ratio=0.974 p=0.143) halves=(+0.016,-0.017) chunks=0.62
+  egarch_vs_roll21       ratio=0.9821 p=0.182 (mse ratio=0.899 p=0.0113) halves=(+0.048,-0.019) chunks=0.62
+  gjr_vs_ewma094         ratio=0.9941 p=0.321 (mse ratio=1.068 p=0.938) halves=(+0.009,+0.002) chunks=0.62
+  gjr_vs_roll21          ratio=0.9773 p=0.0918 (mse ratio=0.986 p=0.387) halves=(+0.041,-0.000) chunks=0.75
+
+-- h=5 (n=369) --
+  QLIKE: har=0.3892  garch11=0.3692  egarch=0.3786  gjr=0.3701  ewma094=0.3805  roll21=0.4171
+  har_vs_ewma094         ratio=1.0228 p=0.591 (mse ratio=0.930 p=0.107) halves=(+0.173,-0.394) chunks=0.38
+  har_vs_roll21          ratio=0.9332 p=0.229 (mse ratio=0.827 p=0.0558) halves=(+0.266,-0.343) chunks=0.38
+  garch11_vs_ewma094     ratio=0.9703 p=0.244 (mse ratio=1.060 p=0.86) halves=(+0.063,-0.034) chunks=0.50
+  garch11_vs_roll21      ratio=0.8852 p=0.00793 (mse ratio=0.943 p=0.185) halves=(+0.169,+0.003) chunks=0.62
+  egarch_vs_ewma094      ratio=0.9950 p=0.466 (mse ratio=0.969 p=0.238) halves=(+0.083,-0.142) chunks=0.38
+  egarch_vs_roll21       ratio=0.9077 p=0.0503 (mse ratio=0.861 p=0.078) halves=(+0.186,-0.101) chunks=0.38
+  gjr_vs_ewma094         ratio=0.9725 p=0.259 (mse ratio=1.072 p=0.87) halves=(+0.058,-0.031) chunks=0.50
+  gjr_vs_roll21          ratio=0.8873 p=0.00811 (mse ratio=0.953 p=0.253) halves=(+0.164,+0.006) chunks=0.62
+
+-- h=21 (n=366) --
+  QLIKE: har=0.2584  garch11=0.2501  egarch=0.2592  gjr=0.2514  ewma094=0.2749  roll21=0.3443
+  har_vs_ewma094         ratio=0.9400 p=0.4 (mse ratio=0.782 p=0.124) halves=(+0.353,-0.646) chunks=0.38
+  har_vs_roll21          ratio=0.7505 p=0.139 (mse ratio=0.605 p=0.0784) halves=(+0.506,-0.472) chunks=0.38
+  garch11_vs_ewma094     ratio=0.9099 p=0.224 (mse ratio=1.288 p=0.948) halves=(+0.130,-0.007) chunks=0.62
+  garch11_vs_roll21      ratio=0.7264 p=0.0246 (mse ratio=0.997 p=0.477) halves=(+0.335,+0.100) chunks=0.75
+  egarch_vs_ewma094      ratio=0.9430 p=0.368 (mse ratio=0.904 p=0.238) halves=(+0.210,-0.312) chunks=0.62
+  egarch_vs_roll21       ratio=0.7529 p=0.0852 (mse ratio=0.700 p=0.104) halves=(+0.396,-0.174) chunks=0.62
+  gjr_vs_ewma094         ratio=0.9146 p=0.235 (mse ratio=1.313 p=0.956) halves=(+0.122,-0.004) chunks=0.62
+  gjr_vs_roll21          ratio=0.7301 p=0.025 (mse ratio=1.017 p=0.62) halves=(+0.329,+0.102) chunks=0.75
+
+=== G1 shuffled-target (HAR, every 10th fold) ===
+h=1: shuffled-HAR=1.7278 vs real-HAR=1.6036 (ewma=1.6932, roll21=1.6781, n=37)
+h=5: shuffled-HAR=0.6728 vs real-HAR=0.7676 (ewma=1.1897, roll21=1.1895, n=37)
+h=21: shuffled-HAR=0.4071 vs real-HAR=0.4172 (ewma=0.6098, roll21=0.6689, n=37)
+
+[checkpoint] main results written to C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp004_results.json
+
+=== G4 sensitivity: HAR m-window {17,26}; GARCH dist=t ===
+har m=17 h=1: qlike=1.4200 vs_ewma094=1.0247 vs_roll21=1.0074
+har m=17 h=5: qlike=0.3905 vs_ewma094=1.0262 vs_roll21=0.9363
+har m=17 h=21: qlike=0.2586 vs_ewma094=0.9407 vs_roll21=0.7510
+har m=26 h=1: qlike=1.4132 vs_ewma094=1.0199 vs_roll21=1.0026
+har m=26 h=5: qlike=0.3923 vs_ewma094=1.0310 vs_roll21=0.9406
+har m=26 h=21: qlike=0.2580 vs_ewma094=0.9385 vs_roll21=0.7493
+    garch fits 50/370 (10s)
+    garch fits 100/370 (20s)
+    garch fits 150/370 (32s)
+    garch fits 200/370 (43s)
+    garch fits 250/370 (57s)
+    garch fits 300/370 (77s)
+    garch fits 350/370 (96s)
+dist=t non-convergence: {'garch11': 0, 'gjr': 0, 'egarch': 0}; carried: {'garch11': 0, 'gjr': 0, 'egarch': 0}
+garch11(t) h=1: qlike=1.3762 vs_ewma094=0.9931 vs_roll21=0.9763
+garch11(t) h=5: qlike=0.3699 vs_ewma094=0.9721 vs_roll21=0.8869
+garch11(t) h=21: qlike=0.2480 vs_ewma094=0.9021 vs_roll21=0.7202
+egarch(t) h=1: qlike=1.3868 vs_ewma094=1.0008 vs_roll21=0.9838
+egarch(t) h=5: qlike=0.3791 vs_ewma094=0.9963 vs_roll21=0.9090
+egarch(t) h=21: qlike=0.2548 vs_ewma094=0.9271 vs_roll21=0.7401
+gjr(t) h=1: qlike=1.3795 vs_ewma094=0.9955 vs_roll21=0.9786
+gjr(t) h=5: qlike=0.3713 vs_ewma094=0.9758 vs_roll21=0.8903
+gjr(t) h=21: qlike=0.2495 vs_ewma094=0.9078 vs_roll21=0.7247
+sign flips vs base config: ['egarch(t)_vs_ewma094_h1']
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp004_results.json (wall 185.9s)

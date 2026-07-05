@@ -1,0 +1,97 @@
+[daily] conformal_rw done (0s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 4328.41it/s]
+loaded amazon/chronos-2 (Chronos2Pipeline) in 1.3s
+[daily] chronos2_zs 32/370 origins (27s)
+[daily] chronos2_zs 64/370 origins (31s)
+[daily] chronos2_zs 96/370 origins (36s)
+[daily] chronos2_zs 128/370 origins (41s)
+[daily] chronos2_zs 160/370 origins (48s)
+[daily] chronos2_zs 192/370 origins (56s)
+[daily] chronos2_zs 224/370 origins (65s)
+[daily] chronos2_zs 256/370 origins (74s)
+[daily] chronos2_zs 288/370 origins (83s)
+[daily] chronos2_zs 320/370 origins (93s)
+[daily] chronos2_zs 352/370 origins (103s)
+[daily] chronos2_zs 370/370 origins (109s)
+[daily] chronos2_zs          h= 1 n= 370 CRPS=0.8881 MASE=2.3452 cov80=0.800 cov90=0.886
+[daily] chronos2_zs          h= 5 n= 369 CRPS=1.8903 MASE=4.9031 cov80=0.751 cov90=0.846
+[daily] chronos2_zs          h=21 n= 366 CRPS=3.6170 MASE=9.6660 cov80=0.779 cov90=0.888
+[daily] conformal_rw         h= 1 n= 370 CRPS=0.8622 MASE=2.2748 cov80=0.814 cov90=0.922
+[daily] conformal_rw         h= 5 n= 369 CRPS=1.8739 MASE=4.8165 cov80=0.837 cov90=0.951
+[daily] conformal_rw         h=21 n= 366 CRPS=3.6683 MASE=9.5843 cov80=0.874 cov90=0.948
+[daily] chronos2_zs_ctx512   h= 1 n=  37 CRPS=0.7412 MASE=2.2996 cov80=0.892 cov90=0.973
+[daily] chronos2_zs_ctx512   h= 5 n=  37 CRPS=2.0158 MASE=4.9097 cov80=0.703 cov90=0.865
+[daily] chronos2_zs_ctx512   h=21 n=  37 CRPS=3.2999 MASE=8.9510 cov80=0.838 cov90=0.865
+[daily] crossing rows (pre-sort): 316; written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp006_results_daily.json
+[dailyx] baseline done (2s) n_origins=221 window=2017-10-23..2025-12-31
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 3051.98it/s]
+loaded amazon/chronos-2 (Chronos2Pipeline) in 1.6s
+[dailyx] chronos2_zs_sub 32/221 (30s)
+[dailyx] chronos2_zs_sub 64/221 (36s)
+[dailyx] chronos2_zs_sub 96/221 (42s)
+[dailyx] chronos2_zs_sub 128/221 (48s)
+[dailyx] chronos2_zs_sub 160/221 (54s)
+[dailyx] chronos2_zs_sub 192/221 (60s)
+[dailyx] chronos2_zs_sub 221/221 (67s)
+[dailyx] chronos2_cov 32/221 (87s)
+[dailyx] chronos2_cov 64/221 (109s)
+[dailyx] chronos2_cov 96/221 (131s)
+[dailyx] chronos2_cov 128/221 (158s)
+[dailyx] chronos2_cov 160/221 (185s)
+[dailyx] chronos2_cov 192/221 (217s)
+[dailyx] chronos2_cov 221/221 (246s)
+[dailyx] chronos2_cov_shuffled 23/23 (270s)
+[dailyx] rw_drift_log_sub       h= 1 n= 221 CRPS=1.0973 cov80=0.855 cov90=0.919
+[dailyx] rw_drift_log_sub       h= 5 n= 220 CRPS=2.4570 cov80=0.877 cov90=0.941
+[dailyx] rw_drift_log_sub       h=21 n= 217 CRPS=4.7658 cov80=0.894 cov90=0.959
+[dailyx] chronos2_zs_sub        h= 1 n= 221 CRPS=1.0952 cov80=0.747 cov90=0.887
+[dailyx] chronos2_zs_sub        h= 5 n= 220 CRPS=2.4515 cov80=0.750 cov90=0.877
+[dailyx] chronos2_zs_sub        h=21 n= 217 CRPS=4.4725 cov80=0.788 cov90=0.917
+[dailyx] chronos2_cov           h= 1 n= 221 CRPS=1.1470 cov80=0.756 cov90=0.882
+[dailyx] chronos2_cov           h= 5 n= 220 CRPS=2.4436 cov80=0.750 cov90=0.864
+[dailyx] chronos2_cov           h=21 n= 217 CRPS=4.4290 cov80=0.811 cov90=0.903
+[dailyx] chronos2_cov_shuffled  h= 1 n=  23 CRPS=1.3587 cov80=0.739 cov90=0.913
+[dailyx] chronos2_cov_shuffled  h= 5 n=  22 CRPS=2.9106 cov80=0.727 cov90=0.864
+[dailyx] chronos2_cov_shuffled  h=21 n=  22 CRPS=5.2556 cov80=0.773 cov90=0.955
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp006_results_dailyx.json
+E3a: chronos2_zs vs rw_drift_log h= 1 n=370 CRPS 0.8881 vs 0.8703 ratio=1.0204 p=0.8108
+E3b: chronos2_zs vs rw_drift_log h= 5 n=369 CRPS 1.8903 vs 1.8929 ratio=0.9986 p=0.4698
+E3c: chronos2_zs vs rw_drift_log h=21 n=366 CRPS 3.6170 vs 3.7093 ratio=0.9751 p=0.2037
+E3d: chronos2_zs vs auto_ets h= 1 n=370 CRPS 0.8881 vs 0.8710 ratio=1.0195 p=0.8031
+E3e: chronos2_zs vs auto_ets h= 5 n=369 CRPS 1.8903 vs 1.8798 ratio=1.0056 p=0.64
+E3f: chronos2_zs vs auto_ets h=21 n=366 CRPS 3.6170 vs 3.6201 ratio=0.9991 p=0.4831
+E3g: conformal_rw vs rw_drift_log h= 1 n=370 CRPS 0.8622 vs 0.8703 ratio=0.9907 p=0.007054
+E3h: conformal_rw vs rw_drift_log h= 5 n=369 CRPS 1.8739 vs 1.8929 ratio=0.9900 p=0.002868
+E3i: conformal_rw vs rw_drift_log h=21 n=366 CRPS 3.6683 vs 3.7093 ratio=0.9889 p=0.061
+E3j: chronos2_cov vs chronos2_zs_sub h= 1 n=221 CRPS 1.1470 vs 1.0952 ratio=1.0474 p=0.9653
+E3k: chronos2_cov vs chronos2_zs_sub h= 5 n=220 CRPS 2.4436 vs 2.4515 ratio=0.9968 p=0.4068
+E3l: chronos2_cov vs chronos2_zs_sub h=21 n=217 CRPS 4.4290 vs 4.4725 ratio=0.9903 p=0.2595
+{
+ "per_h": {
+  "1": {
+   "floor_holder": "rw_drift_log",
+   "row_used": "E3a",
+   "ratio": 1.020434701839804,
+   "p": 0.8108202303922787,
+   "beats_floor_p05": false
+  },
+  "5": {
+   "floor_holder": "auto_ets",
+   "row_used": "E3e",
+   "ratio": 1.0055860831134604,
+   "p": 0.6399752709018365,
+   "beats_floor_p05": false
+  },
+  "21": {
+   "floor_holder": "auto_ets",
+   "row_used": "E3f",
+   "ratio": 0.9991333962938205,
+   "p": 0.48308457456123644,
+   "beats_floor_p05": false
+  }
+ },
+ "unlocked": false
+}
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp006_summary.json

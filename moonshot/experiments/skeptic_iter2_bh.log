@@ -1,0 +1,3 @@
+[bh] m=68 survivors at q=0.10: ['E1a', 'E1f', 'E1g', 'E2l', 'E2p', 'E3g', 'E3h', 'E6a']
+[bh] module-vs-own-BH agree: True
+[merged section 'bh' -> skeptic_iter2.json]

@@ -1,0 +1,119 @@
+{
+ "note": "descriptive power diagnostic; registered p-values stand",
+ "per_horizon": {
+  "1": {
+   "tight_lag_folds": 0,
+   "registered_lag_folds": 0,
+   "pairs": {
+    "har_vs_ewma094": {
+     "p_registered_lag": 0.8016020469931178,
+     "p_tight_lag": 0.8016020469931178
+    },
+    "har_vs_roll21": {
+     "p_registered_lag": 0.5019581895148668,
+     "p_tight_lag": 0.5019581895148668
+    },
+    "garch11_vs_ewma094": {
+     "p_registered_lag": 0.26525182587227647,
+     "p_tight_lag": 0.26525182587227647
+    },
+    "garch11_vs_roll21": {
+     "p_registered_lag": 0.07484979554891438,
+     "p_tight_lag": 0.07484979554891438
+    },
+    "egarch_vs_ewma094": {
+     "p_registered_lag": 0.4757580431840249,
+     "p_tight_lag": 0.4757580431840249
+    },
+    "egarch_vs_roll21": {
+     "p_registered_lag": 0.18160082913666975,
+     "p_tight_lag": 0.18160082913666975
+    },
+    "gjr_vs_ewma094": {
+     "p_registered_lag": 0.320531587566696,
+     "p_tight_lag": 0.320531587566696
+    },
+    "gjr_vs_roll21": {
+     "p_registered_lag": 0.09182162440393307,
+     "p_tight_lag": 0.09182162440393307
+    }
+   }
+  },
+  "5": {
+   "tight_lag_folds": 0,
+   "registered_lag_folds": 4,
+   "pairs": {
+    "har_vs_ewma094": {
+     "p_registered_lag": 0.5908034702472842,
+     "p_tight_lag": 0.5969859087953469
+    },
+    "har_vs_roll21": {
+     "p_registered_lag": 0.22909845896389586,
+     "p_tight_lag": 0.2054251882874138
+    },
+    "garch11_vs_ewma094": {
+     "p_registered_lag": 0.24444694443708515,
+     "p_tight_lag": 0.24844782178997993
+    },
+    "garch11_vs_roll21": {
+     "p_registered_lag": 0.007932346932230896,
+     "p_tight_lag": 0.0043012741754877935
+    },
+    "egarch_vs_ewma094": {
+     "p_registered_lag": 0.46557160669589,
+     "p_tight_lag": 0.4649466813968535
+    },
+    "egarch_vs_roll21": {
+     "p_registered_lag": 0.05032999413329766,
+     "p_tight_lag": 0.03401297060784987
+    },
+    "gjr_vs_ewma094": {
+     "p_registered_lag": 0.2592266946909677,
+     "p_tight_lag": 0.26496679094439834
+    },
+    "gjr_vs_roll21": {
+     "p_registered_lag": 0.00810571219239825,
+     "p_tight_lag": 0.004600709818451631
+    }
+   }
+  },
+  "21": {
+   "tight_lag_folds": 4,
+   "registered_lag_folds": 20,
+   "pairs": {
+    "har_vs_ewma094": {
+     "p_registered_lag": 0.39978776893815476,
+     "p_tight_lag": 0.3850313267028923
+    },
+    "har_vs_roll21": {
+     "p_registered_lag": 0.13868544837636815,
+     "p_tight_lag": 0.10115522358670914
+    },
+    "garch11_vs_ewma094": {
+     "p_registered_lag": 0.22444476444417305,
+     "p_tight_lag": 0.22358280793893454
+    },
+    "garch11_vs_roll21": {
+     "p_registered_lag": 0.0246312264277841,
+     "p_tight_lag": 0.01902739935103678
+    },
+    "egarch_vs_ewma094": {
+     "p_registered_lag": 0.3683864535321907,
+     "p_tight_lag": 0.3572584026239109
+    },
+    "egarch_vs_roll21": {
+     "p_registered_lag": 0.08516404802745338,
+     "p_tight_lag": 0.06007709384868967
+    },
+    "gjr_vs_ewma094": {
+     "p_registered_lag": 0.2348703418674299,
+     "p_tight_lag": 0.23434845280321126
+    },
+    "gjr_vs_roll21": {
+     "p_registered_lag": 0.025046337632134843,
+     "p_tight_lag": 0.019802814481323112
+    }
+   }
+  }
+ }
+}

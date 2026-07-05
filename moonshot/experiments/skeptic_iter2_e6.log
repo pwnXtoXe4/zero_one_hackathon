@@ -1,0 +1,11 @@
+[e6][G1-indep] endpoint-BSADF vs statsmodels-adfuller sup (4 windows): max|diff| = 1.399e-14
+[e6] cv regen match: True; flags: 199/2345
+[e6][G1-probe] flag from truncated series (3 draws): max|diff| = 0.000e+00
+[e6] fresh WF vs landed dump: dates_match=True y_mism=0 maxdiff p_base=4.99e-07 p_m1=4.98e-07
+[e6] E6a: my ratio=0.8142 p=0.00245 | landed 0.8142 p=0.00245 MATCH
+[e6] E6b: my ratio=0.8458 p=0.02549 | landed 0.8458 p=0.02549 MATCH
+[e6] E6c: my ratio=1.0387 p=0.8548 | landed 1.0387 p=0.8548 MATCH
+[e6][skeptic] roll_base_vs_expanding_base: ratio=0.8920 p=0.09153 (Brier 0.1021 vs 0.1145)
+[e6][skeptic] m1_vs_roll_base: ratio=0.9128 p=0.1426 (Brier 0.0932 vs 0.1021)
+[e6] E6d: my ratio=0.9240 p=0.04157 | landed 0.9240 p=0.04157 MATCH
+[merged section 'e6' -> skeptic_iter2.json]

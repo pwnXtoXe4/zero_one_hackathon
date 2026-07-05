@@ -1,0 +1,28 @@
+[e4] rw_drift_log h=1: my CRPS 0.8703 vs landed 0.8703 (pointwise max|diff| 4.99e-09, n=370)
+[e4] rw_drift_log h=5: my CRPS 1.8929 vs landed 1.8929 (pointwise max|diff| 4.98e-09, n=369)
+[e4] rw_drift_log h=21: my CRPS 3.7093 vs landed 3.7093 (pointwise max|diff| 5.00e-09, n=366)
+[e4] AutoETS rerun subset (every 5th origin): compared {'1': 74, '5': 74, '21': 74}, max|diff| {'1': 4.990424101736224e-09, '5': 4.767454875320709e-09, '21': 4.970689637673331e-09}
+[e4] E4a auto_arima h=1: my ratio=1.0382 p=0.9703 | landed 1.0382 p=0.9703 MATCH
+[e4] E4b auto_arima h=5: my ratio=1.0284 p=0.9468 | landed 1.0284 p=0.9468 MATCH
+[e4] E4c auto_arima h=21: my ratio=0.9893 p=0.3463 | landed 0.9893 p=0.3463 MATCH
+[e4] E4d auto_ets h=1: my ratio=1.0009 p=0.5791 | landed 1.0009 p=0.5791 MATCH
+[e4] E4e auto_ets h=5: my ratio=0.9931 p=0.1346 | landed 0.9931 p=0.1346 MATCH
+[e4] E4f auto_ets h=21: my ratio=0.9760 p=0.08908 | landed 0.9760 p=0.08908 MATCH
+[e4] E4g auto_theta h=1: my ratio=1.0255 p=0.9668 | landed 1.0255 p=0.9668 MATCH
+[e4] E4h auto_theta h=5: my ratio=1.0311 p=0.9665 | landed 1.0311 p=0.9665 MATCH
+[e4] E4i auto_theta h=21: my ratio=0.9907 p=0.379 | landed 0.9907 p=0.379 MATCH
+[e4] floor check: {'1': {'landed': 0.8702770906216216, 'mine': 0.8702770906216216, 'match': True}, '5': {'landed': 1.879758421382114, 'mine': 1.879758421382114, 'match': True}, '21': {'landed': 3.620102238224044, 'mine': 3.620102238224044, 'match': True}}
+[merged section 'e4' -> skeptic_iter2.json]
+E4j my ratio=1.0133 p=0.9022 | registered p=0.9022 MATCH
+E4k my ratio=1.0023 p=0.5924 | registered p=0.5924 MATCH
+E4l my ratio=0.9927 p=0.3643 | registered p=0.3643 MATCH
+E4m auto_arima h=1 my ratio=1.1143 p=0.9937 | registered p=0.9937 MATCH
+E4n auto_arima h=3 my ratio=1.0234 p=0.6396 | registered p=0.6396 MATCH
+E4o auto_arima h=6 my ratio=0.9724 p=0.4102 | registered p=0.4102 MATCH
+E4p auto_ets h=1 my ratio=0.9942 p=0.4122 | registered p=0.4122 MATCH
+E4q auto_ets h=3 my ratio=0.9531 p=0.22 | registered p=0.22 MATCH
+E4r auto_ets h=6 my ratio=0.9020 p=0.2261 | registered p=0.2261 MATCH
+E4s auto_theta h=1 my ratio=1.0273 p=0.7905 | registered p=0.7905 MATCH
+E4t auto_theta h=3 my ratio=0.9364 p=0.18 | registered p=0.18 MATCH
+E4u auto_theta h=6 my ratio=0.8662 p=0.1591 | registered p=0.1591 MATCH
+merged

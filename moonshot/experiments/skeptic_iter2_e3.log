@@ -1,0 +1,20 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[e3] conformal_rw h=1: my CRPS 0.8622 vs landed 0.8622 (max|diff| 4.99e-09)
+[e3] conformal_rw h=5: my CRPS 1.8739 vs landed 1.8739 (max|diff| 4.98e-09)
+[e3] conformal_rw h=21: my CRPS 3.6683 vs landed 3.6683 (max|diff| 4.99e-09)
+[e3] E3a: my ratio=1.0204 p=0.8108 | landed 1.0204 p=0.8108 MATCH
+[e3] E3b: my ratio=0.9986 p=0.4698 | landed 0.9986 p=0.4698 MATCH
+[e3] E3c: my ratio=0.9751 p=0.2037 | landed 0.9751 p=0.2037 MATCH
+[e3] E3d: my ratio=1.0195 p=0.8031 | landed 1.0195 p=0.8031 MATCH
+[e3] E3e: my ratio=1.0056 p=0.64 | landed 1.0056 p=0.64 MATCH
+[e3] E3f: my ratio=0.9991 p=0.4831 | landed 0.9991 p=0.4831 MATCH
+[e3] E3g: my ratio=0.9907 p=0.007054 | landed 0.9907 p=0.007054 MATCH
+[e3] E3h: my ratio=0.9900 p=0.002868 | landed 0.9900 p=0.002868 MATCH
+[e3] E3i: my ratio=0.9889 p=0.061 | landed 0.9889 p=0.061 MATCH
+[e3] E3j: my ratio=1.0474 p=0.9653 | landed 1.0474 p=0.9653 MATCH
+[e3] E3k: my ratio=0.9968 p=0.4068 | landed 0.9968 p=0.4068 MATCH
+[e3] E3l: my ratio=0.9903 p=0.2595 | landed 0.9903 p=0.2595 MATCH
+[e3] E5 unlock: mine=False landed=False
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 4593.27it/s]
+[e3] chronos subset: compared {'1': 37, '5': 37, '21': 37}, max|diff| {'1': 1.188538207985701e-05, '5': 1.0307227172656752e-05, '21': 1.139977294961625e-05}
+[merged section 'e3' -> skeptic_iter2.json]

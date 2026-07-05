@@ -1,0 +1,35 @@
+    garch fits 50/370 (8s)
+    garch fits 100/370 (17s)
+    garch fits 150/370 (25s)
+    garch fits 200/370 (33s)
+    garch fits 250/370 (41s)
+    garch fits 300/370 (53s)
+    garch fits 350/370 (66s)
+-- h=1 (tight lag 0 vs registered 0) --
+  har_vs_ewma094         p_reg=0.8016  p_tight=0.8016
+  har_vs_roll21          p_reg=0.502  p_tight=0.502
+  garch11_vs_ewma094     p_reg=0.2653  p_tight=0.2653
+  garch11_vs_roll21      p_reg=0.07485  p_tight=0.07485
+  egarch_vs_ewma094      p_reg=0.4758  p_tight=0.4758
+  egarch_vs_roll21       p_reg=0.1816  p_tight=0.1816
+  gjr_vs_ewma094         p_reg=0.3205  p_tight=0.3205
+  gjr_vs_roll21          p_reg=0.09182  p_tight=0.09182
+-- h=5 (tight lag 0 vs registered 4) --
+  har_vs_ewma094         p_reg=0.5908  p_tight=0.597
+  har_vs_roll21          p_reg=0.2291  p_tight=0.2054
+  garch11_vs_ewma094     p_reg=0.2444  p_tight=0.2484
+  garch11_vs_roll21      p_reg=0.007932  p_tight=0.004301
+  egarch_vs_ewma094      p_reg=0.4656  p_tight=0.4649
+  egarch_vs_roll21       p_reg=0.05033  p_tight=0.03401
+  gjr_vs_ewma094         p_reg=0.2592  p_tight=0.265
+  gjr_vs_roll21          p_reg=0.008106  p_tight=0.004601
+-- h=21 (tight lag 4 vs registered 20) --
+  har_vs_ewma094         p_reg=0.3998  p_tight=0.385
+  har_vs_roll21          p_reg=0.1387  p_tight=0.1012
+  garch11_vs_ewma094     p_reg=0.2244  p_tight=0.2236
+  garch11_vs_roll21      p_reg=0.02463  p_tight=0.01903
+  egarch_vs_ewma094      p_reg=0.3684  p_tight=0.3573
+  egarch_vs_roll21       p_reg=0.08516  p_tight=0.06008
+  gjr_vs_ewma094         p_reg=0.2349  p_tight=0.2343
+  gjr_vs_roll21          p_reg=0.02505  p_tight=0.0198
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp004_dm_lag.json

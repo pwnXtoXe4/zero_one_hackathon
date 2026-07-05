@@ -1,0 +1,151 @@
+[baseline daily] rw_drift_log     h= 1 n= 370 CRPS=0.8703 MASE=2.2711 cov80=0.857 cov90=0.930
+[baseline daily] rw_drift_log     h= 5 n= 369 CRPS=1.8929 MASE=4.8151 cov80=0.883 cov90=0.951
+[baseline daily] rw_drift_log     h=21 n= 366 CRPS=3.7093 MASE=9.5368 cov80=0.904 cov90=0.959
+[baseline daily] rw_drift_arith   h= 1 n= 370 CRPS=0.8906 MASE=2.2735 cov80=0.614 cov90=0.743
+[baseline daily] rw_drift_arith   h= 5 n= 369 CRPS=1.9241 MASE=4.8118 cov80=0.642 cov90=0.743
+[baseline daily] rw_drift_arith   h=21 n= 366 CRPS=3.6474 MASE=9.4788 cov80=0.639 cov90=0.757
+[baseline daily] seasonal_naive   h= 1 n= 370 CRPS=2.1032 MASE=5.0299 cov80=0.503 cov90=0.703
+[baseline daily] seasonal_naive   h= 5 n= 369 CRPS=2.0374 MASE=4.8163 cov80=0.518 cov90=0.710
+[baseline daily] seasonal_naive   h=21 n= 366 CRPS=4.5312 MASE=10.3164 cov80=0.254 cov90=0.388
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_baselines_daily.json
+[baseline daily] rw_drift_log     h= 1 n= 221 CRPS=1.1190 MASE=1.7201 cov80=0.864 cov90=0.932
+[baseline daily] rw_drift_log     h= 5 n= 220 CRPS=2.5023 MASE=3.8763 cov80=0.855 cov90=0.945
+[baseline daily] rw_drift_log     h=21 n= 217 CRPS=4.6848 MASE=7.1135 cov80=0.885 cov90=0.954
+[baseline daily] rw_drift_arith   h= 1 n= 221 CRPS=1.1235 MASE=1.7146 cov80=0.738 cov90=0.810
+[baseline daily] rw_drift_arith   h= 5 n= 220 CRPS=2.5261 MASE=3.8617 cov80=0.718 cov90=0.791
+[baseline daily] rw_drift_arith   h=21 n= 217 CRPS=4.4207 MASE=6.8567 cov80=0.765 cov90=0.848
+[baseline daily] seasonal_naive   h= 1 n= 221 CRPS=2.3258 MASE=3.4496 cov80=0.643 cov90=0.801
+[baseline daily] seasonal_naive   h= 5 n= 220 CRPS=2.6078 MASE=3.8596 cov80=0.627 cov90=0.759
+[baseline daily] seasonal_naive   h=21 n= 217 CRPS=4.9826 MASE=6.9999 cov80=0.382 cov90=0.512
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_baselines_dailyx.json
+[baseline monthly] rw_drift_log     h= 1 n=  74 CRPS=3.7868 MASE=2.1015 cov80=0.892 cov90=0.959
+[baseline monthly] rw_drift_log     h= 3 n=  72 CRPS=6.7235 MASE=3.6728 cov80=0.875 cov90=0.986
+[baseline monthly] rw_drift_log     h= 6 n=  69 CRPS=10.0466 MASE=5.7368 cov80=0.928 cov90=0.971
+[baseline monthly] rw_drift_arith   h= 1 n=  74 CRPS=3.8848 MASE=2.0967 cov80=0.514 cov90=0.662
+[baseline monthly] rw_drift_arith   h= 3 n=  72 CRPS=6.3321 MASE=3.5487 cov80=0.542 cov90=0.653
+[baseline monthly] rw_drift_arith   h= 6 n=  69 CRPS=8.7033 MASE=5.1771 cov80=0.609 cov90=0.696
+[baseline monthly] seasonal_naive   h= 1 n=  74 CRPS=11.6445 MASE=6.5183 cov80=0.595 cov90=0.730
+[baseline monthly] seasonal_naive   h= 3 n=  72 CRPS=12.1349 MASE=6.8647 cov80=0.597 cov90=0.667
+[baseline monthly] seasonal_naive   h= 6 n=  69 CRPS=12.9689 MASE=7.6433 cov80=0.565 cov90=0.623
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_baselines_monthly.json
+[monthly] errors: 0  wall 13s
+[monthly] auto_arima   h=1 n= 74 CRPS=4.2198 MASE=2.2566 cov80=0.459
+[monthly] auto_arima   h=3 n= 72 CRPS=6.8807 MASE=3.7458 cov80=0.486
+[monthly] auto_arima   h=6 n= 69 CRPS=9.7696 MASE=5.6976 cov80=0.522
+[monthly] auto_ets     h=1 n= 74 CRPS=3.7648 MASE=2.1408 cov80=0.919
+[monthly] auto_ets     h=3 n= 72 CRPS=6.4083 MASE=3.6693 cov80=0.861
+[monthly] auto_ets     h=6 n= 69 CRPS=9.0624 MASE=5.5127 cov80=0.855
+[monthly] auto_theta   h=1 n= 74 CRPS=3.8900 MASE=2.1099 cov80=0.514
+[monthly] auto_theta   h=3 n= 72 CRPS=6.2956 MASE=3.5317 cov80=0.583
+[monthly] auto_theta   h=6 n= 69 CRPS=8.7024 MASE=5.1958 cov80=0.580
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_results_monthly.json
+[daily] 25/370 origins  (17s)
+[daily] 50/370 origins  (19s)
+[daily] 75/370 origins  (23s)
+[daily] 100/370 origins  (30s)
+[daily] 125/370 origins  (38s)
+[daily] 150/370 origins  (47s)
+[daily] 25/370 origins  (23s)
+[daily] 50/370 origins  (25s)
+[daily] 75/370 origins  (31s)
+[daily] 100/370 origins  (39s)
+[daily] 125/370 origins  (44s)
+[daily] 150/370 origins  (51s)
+[daily] 175/370 origins  (77s)
+[daily] 200/370 origins  (109s)
+[daily] 225/370 origins  (136s)
+[daily] 250/370 origins  (159s)
+[daily] 275/370 origins  (186s)
+[daily] 300/370 origins  (228s)
+[daily] 325/370 origins  (273s)
+[daily] 350/370 origins  (304s)
+[daily] 370/370 origins  (314s)
+[daily] errors: 0
+[daily] auto_arima       h= 1 n= 370 CRPS=0.9035 MASE=2.2997 cov80=0.611 cov90=0.743
+[daily] auto_arima       h= 5 n= 369 CRPS=1.9467 MASE=4.8638 cov80=0.650 cov90=0.748
+[daily] auto_arima       h=21 n= 366 CRPS=3.6696 MASE=9.6298 cov80=0.615 cov90=0.740
+[daily] auto_ets         h= 1 n= 370 CRPS=0.8710 MASE=2.2807 cov80=0.862 cov90=0.927
+[daily] auto_ets         h= 5 n= 369 CRPS=1.8798 MASE=4.8251 cov80=0.862 cov90=0.951
+[daily] auto_ets         h=21 n= 366 CRPS=3.6201 MASE=9.4942 cov80=0.883 cov90=0.932
+[daily] auto_theta       h= 1 n= 370 CRPS=0.8925 MASE=2.2871 cov80=0.638 cov90=0.741
+[daily] auto_theta       h= 5 n= 369 CRPS=1.9516 MASE=4.8274 cov80=0.623 cov90=0.726
+[daily] auto_theta       h=21 n= 366 CRPS=3.6749 MASE=9.4918 cov80=0.645 cov90=0.743
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_results_daily.json
+[dailyx] 25/221 origins  (39s)
+[dailyx] 50/221 origins  (84s)
+[dailyx] 75/221 origins  (115s)
+[dailyx] 100/221 origins  (154s)
+[dailyx] 125/221 origins  (198s)
+[dailyx] 150/221 origins  (269s)
+[dailyx] 175/221 origins  (325s)
+[dailyx] 200/221 origins  (357s)
+[dailyx] 221/221 origins  (392s)
+[dailyx] errors: 0
+[dailyx] arima_plain      h= 1 n= 221 CRPS=1.1497 MASE=1.7595 cov80=0.715 cov90=0.805
+[dailyx] arima_plain      h= 5 n= 220 CRPS=2.5357 MASE=3.8562 cov80=0.723 cov90=0.791
+[dailyx] arima_plain      h=21 n= 217 CRPS=4.4351 MASE=6.9115 cov80=0.719 cov90=0.825
+[dailyx] arima_x          h= 1 n= 221 CRPS=1.1649 MASE=1.7788 cov80=0.701 cov90=0.792
+[dailyx] arima_x          h= 5 n= 220 CRPS=2.5415 MASE=3.8803 cov80=0.727 cov90=0.777
+[dailyx] arima_x          h=21 n= 217 CRPS=4.4026 MASE=6.8395 cov80=0.714 cov90=0.811
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_results_dailyx.json
+[shuffledx] 23/23 origins  (38s)
+[shuffledx] errors: 0
+[shuffledx] arima_x_shuffled h= 1 n=  23 CRPS=0.8217 MASE=1.3115 cov80=0.826 cov90=0.913
+[shuffledx] arima_x_shuffled h= 5 n=  22 CRPS=1.7428 MASE=2.7582 cov80=0.818 cov90=0.909
+[shuffledx] arima_x_shuffled h=21 n=  22 CRPS=4.1117 MASE=6.4692 cov80=0.545 cov90=0.773
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_results_shuffledx.json
+{
+ "daily": {
+  "1": {
+   "best_classical": "auto_ets",
+   "best_classical_crps": 0.8710387503783783,
+   "best_baseline": "rw_drift_log",
+   "best_baseline_crps": 0.8702770906216216,
+   "floor_crps_e3_must_beat": 0.8702770906216216,
+   "floor_holder": "rw_drift_log"
+  },
+  "5": {
+   "best_classical": "auto_ets",
+   "best_classical_crps": 1.879758421382114,
+   "best_baseline": "rw_drift_log",
+   "best_baseline_crps": 1.8928541233604335,
+   "floor_crps_e3_must_beat": 1.879758421382114,
+   "floor_holder": "auto_ets"
+  },
+  "21": {
+   "best_classical": "auto_ets",
+   "best_classical_crps": 3.620102238224044,
+   "best_baseline": "rw_drift_arith",
+   "best_baseline_crps": 3.647418379590164,
+   "floor_crps_e3_must_beat": 3.620102238224044,
+   "floor_holder": "auto_ets"
+  }
+ },
+ "monthly": {
+  "1": {
+   "best_classical": "auto_ets",
+   "best_classical_crps": 3.7647932858108115,
+   "best_baseline": "rw_drift_log",
+   "best_baseline_crps": 3.7867566028378374,
+   "floor_crps_e3_must_beat": 3.7647932858108115,
+   "floor_holder": "auto_ets"
+  },
+  "3": {
+   "best_classical": "auto_theta",
+   "best_classical_crps": 6.295649894583333,
+   "best_baseline": "rw_drift_arith",
+   "best_baseline_crps": 6.332104523888889,
+   "floor_crps_e3_must_beat": 6.295649894583333,
+   "floor_holder": "auto_theta"
+  },
+  "6": {
+   "best_classical": "auto_theta",
+   "best_classical_crps": 8.702366999130435,
+   "best_baseline": "rw_drift_arith",
+   "best_baseline_crps": 8.703273683768117,
+   "floor_crps_e3_must_beat": 8.702366999130435,
+   "floor_holder": "auto_theta"
+  }
+ }
+}
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp005_summary.json
