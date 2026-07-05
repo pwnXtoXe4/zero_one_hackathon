@@ -155,6 +155,41 @@ def main() -> None:
     summary["best_baseline"] = best_name
     summary["crps_ratio_vs_best"] = summary["sybilion"]["crps_mean"] / summary["baselines"][best_name]["crps_mean"]
 
+    # Pooled pointwise DM (primary at small n_origins): concatenate the 6
+    # per-horizon CRPS values of every origin (chronological), Sybilion vs
+    # baseline. Adjacent monthly origins overlap 5/6 target months, so the
+    # pooled differential series is strongly dependent up to index distance
+    # ~6 -> NW-HAC max_lag=6 covers within-origin (h=1..6) and cross-origin
+    # same-target-month dependence; HLN with h=6.
+    summary["dm_pooled"] = {}
+    syb_pw = np.concatenate([np.asarray(per_origin[o]["sybilion"]["crps_by_h"], dtype=float)
+                             for o in origins])
+    for n in baseline_names:
+        bl_pw, syb_sel = [], []
+        for o in origins:
+            b = base["origins"][o]["baselines"][n]
+            if b is None:
+                continue
+            bl_pw.extend(b["crps_by_h"])
+            syb_sel.extend(per_origin[o]["sybilion"]["crps_by_h"])
+        bl_pw = np.asarray(bl_pw, dtype=float)
+        syb_sel = np.asarray(syb_sel, dtype=float)
+        if bl_pw.size < 8:
+            continue
+        try:
+            dm = diebold_mariano(syb_sel, bl_pw, horizon=6, alternative="less", max_lag=6)
+            dm_rev = diebold_mariano(syb_sel, bl_pw, horizon=6, alternative="greater", max_lag=6)
+            summary["dm_pooled"][n] = {
+                "n_points": int(bl_pw.size),
+                "mean_d": dm.mean_d,
+                "dm_stat_hln": dm.statistic,
+                "p_one_sided": dm.p_value,
+                "p_one_sided_baseline_better": dm_rev.p_value,
+                "max_lag": dm.max_lag,
+            }
+        except ValueError as e:
+            summary["dm_pooled"][n] = {"error": str(e)}
+
     # DM on per-origin mean CRPS, one-sided (sybilion better), HAC lag 6
     for n in baseline_names:
         bl = np.array([base["origins"][o]["baselines"][n]["crps_mean"]
@@ -165,11 +200,14 @@ def main() -> None:
         try:
             dm = diebold_mariano(syb_crps[mask], bl[mask], horizon=6,
                                  alternative="less", max_lag=6)
+            dm_rev = diebold_mariano(syb_crps[mask], bl[mask], horizon=6,
+                                     alternative="greater", max_lag=6)
             summary["dm_tests"][n] = {
                 "n_origins": int(mask.sum()),
                 "mean_d": dm.mean_d,
                 "dm_stat_hln": dm.statistic,
                 "p_one_sided": dm.p_value,
+                "p_one_sided_baseline_better": dm_rev.p_value,
                 "max_lag": dm.max_lag,
             }
         except ValueError as e:
@@ -211,12 +249,20 @@ def main() -> None:
               f"pin50 {s['pinball_p50']:6.3f} pin90 {s['pinball_p90']:6.3f} "
               f"MASE {s['mase_p50']:6.3f}  cover80 {s['cover80']:.3f}")
     print(f"\nbest baseline: {best_name}; CRPS ratio syb/best = {summary['crps_ratio_vs_best']:.4f}")
+    for n, dm in summary.get("dm_pooled", {}).items():
+        if "error" in dm:
+            print(f"  DM-pooled vs {n}: {dm['error']}")
+        else:
+            print(f"  DM-pooled vs {n}: T={dm['n_points']} mean_d={dm['mean_d']:+.4f} "
+                  f"HLN={dm['dm_stat_hln']:+.3f} p(syb better)={dm['p_one_sided']:.4f} "
+                  f"p(baseline better)={dm['p_one_sided_baseline_better']:.4f}")
     for n, dm in summary["dm_tests"].items():
         if "error" in dm:
             print(f"  DM vs {n}: {dm['error']}")
         else:
             print(f"  DM vs {n}: n={dm['n_origins']} mean_d={dm['mean_d']:+.4f} "
-                  f"HLN={dm['dm_stat_hln']:+.3f} p(one-sided)={dm['p_one_sided']:.4f}")
+                  f"HLN={dm['dm_stat_hln']:+.3f} p(syb better)={dm['p_one_sided']:.4f} "
+                  f"p(baseline better)={dm['p_one_sided_baseline_better']:.4f}")
     print(f"\nwritten -> {OUT_PATH}")
 
 

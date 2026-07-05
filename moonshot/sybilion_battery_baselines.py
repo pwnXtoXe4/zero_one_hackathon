@@ -51,7 +51,14 @@ ORIGINS = [
     "2022-01", "2022-04", "2022-07", "2022-10",
     "2023-01", "2023-04", "2023-07", "2023-10",
     "2024-01", "2024-04", "2024-07", "2024-10",
-    "2025-01", "2025-04", "2025-07", "2025-10", "2025-11",
+    "2025-01", "2025-04", "2025-07",
+    # 2025-08/2025-09 added iteration-2b: the API's 12-month recency rule
+    # (discovered 2026-07-05, see spend log) makes all origins <= 2025-06
+    # unsubmittable; these two monthly origins keep the feasible battery
+    # fully scorable (targets realized through 2026-05). Computed BEFORE
+    # any Sybilion job at these origins was submitted (iron rule 3).
+    "2025-08", "2025-09",
+    "2025-10", "2025-11",
 ]
 
 HORIZONS = (1, 2, 3, 4, 5, 6)
