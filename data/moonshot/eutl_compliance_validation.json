@@ -1,0 +1,175 @@
+{
+  "source_zip": "https://euets-info-public.s3.eu-central-1.amazonaws.com/eutl_2024_202410.zip",
+  "eutl_version": "15.1.3EUTLP03-10-2024 (Oct 2024 snapshot via euets.info)",
+  "crosscheck_file": "https://sdi.eea.europa.eu/datashare/public.php/webdav/eea_t_eu-emission-trading-scheme_p_2005-2025_v01_r00/ETS_Database_April_2026.xlsx",
+  "rows": 411516,
+  "installations": 19596,
+  "installations_DE": 3130,
+  "installations_AT": 300,
+  "verified_years": [
+    2005,
+    2023
+  ],
+  "free_allocation_years": [
+    2005,
+    2025
+  ],
+  "rows_without_installation_meta": 0,
+  "eea_crosscheck_worst_rel_dev": 0.0004,
+  "eea_crosscheck_cells": [
+    {
+      "country": "DE",
+      "year": 2013,
+      "eea": 481031920.0,
+      "eutl": 481031920.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2014,
+      "eea": 461239388.0,
+      "eutl": 461239388.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2015,
+      "eea": 455614228.0,
+      "eutl": 455614228.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2016,
+      "eea": 452813442.0,
+      "eutl": 452813442.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2017,
+      "eea": 437612723.0,
+      "eutl": 437612723.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2018,
+      "eea": 422846329.0,
+      "eutl": 422846329.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "DE",
+      "year": 2019,
+      "eea": 363338408.0,
+      "eutl": 363319576.0,
+      "rel_dev": 5e-05
+    },
+    {
+      "country": "DE",
+      "year": 2020,
+      "eea": 320733883.0,
+      "eutl": 320714091.0,
+      "rel_dev": 6e-05
+    },
+    {
+      "country": "DE",
+      "year": 2021,
+      "eea": 355120201.0,
+      "eutl": 355097349.0,
+      "rel_dev": 6e-05
+    },
+    {
+      "country": "DE",
+      "year": 2022,
+      "eea": 353901034.0,
+      "eutl": 353962185.0,
+      "rel_dev": 0.00017
+    },
+    {
+      "country": "DE",
+      "year": 2023,
+      "eea": 289340809.0,
+      "eutl": 289456795.0,
+      "rel_dev": 0.0004
+    },
+    {
+      "country": "AT",
+      "year": 2013,
+      "eea": 29771753.0,
+      "eutl": 29771753.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2014,
+      "eea": 28023947.0,
+      "eutl": 28023947.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2015,
+      "eea": 29459819.0,
+      "eutl": 29459819.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2016,
+      "eea": 28967793.0,
+      "eutl": 28967793.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2017,
+      "eea": 30529853.0,
+      "eutl": 30529853.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2018,
+      "eea": 28380243.0,
+      "eutl": 28380243.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2019,
+      "eea": 29540448.0,
+      "eutl": 29540448.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2020,
+      "eea": 27013522.0,
+      "eutl": 27013522.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2021,
+      "eea": 28704509.0,
+      "eutl": 28704509.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2022,
+      "eea": 26626257.0,
+      "eutl": 26626257.0,
+      "rel_dev": 0.0
+    },
+    {
+      "country": "AT",
+      "year": 2023,
+      "eea": 24413340.0,
+      "eutl": 24413630.0,
+      "rel_dev": 1e-05
+    }
+  ]
+}

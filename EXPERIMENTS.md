@@ -15,6 +15,7 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 |---|-----------|--------|------------------|----------|
 | 0 | Harness repro — published hardening floor/ceiling backtest numbers reproduce | harness integrity (pre-req T1–T6) | exact match (naive spot −2.45%, DM p=8.9e-11 vs published −2.4%, p≈9e-11) | PASS (repro — no new hypothesis, excluded from BH family) |
 | D2 | Data infra — daily EUA + driver matrix (no hypothesis tested) | data layer for E2–E5 | n/a — validation only (CO2.L ret-corr 0.961; EUA vs monthly-JSON median dev 5.8%) | DONE (infra — excluded from BH family) |
+| D3 | Data infra — real EUTL installation-level compliance panel (no hypothesis tested) | WHAT-volume axis (replaces synthetic Climate-TRACE) | n/a — validation only (EUTL vs EEA aggregate worst rel-dev 0.040%, 22 DE/AT country-years) | DONE (infra — excluded from BH family) |
 
 ---
 
@@ -153,3 +154,25 @@ Research-only (no jobs submitted, no hypothesis tested — **no G4 ledger row**,
 - **Key epistemic caveat recorded:** truncation cannot exclude lookahead via Sybilion's signal-retrieval index or pretraining on the realized 2021–2026 path ⇒ **PASS = upper bound on live skill; FAIL is conclusive.**
 
 **Wall-time:** ~35 min (research + live API probes).
+
+---
+
+## Infra D3 — REAL EUTL installation-level compliance panel          [status: DONE]
+
+**Deliverable:** `data/moonshot/eutl_compliance.parquet` — **411,516 rows × 17 cols, 19,596 installations, years 2005–2025** (one row per installation × compliance year, EU-ETS only; Swiss-ETS mirror rows and Effort-Sharing rows dropped). **DE 3,130 / AT 300 installations.** Verified emissions 2005–2023, free allocation 2005–2025. Builder: `moonshot/build_eutl_compliance.py` (`python -m moonshot.build_eutl_compliance [--offline]`). Validation report: `data/moonshot/eutl_compliance_validation.json`. **This REPLACES the synthetic Climate-TRACE seasonal panel for the WHAT-volume axis** (annual resolution only — compliance data, not price features). No hypothesis tested — ledger row marked infra, excluded from BH family.
+
+**Data provenance (ALL REAL, fetched 2026-07-05):**
+- **EUTL (Union Registry) installation-level dump** — euets.info (J. Abrell, `github.com/jabrell/eutl_scraper`), direct S3 zip `https://euets-info-public.s3.eu-central-1.amazonaws.com/eutl_2024_202410.zip` (59 MB; link mined from the euets.info `/download` page markdown — the page itself is a React SPA, but the S3 links are plain HTTP GET, **no login/JS wall**). EUTL version **15.1.3EUTLP03-10-2024** (Oct 2024 snapshot — newest published; probed for 2025/2026 versions on the same bucket: 403/absent). Zip cached at `data/moonshot/raw/eutl_2024_202410.zip`, NOT committed (size); script re-downloads.
+- **Cross-check (independent aggregate):** EEA "EU ETS data viewer" database Apr 2026 (2005–2025), `ETS_Database_April_2026.xlsx` from the EEA SDI Nextcloud share `https://sdi.eea.europa.eu/datashare/s/sptXqwkQr5g7Bp5` (found via datahub record `24567358-d375-4dff-87d7-d9943c68f5e0`; WebDAV with share token as basic-auth user — scriptable). Committed at `data/moonshot/raw/ETS_Database_April_2026.xlsx` (3.1 MB).
+- The EEA "CSV" route from the task spec resolves to this **aggregated** country×activity×year database — it is NOT installation-level; the euets.info EUTL dump is the installation-level source. pyeutl install not needed (raw CSVs inside the zip parsed directly).
+
+**Validation (asserted in builder, results in `eutl_compliance_validation.json`):**
+- Stationary (non-aircraft, non-maritime) verified-emission sums per country/year vs EEA "2. Verified emissions" (activity 20-99): **worst relative deviation 0.040% over all 22 DE/AT × 2013–2023 cells** (two independent processing chains of the Union Registry agree).
+- Spot checks match public record: DE stationary 2023 = 289.5 Mt (EEA: 289.34 Mt); largest AT emitters 2023 = Voestalpine Stahl Linz (8.67 Mt), Voestalpine Donawitz (2.74 Mt), OMV Raffinerie Schwechat (2.58 Mt).
+- Installation-metadata join: 0 compliance rows without installation meta; `registry_id` == `installation_id` prefix for 100% of installations.
+
+**Schema:** `installation_id, year, verified_emissions, free_allocation, sector, country` (required) + `allocated_total, allocated_new_entrance, allocated_10c, surrendered, balance, phase, activity_id, nace_id, installation_name, is_aircraft, is_maritime`.
+
+**Caveats for downstream use:** annual resolution; Oct-2024 snapshot ⇒ **no verified emissions for 2024/2025** (2024 compliance round closed after snapshot; EEA aggregate xlsx has 2024–2025 country×sector values incl. gap-filled estimates if needed); free-allocation rows for 2026+ are zeros and were dropped; `verified_emissions` NaN = not reported (closed/exempt installation-years), not zero.
+
+**Wall-time:** ~25 min.
