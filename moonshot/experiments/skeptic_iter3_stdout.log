@@ -1,0 +1,150 @@
+
+================ LEG SYB (Exp #3 battery verdict) ================
+  [OK  ] 2025-08: artifact forecast months == origin+1..+6 — got ['2025-09', '2025-10', '2025-11', '2025-12', '2026-01', '2026-02']
+  [OK  ] 2025-08: origin month NOT in forecast (no origin-month overlap)
+  [OK  ] 2025-08/2025-09: 19 taus present
+  [OK  ] 2025-08: quantiles finite+monotone
+  [OK  ] 2025-08: realized == pre-committed baseline file
+  [OK  ] 2025-08: train_len consistent (last train month == origin) — train_len 125 vs idx+1 125
+  [OK  ] 2025-08: fresh Sybilion CRPS pointwise == landed — mean fresh 6.7416 vs landed 6.7416
+  [OK  ] 2025-09: artifact forecast months == origin+1..+6 — got ['2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03']
+  [OK  ] 2025-09: origin month NOT in forecast (no origin-month overlap)
+  [OK  ] 2025-09/2025-10: 19 taus present
+  [OK  ] 2025-09: quantiles finite+monotone
+  [OK  ] 2025-09: realized == pre-committed baseline file
+  [OK  ] 2025-09: train_len consistent (last train month == origin) — train_len 126 vs idx+1 126
+  [OK  ] 2025-09: fresh Sybilion CRPS pointwise == landed — mean fresh 5.9491 vs landed 5.9491
+  [OK  ] 2025-10: artifact forecast months == origin+1..+6 — got ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04']
+  [OK  ] 2025-10: origin month NOT in forecast (no origin-month overlap)
+  [OK  ] 2025-10/2025-11: 19 taus present
+  [OK  ] 2025-10: quantiles finite+monotone
+  [OK  ] 2025-10: realized == pre-committed baseline file
+  [OK  ] 2025-10: train_len consistent (last train month == origin) — train_len 127 vs idx+1 127
+  [OK  ] 2025-10: fresh Sybilion CRPS pointwise == landed — mean fresh 4.6320 vs landed 4.6320
+  [OK  ] 2025-11: artifact forecast months == origin+1..+6 — got ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05']
+  [OK  ] 2025-11: origin month NOT in forecast (no origin-month overlap)
+  [OK  ] 2025-11/2025-12: 19 taus present
+  [OK  ] 2025-11: quantiles finite+monotone
+  [OK  ] 2025-11: realized == pre-committed baseline file
+  [OK  ] 2025-11: train_len consistent (last train month == origin) — train_len 128 vs idx+1 128
+  [OK  ] 2025-11: fresh Sybilion CRPS pointwise == landed — mean fresh 3.6710 vs landed 3.6710
+  [OK  ] 2025-08: fresh rw_drift_log CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-08: fresh rw_drift_arith CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-08: fresh seasonal_naive_m12 CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-08: fresh garch11_log CRPS pointwise == committed (tol 0.005) — max|diff| 0.00e+00
+  [OK  ] 2025-09: fresh rw_drift_log CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-09: fresh rw_drift_arith CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-09: fresh seasonal_naive_m12 CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-09: fresh garch11_log CRPS pointwise == committed (tol 0.005) — max|diff| 0.00e+00
+  [OK  ] 2025-10: fresh rw_drift_log CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-10: fresh rw_drift_arith CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-10: fresh seasonal_naive_m12 CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-10: fresh garch11_log CRPS pointwise == committed (tol 0.005) — max|diff| 1.74e-04
+  [OK  ] 2025-11: fresh rw_drift_log CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-11: fresh rw_drift_arith CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-11: fresh seasonal_naive_m12 CRPS pointwise == committed (tol 1e-08) — max|diff| 0.00e+00
+  [OK  ] 2025-11: fresh garch11_log CRPS pointwise == committed (tol 0.005) — max|diff| 4.28e-05
+  [OK  ] pooled Sybilion CRPS == landed 5.248 — 5.2484
+  [OK  ] best baseline == seasonal_naive_m12 (4.705) — seasonal_naive_m12 4.7047
+  [OK  ] CRPS ratio == landed 1.1156 — 1.1156
+  [OK  ] Sybilion cover80 == 0.583 (14/24) — 0.5833
+  [OK  ] Sybilion MASE(p50) == 2.018 — 2.0180
+  [OK  ] pooled DM vs seasonal p(syb better) == 0.7909 — 0.7909
+  [OK  ] pooled DM vs rw_arith p == 0.583 — 0.5830
+  [OK  ] nothing significant either direction (min p >= 0.2)
+  [OK  ] secondary per-origin DM not computable (HLN precondition h < T violated: h=6 >= T=4, eval.py raises)
+  [info] HAC-lag sensitivity vs best baseline: {'lag12': 0.7853445271432662, 'lag23': 0.8410059553546598} (verdict unchanged)
+
+================ LEG G5A (Exp #8 avoidance economics) ================
+  [OK  ] era panel n == 987 — 987
+  [OK  ] dates strictly increasing, no duplicates
+  [OK  ] r_carry == ecb_dfr/100 (unit convention)
+  [OK  ] n OOS folds == 837 — 837
+  [OK  ] participation rate ~0.54 / n_part matches landed — rate 0.5364, n 449
+  [OK  ] OOS window 2022-07-04..2026-05-29
+  [OK  ] euribor series unique/no-NaN, sane values
+  [OK  ] realized Euribor-DFR spread mean == -0.84 bp — -0.84 bp
+  [OK  ] spread range == landed [-36.0, +67.8]
+  [OK  ] prior-day join strictly before auction date
+  [OK  ] E8a mean +0.1058 EUR/t — +0.105751
+  [OK  ] E8a p == 4.01e-5 — 4.007e-05
+  [OK  ] E8b savings vs always-auction +0.2640 — +0.2640
+  [OK  ] E8b p == 2.20e-16 — 2.205e-16
+  [OK  ] conservative cell fee 0.20: +0.0253, p=0.170 n.s. — +0.025285, p 0.1699
+  [OK  ] avoidance leg significant in conservative cell too (grows with fee) — fee0.20 avoidance +0.3335, p 2.26e-23
+  [OK  ] plans dump from hardening @5d87b56 — hardening worktree origin/hardening-prototype @5d87b56
+  [OK  ] 0 plans with uncovered_tons > 0 (charge wired, never binds)
+  [OK  ] hardening _realized_cost_for_plan charges uncovered tons
+  [OK  ] per-auction rolling sig == walk-forward roll20 (837 folds)
+  [OK  ] Part B n windows == 41, mix 37/3/1 — n=41 mix={'LUMP_SUM': 37, 'BALANCED': 3, 'LUMP_BACK': 1}
+  [OK  ] Part B unit_buy_now mean/CVaR95 == landed — 74.3594/89.5868
+  [OK  ] Part B unit_secondary mean/CVaR95 == landed — 74.9692/89.5868
+  [OK  ] Part B unit_auction mean/CVaR95 == landed — 75.0086/90.3979
+  [OK  ] Part B unit_rule mean/CVaR95 == landed — 74.8015/89.5217
+  [OK  ] E8c fresh: +0.2071 EUR/t, p=0.0844 == landed — landed p 0.0844
+  [OK  ] E8d fresh: +0.1677 EUR/t, p=0.009186 == landed — landed p 0.009186
+  [OK  ] E8e fresh: -0.4421 EUR/t, p=0.8171 == landed — landed p 0.8171
+  [OK  ] landed decomposition replicates AS COMPUTED: label-based 4 dev / 37 'LUMP_SUM' overlay +0.0796 — dev-by-label 4, overlay +0.0796
+  [OK  ] secondary-exec == buy-now holds ONLY on pure-SPOT schedules
+  [CORRECTION] deviating-by-SCHEDULE windows: 6/41 (not 4/41) — hidden: ['2024-04', '2024-05'] (LUMP_SUM @h1)
+  [CORRECTION] timing effect: total -0.6098 EUR/t; hidden 2 windows contribute -0.0898 of it (15%)
+  [CORRECTION] overlay-only on the 35 TRULY schedule-identical windows: +0.1815 EUR/t, win 0.600 (landed quoted +0.0796/0.595 on 37 label-LUMP windows)
+  [OK  ] registered decomposition TOTALS unchanged (overlay +0.1677, timing -0.6098)
+
+================ LEG G5BC (Exp #9 overlay/sizing harness) ================
+  [OK  ] monthly series n == 134
+  [OK  ] grid has 23 windows (60..126 step 3)
+  [OK  ] per_window eval dates == full grid, NO selection — first/last 2020-04-01..2025-10-01
+  [OK  ] grid spans 2020-04..2025-10
+  [OK  ] stored spot == raw monthly price (buy_now feed)
+  [OK  ] B == C_ewma == C_conf == BC on all 23 windows (arm identity)
+  [OK  ] modified arms differ from base on exactly 2 windows (2024-01, 2024-04) — 2: ['2024-01', '2024-04']
+  [OK  ] no uncovered tons in any window plan (charge wired, unused)
+  [info] base strategies: {'LUMP_SUM': 20, 'BALANCED': 3}
+  [OK  ] buy_now mean 65.648 / CVaR95 89.685 — 65.648/89.685
+  [OK  ] base: save -0.427, win 0/23, CVaR95 89.808 — -0.427/0.00/89.808
+  [OK  ] B arm: save -0.180 vs buy-now, +0.247 vs base — -0.180, +0.247
+  [OK  ] G5 gates: (a) FAIL all, (b) PASS trivially, (c) FAIL all
+  [OK  ] G5base: fresh p 0.9326 == landed 0.9326
+  [OK  ] G5Ba: fresh p 0.8464 == landed 0.8464
+  [OK  ] G5Bb: fresh p 0.1519 == landed 0.1519
+  [OK  ] G5Ca: fresh p 0.8464 == landed 0.8464
+  [OK  ] G5Cb: fresh p 0.1519 == landed 0.1519
+  [OK  ] G5Cc: fresh p 0.8464 == landed 0.8464
+  [OK  ] G5Cd: fresh p 0.1519 == landed 0.1519
+  [OK  ] G5BCa: fresh p 0.8464 == landed 0.8464
+  [OK  ] G5BCb: fresh p 0.1519 == landed 0.1519
+  [OK  ] 0/23 window origins inside a cv95 episode (matches 0 flags, 0 latches) — in-episode: 0
+  [OK  ] stored flags all False; latch all False
+  [OK  ] p_rec range [0.061, 0.308] as reported — [0.061, 0.308]
+  [OK  ] repro guard vs hardening run_backtest == 0.0 (stored)
+  [OK  ] no-holdout clause flagged in meta
+
+================ LEG T5 (Exp #10 deficit bands, fresh rebuild) ================
+  [OK  ] (installation_id, year) unique in stationary panel
+  [OK  ] pooled n == 95,260 — 95260
+  [OK  ] pooled mae_b0: fresh 29270.4 == landed 29270.4
+  [OK  ] pooled mae_b1: fresh 27208.5 == landed 27208.5
+  [OK  ] pooled mae_b2: fresh 28445.0 == landed 28445.0
+  [OK  ] pooled crps_m0: fresh 40106.2 == landed 40106.2
+  [OK  ] pooled crps_m1: fresh 23039.9 == landed 23039.9
+  [OK  ] pooled crps_m2: fresh 21929.4 == landed 21929.4
+  [OK  ] shuffled-bucket control (seed 999): m2 skill vanishes (ratio ~1.000) — 1.0002
+  [OK  ] T5a pooled cov80 == 0.8020 — 0.8020
+  [OK  ] T5a pooled cov90 == 0.9041 — 0.9041
+  [OK  ] T5a per-year coverage in-band for EVERY year (incl. 2021) — 2021: (0.7594564818215204, 0.8731790916880892)
+  [OK  ] T5b: fresh p 0.02495 == landed 0.02495 (wins 9/10)
+  [OK  ] T5c: fresh p 0.8767 == landed 0.8767 (wins 2/10)
+  [OK  ] T5d: fresh p 2.867e-09 == landed 2.867e-09 (wins 10/10)
+  [OK  ] T5e: fresh p 0.0002369 == landed 0.0002369 (wins 10/10)
+  [OK  ] T5d ratio 0.5745 / T5e ratio 0.9518 — 0.5745/0.9518
+  [OK  ] 2021 var(dfa)/var(dnet) ~= 0.30 — 0.303
+
+================ LEG BH (final family m=88, fresh step-up) ================
+  [OK  ] family size m == 88 — 88
+  [OK  ] 13 survivors == exp009's m=88 set — ['E1a', 'E1f', 'E1g', 'E2l', 'E2p', 'E3g', 'E3h', 'E6a', 'E8a', 'E8b', 'E8d', 'T5d', 'T5e']
+  survivors (adj p): E1a 1.01e-03, E1f 5.94e-02, E1g 1.00e-03, E2l 5.94e-02, E2p 5.94e-02, E3g 5.94e-02, E3h 3.15e-02, E6a 3.08e-02, E8a 1.00e-03, E8b 1.94e-14, E8d 6.22e-02, T5d 1.26e-07, T5e 3.48e-03
+  [OK  ] claimable rows E1a/E1f/E1g/E6a all survive
+
+==== SUMMARY: 0 failed checks ====
+report -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\skeptic_iter3.json
