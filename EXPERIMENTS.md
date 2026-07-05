@@ -139,3 +139,17 @@ The spec's "~120–140/yr CAP3-era" expectation matches the **EU-venue-only** se
 **Consequences for E2–E5:** models using TTF gas as covariate effectively start 2017-10 (~2,200 usable rows); full-history models get coal/Brent/FX/DFR/power at 100%. `co2_etc_close` is reserved as integrity cross-check only.
 
 **Wall-time:** ~12 min.
+
+---
+
+## Research D4 — sybilion-battery-design          [status: DONE]
+
+Research-only (no jobs submitted, no hypothesis tested — **no G4 ledger row**, same convention as Infra F2/D2). Full spec: `moonshot/sybilion_battery_spec.md`.
+
+- **Account probed live (2026-07-05):** balance **8,723c (EUR 87.23)** via `GET https://api.sybilion.dev/api/v1/me` (the bare `sybilion.dev` host 403s — always use `api.`); tier 2 → **10 concurrent jobs**, 600 rpm. Battery cap set to **5,500c (EUR 55)** → worst-case end balance 3,223c ≥ the 3,000c hard stop.
+- **Per-job cost evidence** (`/api/v1/usage`, all 7 historical jobs): full 134-pt monthly EUA with `backtest:true` + 5 keywords = **382–386c, ~13 min**; truncated-series jobs (June-29 live-accuracy test) = **12–50c, 20–96 s**. Cost ≈ 0.5c/credit ≈ 30c/min compute → battery runs `backtest:false` (external scoring via `moonshot/eval.py` makes the server-side backtest artifact redundant) — the dominant cost lever. Intra-batch cost decline (50→45→15→12c) suggests server-side signal-retrieval caching; pilot measures it before committing.
+- **Battery:** 21 EUA origins (quarterly 2021-01..2025-10 + 2025-11), h=6, on the REAL `eu_ets_monthly_prices.json` (Exp #0 provenance), production request config held fixed; 126 pointwise monthly scores (G2 ≥40 ✓). Baselines (RW-drift bands / seasonal-naive / GARCH(1,1)-RW) computed on identical truncations BEFORE any submission. Secondary leg: 3 real emissions CSVs (deuna/lengerich/salzgitter) × 4 origins, gated on a zero-cost EUTL provenance cross-check (±15% annual sums) — unverified ⇒ leg dropped.
+- **Execution:** 2-job pilot (longest + shortest truncation, sequential to isolate cache & length effects) → budget ladder (≤60c full 33 jobs ≈ EUR 20; …; >450c abort) → batches of 5 concurrent, poll 15 s, `/me` between batches, abort at cap/instability/shape-drift; verdict floor 12 origins.
+- **Key epistemic caveat recorded:** truncation cannot exclude lookahead via Sybilion's signal-retrieval index or pretraining on the realized 2021–2026 path ⇒ **PASS = upper bound on live skill; FAIL is conclusive.**
+
+**Wall-time:** ~35 min (research + live API probes).
