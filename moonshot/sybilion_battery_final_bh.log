@@ -1,0 +1,12 @@
+FINAL family m=70, q=0.1
+battery primary row E-SYB-a: p=0.7909 (vs seasonal_naive_m12); E-SYB-b: NaN (not computable, pre-documented)
+SURVIVORS (8):
+  E1g      p_raw=4.550e-05  p_adj=0.0020
+  E1a      p_raw=5.730e-05  p_adj=0.0020
+  E6a      p_raw=2.450e-03  p_adj=0.0502
+  E3h      p_raw=2.868e-03  p_adj=0.0502
+  E1f      p_raw=6.660e-03  p_adj=0.0709
+  E3g      p_raw=7.054e-03  p_adj=0.0709
+  E2l      p_raw=7.932e-03  p_adj=0.0709
+  E2p      p_raw=8.106e-03  p_adj=0.0709
+nearest misses: E2t (0.0246), E2x (0.0250), E6b (0.0255), E6d (0.0416), E2n (0.0503), E3i (0.0610)

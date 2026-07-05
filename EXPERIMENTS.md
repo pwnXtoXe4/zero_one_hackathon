@@ -23,7 +23,7 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | E1e | Linear QuantReg conditional quantiles beat unconditional empirical quantiles (avg pinball, τ∈{.1,.25,.5,.75,.9}) | T-auction (E1) | pinball 0.5779 vs expanding-q 0.5369 (p=0.935), vs roll20-q 0.4763 (p=0.99995) | FAIL; raw p in BH family |
 | E1f | QuantReg event probability P(d<−0.1%) beats expanding base rate (Brier) | T-auction (E1) | Brier 0.2442 vs 0.2633 (−7.2%), p=6.66e-3 | PASS (isolated event-prob signal); INCLUDE p=6.66e-3 in BH family |
 | E1g | G5-lite: "bid at auction iff roll20 forecast < −0.1%" beats always-secondary @ prior-day carry-adjusted settle after 0.05 EUR/t fee | T-auction (E1, economic) | +0.1052 EUR/t mean over all 837 OOS auctions (+0.196/participation, part-rate 54%, win 59.5%), p=4.55e-5; vs always-auction p=9.0e-17 | **PASS G5-lite** (marginal vs 2×0.10-EUR/t haircut assumption; full CVaR-window G5 not attempted); INCLUDE p=4.55e-5 in BH family · **Skeptic V-E1: CORRECTED** — number replicates exactly but edge vs always-secondary dies at fee 0.20 (prior-day p=0.18) or +50 bp carry-spread stress (p=0.15); only the edge vs ALWAYS-AUCTION is assumption-robust (p≤1e-15 in all 18 scenarios) |
-| E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) |
+| E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) · **RESOLVED by Exp #3: battery FAIL at n=4 (ratio 1.116, p=0.791, UNDERPOWERED)** |
 | E6a | PSY-flag conditional P(explosive episode within 21d) beats unconditional expanding base rate (Brier, walk-forward h=21, one-sided DM-HLN) | T-regime (E6, WHEN overlay) | Brier 0.0932 vs 0.1145 (−18.6%), p=2.45e-3, 265 OOS folds 2021-03..2026-04 | **PASS** G1/G2/G4 (full entry Exp #7); INCLUDE p=2.45e-3 in BH family · **Skeptic V-iter2: CONFIRMED as registered (exact fresh-code replication; survives BH m=68) with interpretation CORRECTED** — a PSY-free rolling-504d base rate already reaches ratio 0.892 vs the expanding base; m1 vs rolling base = 0.913, p=0.14 (n.s.); on the 262 unflagged origins the rolling base rate slightly BEATS m1 — incremental PSY signal beyond recency is unproven |
 | E6b | PSY+FOCuS 4-bucket conditional beats expanding base rate (Brier) | T-regime (E6) | Brier 0.0968 vs 0.1145 (−15.4%), p=2.55e-2 | PASS raw but DOMINATED (worse than E6a's PSY-only model); raw p in BH family · **Skeptic V-iter2: replicates exactly but DROPS at full-family BH m=68** |
 | E6c | FOCuS adds information over PSY alone (4-bucket vs 2-bucket, Brier) | T-regime (E6) | ratio 1.039 (m2 WORSE than m1), p=0.855 | FAIL; raw p in BH family |
@@ -85,6 +85,8 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | E3j | Chronos-2 past-only covariates (gas/coal/Brent/power) beat own zero-shot on identical subsample folds, h=1 (221 folds) | T-bands (E3) | ratio 1.0474, p=0.965 | FAIL (covariates actively HURT at h=1); raw p in BH family |
 | E3k | Chronos-2 covariates vs own zero-shot, h=5 (220 folds) | T-bands (E3) | ratio 0.9968, p=0.407 | FAIL; raw p in BH family |
 | E3l | Chronos-2 covariates vs own zero-shot, h=21 (217 folds) | T-bands (E3) | ratio 0.9903, p=0.260 | FAIL; raw p in BH family |
+| E-SYB-a | Sybilion battery (n=4 feasible origins 2025-08/09/10/11, h=6, 24 pointwise scores): pooled pointwise CRPS DM vs best pre-committed naive baseline | Sybilion skill (rule 9, E-SYB) | CRPS 5.248 vs seasonal_naive_m12 4.705, ratio **1.1156** (+11.6% WORSE), p=0.791 (T=24, NW-HAC lag 6, HLN) | **FAIL** (UNDERPOWERED n=4 — API recency rule made the 12-origin floor unreachable, Exp #3a; PASS would have been upper-bound-only, FAIL conclusive); raw p in BH family (full entry Exp #3) |
+| E-SYB-b | Battery secondary: per-origin mean-CRPS DM (pre-registered secondary inference) | Sybilion skill (E-SYB) | NOT COMPUTABLE — HLN requires h < T (h=6, T=4); failure mode pre-documented in the exp003 registration | enters BH as NaN (counts toward m=70, never rejects — eval.py convention) |
 
 ---
 
@@ -734,3 +736,66 @@ Run by this task via `moonshot/eval.py::benjamini_hochberg` over ALL 68 register
 6. **Morning-report prep:** one honest page — 4 claimable results (E1a/E1f/E1g/E6a with corrected framings), the three closed no-skill families as the headline finding, Sybilion battery verdict (n=4, upper-bound caveat), production recommendation: **rw_drift_log + free conformal wrap bands · EWMA(0.94) vol · auction-avoidance WHERE rule · recency/PSY RED latch WHEN gate → CVaR optimizer, no external forecast dependency.**
 
 **Excluded from queue 3:** E5 fine-tune stays **LOCKED** — the pre-registered unlock rule evaluated FALSE (Exp #6) and was re-derived independently by Skeptic V-iter2. No new E2/E3/E4 model variants (family kill rules applied).
+
+---
+
+## Exp #3 — sybilion-battery-verdict          [status: FAIL — Sybilion does not beat the best pre-committed naive band baseline; n=4, UNDERPOWERED]
+
+*(Iteration-3 queue item 1, 2026-07-05. Harvest of the 3 server-side-settled batch-2 jobs + full-battery scoring + FINAL full-family BH. Spend this task: **0c** — harvest/scoring are free GETs; balance 7,138c unchanged. Completes the pre-registered `E-SYB/exp003` line in `experiments.jsonl` (registered 08:25Z, BEFORE the batch-2 jobs settled/were seen) and closes the E-SYB-pilot PENDING row.)*
+
+**Hypothesis (pre-registered):** Sybilion monthly EUA quantile forecasts (h=6, 19 quantiles p05–p95, production config, `backtest:false`) beat the BEST of 4 naive band baselines (rw_drift_log, rw_drift_arith, seasonal_naive_m12, garch11_log — computed and committed BEFORE submission on identical truncations: d5c040a, e23900a) on CRPS across all settled origins, one-sided DM-HLN.
+
+**Target:** Sybilion skill audit (plan §2.4 rule 9) — the mission's original raison d'être.
+
+**Data (provenance — REAL):** input series `eu_ets_monthly_prices.json` (134 real monthly closes, validated Exp #0; NOT the banned `data/raw/eua_prices_monthly.json`); realized targets 2025-09..2026-05 from the same validated series (actuals-alignment verified independently by Skeptic V-iter2). Origins = the ONLY 4 API-feasible fully-scorable truncations (Exp #3a: the API rejects any series whose last point is >12 months old; 18 of 21 spec origins unsubmittable; 12-origin verdict floor unreachable): 2025-08 (train 125), 2025-09 (126), 2025-10 (127, pilot A), 2025-11 (128). 4 × 6 = **24 pointwise monthly scores**.
+
+**Harvest (this task):** jobs 88f5874d (2025-08), a3712283 (2025-09), 8322a900 (2025-11) fetched settled with **0 validation issues** each (6 months × 19 monotone finite quantiles); artifacts → `data/moonshot/sybilion_battery/origin_<origin>.json`; `job_settled` events appended to the spend log. Costs 393/387/392c (already billed at settle, before this task).
+
+**Metrics (per-origin mean CRPS; * = best on that origin):**
+
+| origin | sybilion | rw_drift_log | rw_drift_arith | seasonal_naive_m12 | garch11_log | syb cover80 |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025-08 | 6.742 | 4.949 | 4.117* | 5.199 | 4.846 | 2/6 |
+| 2025-09 | 5.949 | 5.656 | 4.026* | 4.965 | 5.529 | 3/6 |
+| 2025-10 | 4.632 | 6.791 | 4.683 | 4.523* | 6.653 | 4/6 |
+| 2025-11 | 3.671* | 8.949 | 6.673 | 4.132 | 8.813 | 5/6 |
+| **pooled** | **5.248** | 6.586 | 4.875 | **4.705** | 6.460 | **0.583** |
+
+**Best baseline = seasonal_naive_m12 (4.705) → CRPS ratio syb/best = 1.1156 (+11.6% WORSE).** Supporting: MASE(p50) syb 2.018 vs seasonal 2.026 (tie); pinball p50 syb 3.346 vs seasonal 3.359 (marginally better); pinball p10/p90 syb 1.509/1.692 vs best-in-set 1.207/1.309 (worse); **80% coverage syb 0.583 — OUTSIDE the [0.72, 0.88] gate (undercovered)** while all baselines sit at 0.917–1.000 (overcovered).
+
+**Inference (pre-registered):**
+- **Primary — pooled pointwise DM (T=24, NW-HAC max_lag=6, HLN, h=6), one-sided both directions:** vs seasonal_naive_m12 p(syb better) = **0.791** / p(baseline better) = 0.209; vs rw_drift_arith 0.583/0.417; vs rw_drift_log 0.275; vs garch11_log 0.293. Nothing significant in either direction at n=24 — but the sign is against Sybilion vs both competitive baselines.
+- **Secondary — per-origin mean-CRPS DM: NOT COMPUTABLE** (HLN requires h < T; h=6, T=4) — exactly the failure mode pre-documented in the registration ("errors at n=4 with h=6 — documented"). Registered as ledger row E-SYB-b (NaN, counts toward BH m, never rejects).
+
+**Descriptive (no inference at n=4):** Sybilion CRPS improves monotonically with origin recency (6.74 → 5.95 → 4.63 → 3.67) and is best-in-set only on 2025-11. Content of the loss: the median point path roughly TIES the best naive (MASE/pinball-p50), but the bands are too NARROW (cover80 0.583) — the CRPS deficit is overconfident band width, not point accuracy. Consistent with Exp #5/#6: on this series calibrated WIDTH is the whole game, and naive+empirical quantiles already solve it.
+
+**Gates:**
+- **G1 ✓** — artifacts validated (0 issues); actuals aligned to the validated monthly series (V-iter2 0-diff); baselines committed pre-submission (git timestamps verified by V-iter2); truncation protocol leak-free on our side; the remaining contamination channel (Sybilion signal-retrieval/pretraining lookahead over the realized path) is ONE-WAY — it could only help Sybilion — so the FAIL is a-fortiori conclusive (same frame as the Chronos-2 FAIL, Exp #6). NOTE: these ≤11-month-old origins carry HIGHER recency-contamination risk than the banned 2021–2024 origins (pre-registered caveat) — irrelevant to a FAIL.
+- **G2 ✗ + UNDERPOWERED** — effect in the WRONG direction (ratio 1.1156; PASS needed <0.98); 24 pointwise scores < the 40-point spec minimum; 4 origins < the 12-origin verdict floor (floor unreachable per Exp #3a, not by budget choice).
+- **G3 ✗** — raw p=0.791 (E-SYB-a) into the BH family; final family below.
+- **G4 n/a** — halves/chunks meaningless at n=4; recency trend recorded descriptively only.
+- **G5 n/a** — nothing to ship. Production consequence: the CarbonEdge band feed needs NO external forecast dependency — rw_drift_log + free conformal wrap (Exp #6 keeper) is the honest band stack.
+
+### VERDICT (mandatory line)
+
+**SYBILION: FAIL (CRPS ratio 1.116 vs best naive seasonal_naive_m12, pooled DM p=0.791, n=4, UNDERPOWERED)**
+
+Framing per the pre-registration and Exp #3a: a PASS here would have been upper-bound-only (recency contamination); the FAIL at n=4 is conclusive enough for tonight — Sybilion could not beat pre-committed naive bands even with every potential lookahead advantage, on the 4 most-contamination-favorable origins available. Under the superseded D4 spec floor (<8 origins) this cell would read INCONCLUSIVE—BUDGET; the binding re-registration (08:25Z, post API-recency discovery) defines this n=4 battery as the final test with the mandatory UNDERPOWERED flag. Battery total spend: **1,583c (EUR 15.83)** — pilot A 411c + batch-2 393/387/392c; this task 0c; balance 7,138c (headroom 4,138c above the hard floor; no further submissions).
+
+### FINAL full-family Benjamini-Hochberg (q=0.10) — m=70, now-final family
+
+Run via `moonshot/sybilion_battery_final_bh.py` (collects every registered raw p from `experiments.jsonl`: E1a–g, E2a–x, E3a–l, E4a–u, E6a–d + E-SYB-a; E-SYB-b enters as NaN) → `moonshot/sybilion_battery_final_bh.json` + `.log`:
+
+| | Rows |
+|---|---|
+| **FINAL SURVIVORS (8)** | **E1g (4.55e-5, adj 0.0020) · E1a (5.73e-5, adj 0.0020) · E6a (2.45e-3, adj 0.0502) · E3h (2.87e-3, adj 0.0502) · E1f (6.66e-3, adj 0.0709) · E3g (7.05e-3, adj 0.0709) · E2l (7.93e-3, adj 0.0709) · E2p (8.11e-3, adj 0.0709)** |
+| Nearest misses | E2t (0.0246) · E2x (0.0250) · E6b (0.0255) · E6d (0.0416) · E2n (0.0503) · E3i (0.061) |
+
+Survivor set IDENTICAL to the interim m=68 pass — the battery rows change nothing (exactly as V-iter2's m=70 sensitivity predicted). **Final claim status (after the pre-registered G2 screens): CLAIMABLE = E1a, E1f, E1g (auction-AVOIDANCE framing, robust only vs always-auction), E6a (recency-base-rate + PSY-persistence-latch framing).** E3g/E3h survive BH but stay unclaimed (<2% effect floor); E2l/E2p survive but their binding baseline (EWMA) comparison failed. The Sybilion battery FAIL joins the closed no-skill families (conditional vol vs EWMA, classical bands, foundation-model bands): **nobody in the comparison set — commercial API, foundation model, classical stats — beats naive bands on this series.**
+
+**Wall-time:** ~12 min (harvest <1 min; scoring <1 min; BH + registration + entry ~10 min).
+
+**Lesson → next action:**
+1. The Sybilion axis is CLOSED for tonight: the API is a live-forecasting product (12-month recency wall), the feasible battery is tiny by construction, and on it the product prices in NO advantage over a seasonal naive with empirical quantiles. Do not spend the remaining 4,138c headroom; any future audit must be prospective (submit at the real origin, wait for realization).
+2. Sybilion's band-width overconfidence (cover80 0.583) vs its decent point path suggests that IF the API is ever revisited, a conformal re-calibration wrap over its quantiles is the first experiment — same fix that made rw_drift bands the production choice.
+3. The FINAL BH family (m=70) is closed for tonight; the morning report should quote the 8-survivor set with the 4 claimable results and the closed-family headline.

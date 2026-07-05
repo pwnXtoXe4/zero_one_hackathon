@@ -1,0 +1,26 @@
+scoring 4 origins: ['2025-08', '2025-09', '2025-10', '2025-11']
+
+origin        syb   rw_drift_log rw_drift_arith seasonal_naive    garch11_log   (mean CRPS; * = best)
+2025-08     6.742     4.949     4.117*    5.199     4.846 
+2025-09     5.949     5.656     4.026*    4.965     5.529 
+2025-10     4.632     6.791     4.683     4.523*    6.653 
+2025-11     3.671*    8.949     6.673     4.132     8.813 
+
+pooled (mean of per-origin means):
+  sybilion             CRPS   5.248  pin10  1.509 pin50  3.346 pin90  1.692 MASE  2.018  cover80 0.583
+  rw_drift_log         CRPS   6.586  pin10  1.407 pin50  4.269 pin90  3.147 MASE  2.574  cover80 1.000
+  rw_drift_arith       CRPS   4.875  pin10  1.207 pin50  3.587 pin90  1.309 MASE  2.163  cover80 0.917
+  seasonal_naive_m12   CRPS   4.705  pin10  1.345 pin50  3.359 pin90  2.287 MASE  2.026  cover80 1.000
+  garch11_log          CRPS   6.460  pin10  1.371 pin50  4.226 pin90  3.046 MASE  2.548  cover80 1.000
+
+best baseline: seasonal_naive_m12; CRPS ratio syb/best = 1.1156
+  DM-pooled vs rw_drift_log: T=24 mean_d=-1.3377 HLN=-0.606 p(syb better)=0.2751 p(baseline better)=0.7249
+  DM-pooled vs rw_drift_arith: T=24 mean_d=+0.3736 HLN=+0.212 p(syb better)=0.5830 p(baseline better)=0.4170
+  DM-pooled vs seasonal_naive_m12: T=24 mean_d=+0.5437 HLN=+0.825 p(syb better)=0.7909 p(baseline better)=0.2091
+  DM-pooled vs garch11_log: T=24 mean_d=-1.2119 HLN=-0.552 p(syb better)=0.2933 p(baseline better)=0.7067
+  DM vs rw_drift_log: HLN correction requires horizon h < n losses (h=6, T=4)
+  DM vs rw_drift_arith: HLN correction requires horizon h < n losses (h=6, T=4)
+  DM vs seasonal_naive_m12: HLN correction requires horizon h < n losses (h=6, T=4)
+  DM vs garch11_log: HLN correction requires horizon h < n losses (h=6, T=4)
+
+written -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\sybilion_battery_scores.json

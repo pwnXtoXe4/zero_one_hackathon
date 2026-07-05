@@ -12,3 +12,6 @@
 {"ts": "2026-07-05T08:20:45+00:00", "event": "job_submitted", "origin": "2025-08", "job_id": "88f5874d-ef13-4857-9474-815daa15098e", "train_len": 125}
 {"ts": "2026-07-05T08:20:49+00:00", "event": "job_submitted", "origin": "2025-09", "job_id": "a3712283-3717-4ce3-9530-fa3af1f66187", "train_len": 126}
 {"ts": "2026-07-05T08:20:52+00:00", "event": "job_submitted", "origin": "2025-11", "job_id": "8322a900-674b-4208-b51c-d06390497e3c", "train_len": 128}
+{"ts": "2026-07-05T09:11:24+00:00", "event": "job_settled", "origin": "2025-08", "job_id": "88f5874d-ef13-4857-9474-815daa15098e", "eur_cents_final": 393, "validation_issues": [], "artifact": "data\\moonshot\\sybilion_battery\\origin_2025-08.json", "recovered": true}
+{"ts": "2026-07-05T09:11:24+00:00", "event": "job_settled", "origin": "2025-09", "job_id": "a3712283-3717-4ce3-9530-fa3af1f66187", "eur_cents_final": 387, "validation_issues": [], "artifact": "data\\moonshot\\sybilion_battery\\origin_2025-09.json", "recovered": true}
+{"ts": "2026-07-05T09:11:25+00:00", "event": "job_settled", "origin": "2025-11", "job_id": "8322a900-674b-4208-b51c-d06390497e3c", "eur_cents_final": 392, "validation_issues": [], "artifact": "data\\moonshot\\sybilion_battery\\origin_2025-11.json", "recovered": true}
