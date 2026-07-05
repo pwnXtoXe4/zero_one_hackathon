@@ -1,0 +1,32 @@
+[headline] zero 1.4384  roll20 1.3244  p(module) 5.73e-05  p(hand) 5.73e-05  landed p 5.73e-05
+[subset 2023+] n  728  zero 1.3981  roll20 1.2877  skill  +7.9%  p 0.000266
+[subset 2024+] n  513  zero 1.3841  roll20 1.2238  skill +11.6%  p 1.78e-05
+[subset 2025+] n  300  zero 1.4152  roll20 1.1352  skill +19.8%  p 1.92e-06
+[subset 2022 ] n  109  zero 1.7077  roll20 1.5695  skill  +8.1%  p 0.0409
+[subset 2023 ] n  215  zero 1.4314  roll20 1.4401  skill  -0.6%  p 0.562
+[subset 2024 ] n  213  zero 1.3403  roll20 1.3487  skill  -0.6%  p 0.591
+[subset 2025 ] n  213  zero 1.2927  roll20 0.9898  skill +23.4%  p 4.43e-06
+[subset 2026 ] n   87  zero 1.7150  roll20 1.4910  skill +13.1%  p 0.0386
+[trim top 5] skill  +7.4%  p 0.000133
+[trim top10] skill  +6.9%  p 0.000303
+[trim top20] skill  +6.3%  p 0.000689
+[econ same_day_spread0bp_fee0.05      ] mean +0.1568  per-part +0.2923  win 0.59  p(sec) 8.22e-07  p(auc) 1.11e-15
+[econ same_day_spread0bp_fee0.10      ] mean +0.1300  per-part +0.2423  win 0.57  p(sec) 3.21e-05  p(auc) 1.06e-17
+[econ same_day_spread0bp_fee0.20      ] mean +0.0764  per-part +0.1423  win 0.54  p(sec) 8.95e-03  p(auc) 6.52e-22
+[econ same_day_spread50bp_fee0.05     ] mean +0.0798  per-part +0.1488  win 0.55  p(sec) 6.76e-03  p(auc) 1.61e-24
+[econ same_day_spread50bp_fee0.10     ] mean +0.0530  per-part +0.0988  win 0.53  p(sec) 5.01e-02  p(auc) 1.18e-26
+[econ same_day_spread50bp_fee0.20     ] mean -0.0006  per-part -0.0012  win 0.48  p(sec) 5.08e-01  p(auc) 5.96e-31
+[econ same_day_spread100bp_fee0.05    ] mean +0.0028  per-part +0.0053  win 0.49  p(sec) 4.65e-01  p(auc) 4.50e-33
+[econ same_day_spread100bp_fee0.10    ] mean -0.0240  per-part -0.0447  win 0.47  p(sec) 7.71e-01  p(auc) 3.87e-35
+[econ same_day_spread100bp_fee0.20    ] mean -0.0776  per-part -0.1447  win 0.44  p(sec) 9.92e-01  p(auc) 3.26e-39
+[econ prior_day_spread0bp_fee0.05     ] mean +0.1052  per-part +0.1960  win 0.59  p(sec) 4.55e-05  p(auc) 9.04e-17
+[econ prior_day_spread0bp_fee0.10     ] mean +0.0783  per-part +0.1460  win 0.56  p(sec) 1.69e-03  p(auc) 4.75e-19
+[econ prior_day_spread0bp_fee0.20     ] mean +0.0247  per-part +0.0460  win 0.50  p(sec) 1.76e-01  p(auc) 8.51e-24
+[econ prior_day_spread50bp_fee0.05    ] mean +0.0275  per-part +0.0512  win 0.51  p(sec) 1.52e-01  p(auc) 1.59e-26
+[econ prior_day_spread50bp_fee0.10    ] mean +0.0006  per-part +0.0012  win 0.47  p(sec) 4.91e-01  p(auc) 6.94e-29
+[econ prior_day_spread50bp_fee0.20    ] mean -0.0530  per-part -0.0988  win 0.42  p(sec) 9.76e-01  p(auc) 1.31e-33
+[econ prior_day_spread100bp_fee0.05   ] mean -0.0503  per-part -0.0937  win 0.43  p(sec) 9.69e-01  p(auc) 1.17e-35
+[econ prior_day_spread100bp_fee0.10   ] mean -0.0771  per-part -0.1437  win 0.42  p(sec) 9.98e-01  p(auc) 6.96e-38
+[econ prior_day_spread100bp_fee0.20   ] mean -0.1307  per-part -0.2437  win 0.36  p(sec) 1.00e+00  p(auc) 3.01e-42
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp002_skeptic.json

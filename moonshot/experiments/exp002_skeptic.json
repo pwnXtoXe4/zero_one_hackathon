@@ -1,0 +1,320 @@
+{
+  "audit": {
+    "n_dropped_no_same_day_settle": 22,
+    "dropped_dates": [
+      "2026-06-01",
+      "2026-06-02",
+      "2026-06-04",
+      "2026-06-05",
+      "2026-06-08",
+      "2026-06-09",
+      "2026-06-10",
+      "2026-06-11",
+      "2026-06-12",
+      "2026-06-15",
+      "2026-06-16",
+      "2026-06-18",
+      "2026-06-19",
+      "2026-06-22",
+      "2026-06-23",
+      "2026-06-24",
+      "2026-06-25",
+      "2026-06-26",
+      "2026-06-29",
+      "2026-06-30",
+      "2026-07-02",
+      "2026-07-03"
+    ],
+    "dropped_weekday_counts": {
+      "Monday": 5,
+      "Tuesday": 5,
+      "Thursday": 5,
+      "Friday": 5,
+      "Wednesday": 2
+    },
+    "auction_weekday_counts": {
+      "Tuesday": 456,
+      "Thursday": 442,
+      "Monday": 431,
+      "Friday": 428,
+      "Wednesday": 250
+    },
+    "n_weekend_auctions": 0,
+    "n_duplicate_dates_validated_era": 0,
+    "n_duplicate_dates_full": 0,
+    "prev_gap_days_counts": {
+      "1": 1550,
+      "3": 426,
+      "5": 9
+    },
+    "feat_eua_ret_1d_max_absdiff_vs_prior_day_return": 0.0,
+    "label_d_pct_max_absdiff_vs_landed": 0.0,
+    "s_star_max_absdiff_vs_landed": 0.0,
+    "n_rows_compared_vs_landed": 1985,
+    "n_rows_landed": 1985
+  },
+  "meta": {
+    "n_auctions_era": 987,
+    "n_oos": 837,
+    "oos_start": "2022-07-04",
+    "oos_end": "2026-05-29"
+  },
+  "headline_replication": {
+    "mae_zero": 1.4383900727850918,
+    "mae_expanding": 1.4814974643127488,
+    "mae_roll20": 1.3243933991169718,
+    "dm_roll20_vs_zero_p_module": 5.732457823507365e-05,
+    "dm_roll20_vs_zero_p_by_hand": 5.732457823507365e-05,
+    "dm_stat_by_hand": -3.8756879560369053,
+    "landed_mae_roll20": 1.3243933991169718,
+    "landed_p": 5.732457823507365e-05,
+    "mae_roll20_absdiff_vs_landed": 0.0
+  },
+  "subsets_roll20_vs_zero": {
+    "2023+": {
+      "n": 728,
+      "mae_zero": 1.3980605409890983,
+      "mae_roll20": 1.2876880689012788,
+      "skill_pct": 7.894684733018298,
+      "p_one_sided": 0.00026580627379314364
+    },
+    "2024+": {
+      "n": 513,
+      "mae_zero": 1.3840860901530978,
+      "mae_roll20": 1.2238192084435355,
+      "skill_pct": 11.579256727580777,
+      "p_one_sided": 1.778570786880108e-05
+    },
+    "2025+": {
+      "n": 300,
+      "mae_zero": 1.4151789757191988,
+      "mae_roll20": 1.1351577296355955,
+      "skill_pct": 19.786984606755876,
+      "p_one_sided": 1.923692730383631e-06
+    },
+    "2022": {
+      "n": 109,
+      "mae_zero": 1.7077469456977823,
+      "mae_roll20": 1.5695445954199485,
+      "skill_pct": 8.092671494801863,
+      "p_one_sided": 0.040901222857507254
+    },
+    "2023": {
+      "n": 215,
+      "mae_zero": 1.4314042306582524,
+      "mae_roll20": 1.4400821405981263,
+      "skill_pct": -0.606251522386736,
+      "p_one_sided": 0.562344232575002
+    },
+    "2024": {
+      "n": 213,
+      "mae_zero": 1.3402932935811247,
+      "mae_roll20": 1.3486945307082399,
+      "skill_pct": -0.626820798652794,
+      "p_one_sided": 0.5910790311514867
+    },
+    "2025": {
+      "n": 213,
+      "mae_zero": 1.2927223503272887,
+      "mae_roll20": 0.989812733450293,
+      "skill_pct": 23.431916126483443,
+      "p_one_sided": 4.425990846096593e-06
+    },
+    "2026": {
+      "n": 87,
+      "mae_zero": 1.7149865758166338,
+      "mae_roll20": 1.491002375468577,
+      "skill_pct": 13.06040545777456,
+      "p_one_sided": 0.038588569385283995
+    }
+  },
+  "outlier_trim": {
+    "fold_winrate_roll20": 0.5555555555555556,
+    "drop_top5": {
+      "skill_pct": 7.394630149345838,
+      "p_one_sided": 0.00013297612411619067
+    },
+    "drop_top10": {
+      "skill_pct": 6.87154062123313,
+      "p_one_sided": 0.0003029947314354313
+    },
+    "drop_top20": {
+      "skill_pct": 6.266210935209482,
+      "p_one_sided": 0.0006888912038091635
+    }
+  },
+  "per_venue": {
+    "CAP3 EU": {
+      "n": 557,
+      "skill_pct": 7.761061567882443
+    },
+    "DE": {
+      "n": 180,
+      "skill_pct": 8.841459593574818
+    },
+    "OTHER": {
+      "n": 4,
+      "skill_pct": 5.912449792586449
+    },
+    "PL": {
+      "n": 96,
+      "skill_pct": 7.355123854921386
+    }
+  },
+  "econ_meta": {
+    "participation_rate": 0.5364396654719236,
+    "n_participations": 449
+  },
+  "econ_grid_rule_roll20": {
+    "same_day_spread0bp_fee0.05": {
+      "mean_eur_t_all": 0.15682536783358866,
+      "mean_eur_t_per_participation": 0.29234483936907285,
+      "win_rate_participations": 0.5924276169265034,
+      "p_vs_always_secondary": 8.219563057583457e-07,
+      "p_vs_always_auction": 1.1050813717931267e-15,
+      "always_auction_mean_eur_t": -0.1274791837285775
+    },
+    "same_day_spread0bp_fee0.10": {
+      "mean_eur_t_all": 0.1300033845599937,
+      "mean_eur_t_per_participation": 0.24234483936907508,
+      "win_rate_participations": 0.5746102449888641,
+      "p_vs_always_secondary": 3.212807473575495e-05,
+      "p_vs_always_auction": 1.0628775290565545e-17,
+      "always_auction_mean_eur_t": -0.17747918372857543
+    },
+    "same_day_spread0bp_fee0.20": {
+      "mean_eur_t_all": 0.07635941801279707,
+      "mean_eur_t_per_participation": 0.14234483936906714,
+      "win_rate_participations": 0.5434298440979956,
+      "p_vs_always_secondary": 0.008948425497087482,
+      "p_vs_always_auction": 6.519228549532118e-22,
+      "always_auction_mean_eur_t": -0.2774791837285832
+    },
+    "same_day_spread50bp_fee0.05": {
+      "mean_eur_t_all": 0.07982373332678873,
+      "mean_eur_t_per_participation": 0.14880281691430328,
+      "win_rate_participations": 0.5478841870824054,
+      "p_vs_always_secondary": 0.006764618219730227,
+      "p_vs_always_auction": 1.6139031103174624e-24,
+      "always_auction_mean_eur_t": -0.31346953593230537
+    },
+    "same_day_spread50bp_fee0.10": {
+      "mean_eur_t_all": 0.05300175005319377,
+      "mean_eur_t_per_participation": 0.09880281691430554,
+      "win_rate_participations": 0.5278396436525612,
+      "p_vs_always_secondary": 0.05005629400067572,
+      "p_vs_always_auction": 1.184147753276822e-26,
+      "always_auction_mean_eur_t": -0.36346953593230324
+    },
+    "same_day_spread50bp_fee0.20": {
+      "mean_eur_t_all": -0.000642216494002845,
+      "mean_eur_t_per_participation": -0.0011971830857024082,
+      "win_rate_participations": 0.48106904231625836,
+      "p_vs_always_secondary": 0.5079655539120922,
+      "p_vs_always_auction": 5.955300552286502e-31,
+      "always_auction_mean_eur_t": -0.46346953593231105
+    },
+    "same_day_spread100bp_fee0.05": {
+      "mean_eur_t_all": 0.0028220988199882738,
+      "mean_eur_t_per_participation": 0.005260794459532706,
+      "win_rate_participations": 0.49443207126948774,
+      "p_vs_always_secondary": 0.4652679092665737,
+      "p_vs_always_auction": 4.501431883782144e-33,
+      "always_auction_mean_eur_t": -0.4994598881360338
+    },
+    "same_day_spread100bp_fee0.10": {
+      "mean_eur_t_all": -0.023999884453606693,
+      "mean_eur_t_per_participation": -0.04473920554046504,
+      "win_rate_participations": 0.46770601336302897,
+      "p_vs_always_secondary": 0.7706518701487988,
+      "p_vs_always_auction": 3.87354171405295e-35,
+      "always_auction_mean_eur_t": -0.5494598881360319
+    },
+    "same_day_spread100bp_fee0.20": {
+      "mean_eur_t_all": -0.0776438510008033,
+      "mean_eur_t_per_participation": -0.14473920554047298,
+      "win_rate_participations": 0.4365256124721604,
+      "p_vs_always_secondary": 0.9915101621571628,
+      "p_vs_always_auction": 3.259519309248656e-39,
+      "always_auction_mean_eur_t": -0.6494598881360396
+    },
+    "prior_day_spread0bp_fee0.05": {
+      "mean_eur_t_all": 0.1051535998592511,
+      "mean_eur_t_per_participation": 0.19602129862403822,
+      "win_rate_participations": 0.5946547884187082,
+      "p_vs_always_secondary": 4.554936110208239e-05,
+      "p_vs_always_auction": 9.042819934493353e-17,
+      "always_auction_mean_eur_t": -0.16264473502888366
+    },
+    "prior_day_spread0bp_fee0.10": {
+      "mean_eur_t_all": 0.07833161658565613,
+      "mean_eur_t_per_participation": 0.14602129862404048,
+      "win_rate_participations": 0.5612472160356348,
+      "p_vs_always_secondary": 0.001687545375450479,
+      "p_vs_always_auction": 4.745065864720851e-19,
+      "always_auction_mean_eur_t": -0.21264473502888157
+    },
+    "prior_day_spread0bp_fee0.20": {
+      "mean_eur_t_all": 0.024687650038459515,
+      "mean_eur_t_per_participation": 0.04602129862403254,
+      "win_rate_participations": 0.49888641425389757,
+      "p_vs_always_secondary": 0.17624960612274831,
+      "p_vs_always_auction": 8.509096216211058e-24,
+      "always_auction_mean_eur_t": -0.3126447350288893
+    },
+    "prior_day_spread50bp_fee0.05": {
+      "mean_eur_t_all": 0.027450744423170022,
+      "mean_eur_t_per_participation": 0.051172100405775744,
+      "win_rate_participations": 0.5077951002227171,
+      "p_vs_always_secondary": 0.15172112251248276,
+      "p_vs_always_auction": 1.5912396567120808e-26,
+      "always_auction_mean_eur_t": -0.3500900882964241
+    },
+    "prior_day_spread50bp_fee0.10": {
+      "mean_eur_t_all": 0.0006287611495750565,
+      "mean_eur_t_per_participation": 0.0011721004057780005,
+      "win_rate_participations": 0.46993318485523383,
+      "p_vs_always_secondary": 0.49058921407543976,
+      "p_vs_always_auction": 6.935224089571975e-29,
+      "always_auction_mean_eur_t": -0.40009008829642195
+    },
+    "prior_day_spread50bp_fee0.20": {
+      "mean_eur_t_all": -0.053015205397621556,
+      "mean_eur_t_per_participation": -0.09882789959422994,
+      "win_rate_participations": 0.41648106904231624,
+      "p_vs_always_secondary": 0.9763036505238627,
+      "p_vs_always_auction": 1.3113153409734817e-33,
+      "always_auction_mean_eur_t": -0.5000900882964298
+    },
+    "prior_day_spread100bp_fee0.05": {
+      "mean_eur_t_all": -0.05025211101291137,
+      "mean_eur_t_per_participation": -0.09367709781248734,
+      "win_rate_participations": 0.43429844097995546,
+      "p_vs_always_secondary": 0.9685098069448096,
+      "p_vs_always_auction": 1.1741224993243869e-35,
+      "always_auction_mean_eur_t": -0.5375354415639646
+    },
+    "prior_day_spread100bp_fee0.10": {
+      "mean_eur_t_all": -0.07707409428650634,
+      "mean_eur_t_per_participation": -0.14367709781248508,
+      "win_rate_participations": 0.41648106904231624,
+      "p_vs_always_secondary": 0.9977508991238331,
+      "p_vs_always_auction": 6.962867418675259e-38,
+      "always_auction_mean_eur_t": -0.5875354415639625
+    },
+    "prior_day_spread100bp_fee0.20": {
+      "mean_eur_t_all": -0.13071806083370296,
+      "mean_eur_t_per_participation": -0.24367709781249305,
+      "win_rate_participations": 0.36302895322939865,
+      "p_vs_always_secondary": 0.9999990314427162,
+      "p_vs_always_auction": 3.0115957185755394e-42,
+      "always_auction_mean_eur_t": -0.6875354415639703
+    }
+  },
+  "econ_replication": {
+    "prior_day_fee0.05_mean_here": 0.1051535998592511,
+    "prior_day_fee0.05_mean_landed": 0.1051535998592511,
+    "same_day_fee0.05_mean_here": 0.15682536783358866,
+    "same_day_fee0.05_mean_landed": 0.15682536783358714
+  }
+}

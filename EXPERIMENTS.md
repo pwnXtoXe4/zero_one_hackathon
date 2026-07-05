@@ -16,13 +16,13 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | 0 | Harness repro — published hardening floor/ceiling backtest numbers reproduce | harness integrity (pre-req T1–T6) | exact match (naive spot −2.45%, DM p=8.9e-11 vs published −2.4%, p≈9e-11) | PASS (repro — no new hypothesis, excluded from BH family) |
 | D2 | Data infra — daily EUA + driver matrix (no hypothesis tested) | data layer for E2–E5 | n/a — validation only (CO2.L ret-corr 0.961; EUA vs monthly-JSON median dev 5.8%) | DONE (infra — excluded from BH family) |
 | D3 | Data infra — real EUTL installation-level compliance panel (no hypothesis tested) | WHAT-volume axis (replaces synthetic Climate-TRACE) | n/a — validation only (EUTL vs EEA aggregate worst rel-dev 0.040%, 22 DE/AT country-years) | DONE (infra — excluded from BH family) |
-| E1a | Auction discount forecastable: rolling-20 mean of past carry-adjusted discount beats zero-prediction OOS (MAE, one-sided DM-HLN) | T-auction (E1) | MAE 1.3244 vs zero 1.4384 (−7.9%), p=5.73e-5, 837 OOS folds 2022-07..2026-05 | **PASS** G1/G2/G4 (full entry Exp #2); INCLUDE p=5.73e-5 in BH family |
+| E1a | Auction discount forecastable: rolling-20 mean of past carry-adjusted discount beats zero-prediction OOS (MAE, one-sided DM-HLN) | T-auction (E1) | MAE 1.3244 vs zero 1.4384 (−7.9%), p=5.73e-5, 837 OOS folds 2022-07..2026-05 | **PASS** G1/G2/G4 (full entry Exp #2); INCLUDE p=5.73e-5 in BH family · **Skeptic V-E1: CONFIRMED** (independent rebuild exact to 0.0; 2023+ subset p=2.7e-4; but edge is EPISODIC — 2023 and 2024 individually ≈0% skill) |
 | E1b | Expanding mean of past discount beats zero-prediction OOS (MAE) | T-auction (E1) | MAE 1.4815 vs 1.4384, p=0.986 | FAIL (worse than zero); raw p in BH family |
 | E1c | Ridge on 31 pre-auction features beats zero (and roll20) OOS (MAE) | T-auction (E1) | MAE 1.5005; p(vs 0)=0.746, p(vs r20)=0.973; α∈{0.3,3} both negative-skill | FAIL; raw p in BH family |
 | E1d | LightGBM on same 31 features beats zero (and roll20) OOS (MAE) | T-auction (E1) | MAE 1.4447; p(vs 0)=0.570, p(vs r20)=0.99997; leaves∈{7,31} both negative-skill | FAIL; raw p in BH family |
 | E1e | Linear QuantReg conditional quantiles beat unconditional empirical quantiles (avg pinball, τ∈{.1,.25,.5,.75,.9}) | T-auction (E1) | pinball 0.5779 vs expanding-q 0.5369 (p=0.935), vs roll20-q 0.4763 (p=0.99995) | FAIL; raw p in BH family |
 | E1f | QuantReg event probability P(d<−0.1%) beats expanding base rate (Brier) | T-auction (E1) | Brier 0.2442 vs 0.2633 (−7.2%), p=6.66e-3 | PASS (isolated event-prob signal); INCLUDE p=6.66e-3 in BH family |
-| E1g | G5-lite: "bid at auction iff roll20 forecast < −0.1%" beats always-secondary @ prior-day carry-adjusted settle after 0.05 EUR/t fee | T-auction (E1, economic) | +0.1052 EUR/t mean over all 837 OOS auctions (+0.196/participation, part-rate 54%, win 59.5%), p=4.55e-5; vs always-auction p=9.0e-17 | **PASS G5-lite** (marginal vs 2×0.10-EUR/t haircut assumption; full CVaR-window G5 not attempted); INCLUDE p=4.55e-5 in BH family |
+| E1g | G5-lite: "bid at auction iff roll20 forecast < −0.1%" beats always-secondary @ prior-day carry-adjusted settle after 0.05 EUR/t fee | T-auction (E1, economic) | +0.1052 EUR/t mean over all 837 OOS auctions (+0.196/participation, part-rate 54%, win 59.5%), p=4.55e-5; vs always-auction p=9.0e-17 | **PASS G5-lite** (marginal vs 2×0.10-EUR/t haircut assumption; full CVaR-window G5 not attempted); INCLUDE p=4.55e-5 in BH family · **Skeptic V-E1: CORRECTED** — number replicates exactly but edge vs always-secondary dies at fee 0.20 (prior-day p=0.18) or +50 bp carry-spread stress (p=0.15); only the edge vs ALWAYS-AUCTION is assumption-robust (p≤1e-15 in all 18 scenarios) |
 | E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) |
 
 ---
@@ -296,3 +296,58 @@ Quantile/probability legs: QuantReg avg pinball 0.5779 vs expanding-q 0.5369 (p=
 2. Stop feature-engineering this target: 3 model families failed G2 vs the rolling mean (kill criterion "3 variants failing ⇒ abandon" applies to the *feature-model* family; the champion stands).
 3. The event-probability leg (E1f) could later gate participation probabilistically, but the deterministic rule already captures the economics — do not spend more iterations here.
 4. End-of-night: run `benjamini_hochberg` over ledger rows (E1a, E1b, E1c, E1d, E1e, E1f, E1g + all other families' raw p's) at q=0.10.
+
+---
+
+## Skeptic V-E1 — adversarial replication of Exp #2          [status: DONE — E1a CONFIRMED, E1g CORRECTED]
+
+*(Iteration-2 H2 task, 2026-07-05. Fresh code path: `moonshot/experiments/exp002_skeptic.py` → `exp002_skeptic.json` + `exp002_skeptic_stdout.log`. Label, carry strip, expiry calendar, joins and walk-forward all re-implemented independently of `exp002_auction_discount.build_dataset`; DM re-verified both via `moonshot/eval.py` and a hand-rolled NW-HAC+HLN.)*
+
+**(a) TARGET vs DECISION settlement timing — CONFIRMED, no leakage.**
+- Independent label reconstruction from the raw parquets (own venue map, own last-Monday-of-December expiry, own DFR-asof, own carry strip): `d_pct` and `s_star` match the landed dataset with **max |diff| = 0.0** on all 1,985 rows.
+- Driver features are strictly prior: the `eua_ret_1d` attached to every auction row equals the log-return ending on the **prior trading day** exactly (max |diff| = 0.0, independent searchsorted join). DFR date < auction date asserted on every row. Same-day settle appears in the LABEL only.
+- **0 duplicate auction dates** (validated era and full panel) ⇒ the roll20 signal (labels `≤ origin`) uses only auctions on strictly earlier dates; a label resolves at EOD (clearing ~11:15 + settle ~EOD) and the next bid is ≥ next day 11:00 — no ordering violation.
+- Remaining definitional nuance (not leakage): the label compares an ~11:00 clearing to the same-day **EOD** settle, so `d` embeds intraday drift as proxy noise. The prior-day econ convention (E1g) avoids same-day info entirely and stays positive at baseline assumptions — conventions agree.
+
+**(b) Join alignment — CONFIRMED, benign; one clarification.** The "22 auctions dropped for missing same-day settle" are NOT scattered holiday holes: they are the **contiguous 2026-06-01..2026-07-03 tail** — the futures CSV simply ends 2026-05-29. Within the overlapping range every auction date has a settle. 0 weekend auctions; prior-day gaps are exactly {1 d ×1550, 3 d ×426 (Mondays), 5 d ×9 (holiday bridges)} and the carry adjustment uses the actual gap. No weekend/holiday misalignment anywhere.
+
+**(c) Regime stability 2023–2026 — CONFIRMED in aggregate, CORRECTED in structure.** Headline replicates exactly (zero 1.4384 / roll20 1.3244, module p = hand p = **5.73e-5**). Scored only on 2023+ (n=728): skill **+7.9%, p=2.66e-4** → survives. Also outlier-robust: dropping the 5/10/20 largest |loss-diff| folds keeps p ≤ 6.9e-4; per-venue uniform (EU +7.8%, DE +8.8%, PL +7.4%); fold-level win rate 55.6%. **BUT the per-calendar-year decomposition shows the edge is EPISODIC, not steady:**
+
+| Year (OOS) | n | skill vs zero | p (one-sided) |
+|---|---:|---:|---:|
+| 2022 (Jul–Dec) | 109 | +8.1% | 0.041 |
+| 2023 | 215 | **−0.6%** | 0.56 |
+| 2024 | 213 | **−0.6%** | 0.59 |
+| 2025 | 213 | +23.4% | 4.4e-6 |
+| 2026 (Jan–May) | 87 | +13.1% | 0.039 |
+
+Two consecutive flat years (2023–24) — the Exp-#2 "H2-concentrated" flag understated this. G4's stated criteria (both halves positive, 5/8 chunk win-rate, window sweep) still hold, so the gate stands, but the correct model of the signal is: roll20 earns nothing when the discount process sits near zero (2023–24) and earns a lot when a persistent premium/discount regime is in force (2022 volatility era, 2025–26 auction-premium era). Expect long flat stretches in deployment.
+
+**(d) Economics under conservative assumptions — CORRECTED (this is the substantive downgrade).** Signal held fixed at the pre-registered rule (roll20 < −0.1%, part-rate 54%); fee × execution-convention × carry-spread grid (spread stresses DFR as the carry rate — DFR is a money-market **floor**; 3M Euribor/repo ran ~10–60 bp above it in 2022–26, so +50 bp is a plausible-error stress, not a tail scenario). Mean EUR/t vs always-secondary over all 837 OOS auctions (p one-sided vs always-secondary):
+
+| Scenario | same-day S* | prior-day S* |
+|---|---|---|
+| fee 0.05, spread 0 (landed headline) | +0.157 (p=8.2e-7) | +0.105 (p=4.6e-5) |
+| fee 0.10, spread 0 | +0.130 (p=3.2e-5) | +0.078 (p=1.7e-3) |
+| fee 0.20, spread 0 | +0.076 (p=9.0e-3) | **+0.025 (p=0.18)** |
+| fee 0.05, spread +50 bp | +0.080 (p=6.8e-3) | **+0.028 (p=0.15)** |
+| fee 0.10, spread +50 bp | +0.053 (p=0.050) | **+0.001 (p=0.49)** |
+| fee 0.05, spread +100 bp | **+0.003 (p=0.47)** | **−0.050 (p=0.97)** |
+
+- The landed E1g numbers replicate exactly (prior-day +0.1052, same-day +0.1568). But the **claim "beats always-secondary" is fragile**: it needs fee ≤ 0.10 AND the DFR carry model to be right to within ~50 bp. Under the arguably-more-accurate Euribor-level carry, the prior-day edge is statistically zero.
+- **What IS robust: the rule beats ALWAYS-AUCTION in every one of the 18 scenarios (p ≤ 1e-15)**, because always-auction itself degrades under conservative assumptions (−0.13 to −0.28 EUR/t). The shippable claim is venue-AVOIDANCE — "the roll20 rule tells a compliance buyer which auctions to skip" — not a positive-alpha harvest vs secondary execution.
+- These grid p-values are sensitivity analyses of the already-registered E1g hypothesis, NOT new BH-family rows (nothing new is claimed as a discovery; the grid only downgrades an existing claim).
+
+**Verdicts per claim:**
+
+| Claim | Verdict |
+|---|---|
+| E1a headline (roll20 −7.9% MAE vs zero, p=5.73e-5, 837 folds) | **CONFIRMED** (exact independent replication, module + hand-rolled DM) |
+| No same-day information in decision features (leakage) | **CONFIRMED** (all probes 0-diff / 0-violation) |
+| Join alignment (weekends/holidays) | **CONFIRMED** — benign; "22 dropped" = post-2026-05 series-end tail, not holes |
+| Edge survives 2023–2026 | **CONFIRMED** (+7.9%, p=2.7e-4) with structural correction: episodic — 2023 and 2024 individually ≈ 0% |
+| E1g economics (+0.105 EUR/t vs always-secondary) | **CORRECTED** — replicates, but not robust to fee 0.20 or +50 bp carry spread; robust component is the edge vs always-auction (p ≤ 1e-15 everywhere) |
+
+**Consequence for shipping:** frame the roll20 signal as an auction-avoidance overlay with regime-dependent payoff; do not book +0.105 EUR/t as expected savings vs secondary execution. If E1g is ever promoted to a headline demo number, quote the conservative cell (+0.03 EUR/t, n.s.) alongside it or fetch a real 3M Euribor series and re-run the carry strip (cheap follow-up, closes the 50 bp ambiguity).
+
+**Wall-time:** ~25 min.
