@@ -333,11 +333,16 @@ def _build_view(company: dict, position: dict, forecast: Optional[dict]) -> dict
 
     # Parse the Sybilion forecast into carbonedge's ForecastResult, then run the
     # full 5-layer pipeline (CVaR optimizer + enhancement layers + risk lambda).
+    # Use reference_date so horizon offsets are correct for historical windows.
+    from datetime import datetime as _dt
+    ref = forecast.get("_reference_date")
+    ref_date = _dt.strptime(ref, "%Y-%m-%d") if ref else None
     fr = parse_forecast_response(
         forecast.get("forecast", {}),
         target_name="eu_ets_price",
         external_signals=forecast.get("signals"),
         backtest_metrics=forecast.get("backtest"),
+        reference_date=ref_date,
     )
     fr.current_value = current
 

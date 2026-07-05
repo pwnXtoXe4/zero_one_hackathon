@@ -1,0 +1,137 @@
+{
+  "mode": "mock",
+  "total_windows": 10,
+  "elapsed_seconds": 3.8614675998687744,
+  "wins": {
+    "vs_spot": 0,
+    "vs_equal": 0,
+    "vs_auction": 0,
+    "vs_random": 0,
+    "vs_ladder": 0
+  },
+  "savings": {
+    "vs_spot": 0.0,
+    "vs_equal": 0.0,
+    "vs_auction": 0.0,
+    "vs_random": 0.0,
+    "vs_ladder": 0.0
+  },
+  "strategy_counts": {
+    "BALANCED": 10
+  },
+  "regime_counts": {
+    "GREEN": 10
+  },
+  "windows": [
+    {
+      "eval_date": "2020-04-01",
+      "company": "Salzgitter Flachstahl",
+      "spot_price": 20.39,
+      "strategy": "BALANCED",
+      "agent_cost": 46732580.0,
+      "baseline_spot": 18754558.88,
+      "baseline_equal": 22562497.42,
+      "baseline_auction": 18754558.88,
+      "savings_vs_spot": -27978021.12
+    },
+    {
+      "eval_date": "2020-04-01",
+      "company": "Lengerich Cement Plant",
+      "spot_price": 20.39,
+      "strategy": "BALANCED",
+      "agent_cost": 6436989.0,
+      "baseline_spot": 2583270.27,
+      "baseline_equal": 3107779.29,
+      "baseline_auction": 2583270.27,
+      "savings_vs_spot": -3853718.73
+    },
+    {
+      "eval_date": "2020-04-01",
+      "company": "Deuna Cement Plant",
+      "spot_price": 20.39,
+      "strategy": "BALANCED",
+      "agent_cost": 2252867.0,
+      "baseline_spot": 904112.99,
+      "baseline_equal": 1087684.39,
+      "baseline_auction": 904112.99,
+      "savings_vs_spot": -1348754.01
+    },
+    {
+      "eval_date": "2020-04-01",
+      "company": "Nordzucker Klein Wanzleben",
+      "spot_price": 20.39,
+      "strategy": "BALANCED",
+      "agent_cost": 660501.0,
+      "baseline_spot": 265070.0,
+      "baseline_equal": 318889.66,
+      "baseline_auction": 265070.0,
+      "savings_vs_spot": -395431.0
+    },
+    {
+      "eval_date": "2020-04-01",
+      "company": "Uxheim Cement Plant",
+      "spot_price": 20.39,
+      "strategy": "BALANCED",
+      "agent_cost": 323900.0,
+      "baseline_spot": 129986.25,
+      "baseline_equal": 156378.75,
+      "baseline_auction": 129986.25,
+      "savings_vs_spot": -193913.75
+    },
+    {
+      "eval_date": "2020-07-01",
+      "company": "Salzgitter Flachstahl",
+      "spot_price": 27.22,
+      "strategy": "BALANCED",
+      "agent_cost": 49949342.0,
+      "baseline_spot": 25036738.24,
+      "baseline_equal": 26643312.48,
+      "baseline_auction": 25036738.24,
+      "savings_vs_spot": -24912603.76
+    },
+    {
+      "eval_date": "2020-07-01",
+      "company": "Lengerich Cement Plant",
+      "spot_price": 27.22,
+      "strategy": "BALANCED",
+      "agent_cost": 6880069.0,
+      "baseline_spot": 3448583.46,
+      "baseline_equal": 3669873.9,
+      "baseline_auction": 3448583.46,
+      "savings_vs_spot": -3431485.54
+    },
+    {
+      "eval_date": "2020-07-01",
+      "company": "Deuna Cement Plant",
+      "spot_price": 27.22,
+      "strategy": "BALANCED",
+      "agent_cost": 2407940.0,
+      "baseline_spot": 1206962.02,
+      "baseline_equal": 1284415.18,
+      "baseline_auction": 1206962.02,
+      "savings_vs_spot": -1200977.98
+    },
+    {
+      "eval_date": "2020-07-01",
+      "company": "Nordzucker Klein Wanzleben",
+      "spot_price": 27.22,
+      "strategy": "BALANCED",
+      "agent_cost": 705966.0,
+      "baseline_spot": 353860.0,
+      "baseline_equal": 376570.88,
+      "baseline_auction": 353860.0,
+      "savings_vs_spot": -352106.0
+    },
+    {
+      "eval_date": "2020-07-01",
+      "company": "Uxheim Cement Plant",
+      "spot_price": 27.22,
+      "strategy": "BALANCED",
+      "agent_cost": 346195.0,
+      "baseline_spot": 173527.5,
+      "baseline_equal": 184662.5,
+      "baseline_auction": 173527.5,
+      "savings_vs_spot": -172667.5
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "_note": "Curated subset of data/prepared/story_backtest.json. Historical EU-ETS spot prices only (2021-2025), no forecasts, no synthetic data. Regenerate via `python scripts/story_backtest.py`. This is a timing-regret study, NOT a guaranteed future saving.",
+  "coverage": "2021-2025",
+  "nYears": 5,
+  "baseline": "naive deadline buy (full volume in December)",
+  "ladder_vs_worst_month": {
+    "label": "avoided vs the worst single month",
+    "mean_pct": 16.48,
+    "min_pct": 7.58,
+    "max_pct": 31.25,
+    "always_non_negative": true
+  },
+  "ladder_vs_deadline": {
+    "label": "vs waiting for the deadline",
+    "mean_pct": 6.95,
+    "min_pct": -7.29,
+    "max_pct": 31.25,
+    "mean_pct_excluding_2021": 0.87,
+    "win_rate": 0.6,
+    "wins": 3,
+    "losses": 2
+  },
+  "showcase": {
+    "year": 2023,
+    "deficit_tons": 166000,
+    "eur_avoided_vs_worst": 2133100,
+    "pct_avoided_vs_worst": 13.19,
+    "pct_saved_vs_deadline": -2.11,
+    "narrative": "EUA spiked to €97.40 in Feb 2023, fell to €73.50 by Nov. The ladder averaged €84.55 — it did not beat a lucky December buy (-2.1%), but it sidestepped €2.13M of downside vs buying at the worst moment."
+  },
+  "caveat_short": "Illustrative, not a forecast. Based on actual EU-ETS monthly prices, 2021-2025. Spreading purchases beat deadline-buying in 3 of 5 years and cost more in 2 (when prices fell). Most of the average benefit comes from one exceptional year (2021). Past prices do not predict future prices. Excludes transaction and financing costs. Not investment advice.",
+  "caveat_method": "We compared a fixed strategy of buying equal amounts each month against buying the full volume at the December deadline, using historical EU-ETS allowance prices. We did not optimise the strategy against the outcomes and used no forecast — this measures timing alone, not our model's predictions. Because the strategy buys earlier on average, it tends to win when prices rise and lose when they fall; the result is partly a reflection of the market's direction over this period, not a guaranteed edge. We show every year, including losses. Your actual results will differ.",
+  "do_not_say": "saves €915k guaranteed"
+}

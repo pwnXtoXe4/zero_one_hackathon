@@ -20,6 +20,14 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
       },
+      fontSize: {
+        // intentional 4-step display scale + one body step (see StoryPage)
+        eyebrow: ['11px', { lineHeight: '1.3', letterSpacing: '0.04em', fontWeight: '600' }],
+        body: ['14px', { lineHeight: '1.55' }],
+        stat: ['24px', { lineHeight: '1.1', letterSpacing: '-0.01em' }],
+        hero: ['30px', { lineHeight: '1.25', letterSpacing: '-0.02em' }],
+        figure: ['40px', { lineHeight: '1', letterSpacing: '-0.02em' }],
+      },
       boxShadow: {
         card: '0 1px 1px rgba(23,28,25,0.04)',
         raised: '0 8px 24px -18px rgba(23,28,25,0.36)',
