@@ -1,0 +1,15 @@
+[replication] same-day rule_roll20 mean +0.156825 == landed JSON  OK
+
+[carry_adjusted] secondary = prior-day settle * (1 - r*tau)  (mean 74.48 EUR/t)
+  always_auction   part 1.00  mean -0.1626  per-part -0.1626  win 0.47  p(vs sec) 1.00e+00  p(vs auc) 5.00e-01
+  rule_expanding   part 0.98  mean -0.1465  per-part -0.1494  win 0.48  p(vs sec) 1.00e+00  p(vs auc) 4.65e-04
+  rule_roll20      part 0.54  mean +0.1052  per-part +0.1960  win 0.59  p(vs sec) 4.55e-05  p(vs auc) 9.04e-17
+
+[raw] secondary = prior-day settle  (mean 75.48 EUR/t)
+  always_auction   part 1.00  mean +0.8402  per-part +0.8402  win 0.75  p(vs sec) 5.33e-70  p(vs auc) 5.00e-01
+  rule_expanding   part 0.98  mean +0.8385  per-part +0.8548  win 0.76  p(vs sec) 6.68e-70  p(vs auc) 7.31e-01
+  rule_roll20      part 0.54  mean +0.5321  per-part +0.9918  win 0.80  p(vs sec) 2.16e-45  p(vs auc) 1.00e+00
+
+[roll20 vs zero] rolling win-rate 5/8  H1 skill +1.7%  H2 skill +15.1%
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp002_econ_priorday.json

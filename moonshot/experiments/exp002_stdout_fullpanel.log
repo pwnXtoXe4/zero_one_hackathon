@@ -1,0 +1,18 @@
+dataset: 1985 auctions 2017-01-09 .. 2026-05-29  |  OOS folds: 1835 (2017-09-26 .. 2026-05-29)
+target d_pct: mean -2.784%  sd 4.102%  share d<0: 0.738  dropped(no settle): 22
+[zero     ] MAE 3.2768  p(vs 0) 5.00e-01  p(vs r20) 1.000
+[expanding] MAE 3.6421  p(vs 0) 1.00e+00  p(vs r20) 1.000
+[roll20   ] MAE 1.5509  p(vs 0) 3.55e-111  p(vs r20) 0.500
+[ridge    ] MAE 1.6230  p(vs 0) 7.37e-76  p(vs r20) 0.934  (22.5s)
+[lgbm     ] MAE 1.6529  p(vs 0) 1.26e-97  p(vs r20) 1.000  (295.2s)
+[quantreg ] pinball 0.6115 vs exp-q 1.1344 (p 0.000) vs r20-q 0.5616 (p 0.982)  Brier 0.1436 vs base 0.2120 (p 0.000)
+[G1 shuffle] ridge 3.5869 lgbm 3.6492 vs zero 3.3900 roll20 1.5532 (skill must vanish)
+[economics] EUR/t saved vs always-secondary (mean over ALL OOS auctions):
+  always_auction         part 1.00  mean +0.5243  per-part +0.5243  win 0.71
+  rule_expanding         part 1.00  mean +0.5243  per-part +0.5243  win 0.71  p(vs always-auction) 0.500
+  rule_roll20            part 0.79  mean +0.6540  per-part +0.8293  win 0.81  p(vs always-auction) 0.000
+  rule_ridge             part 0.77  mean +0.6395  per-part +0.8340  win 0.81  p(vs always-auction) 0.000
+  rule_lgbm              part 0.75  mean +0.6350  per-part +0.8474  win 0.82  p(vs always-auction) 0.000
+  rule_quantreg_median   part 0.77  mean +0.6352  per-part +0.8291  win 0.81  p(vs always-auction) 0.000
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp002_results_fullpanel.json  (total 867.9s)

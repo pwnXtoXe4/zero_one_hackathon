@@ -1,0 +1,307 @@
+{
+  "meta": {
+    "era_start_filter": "2021-10-18",
+    "tag": "validated",
+    "n_auctions": 987,
+    "n_oos": 837,
+    "min_train": 150,
+    "step": 1,
+    "horizon": 1,
+    "seed": 42,
+    "fee_eur_t": 0.05,
+    "econ_threshold_pct": -0.1,
+    "taus": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "features": [
+      "d_lag1",
+      "d_lag2",
+      "d_lag3",
+      "d_roll5",
+      "d_roll20",
+      "cover_lag1",
+      "cover_lag2",
+      "cover_roll5",
+      "disprel_lag1",
+      "disprel_roll5",
+      "skewrel_lag1",
+      "nbid_lag1",
+      "d_venue_lag1",
+      "cover_venue_lag1",
+      "days_since_prev",
+      "log_volume",
+      "vol_ratio_roll20",
+      "wd_tue",
+      "wd_wed",
+      "wd_thu",
+      "wd_fri",
+      "venue_DE",
+      "venue_PL",
+      "venue_OTHER",
+      "tau_dec",
+      "r_times_tau",
+      "eua_ret_1d",
+      "eua_ret_5d",
+      "eua_vol20",
+      "gas_ret_5d",
+      "coal_ret_5d"
+    ],
+    "oos_start": "2022-07-04",
+    "oos_end": "2026-05-29",
+    "target_mean_pct": -0.08861491445886449,
+    "target_share_neg": 0.5298885511651469,
+    "wall_time_s": 171.7
+  },
+  "zero": {
+    "mae": 1.4383900727850918,
+    "dm_vs_zero": {
+      "stat": 0.0,
+      "p": 0.5
+    },
+    "dm_vs_roll20": {
+      "stat": 3.8756879560369053,
+      "p": 0.999942675421765
+    },
+    "half_stability_vs_roll20": {
+      "H1": {
+        "mae_model": 1.5450988457046995,
+        "mae_base": 1.5184922037189725,
+        "skill_pct": -1.7521750800276736
+      },
+      "H2": {
+        "mae_model": 1.3319359747411872,
+        "mae_base": 1.1307578374853815,
+        "skill_pct": -17.791443100071056
+      }
+    }
+  },
+  "expanding": {
+    "mae": 1.4814974643127488,
+    "dm_vs_zero": {
+      "stat": 2.2116704870118045,
+      "p": 0.9863703869250177
+    },
+    "dm_vs_roll20": {
+      "stat": 4.989577011450566,
+      "p": 0.9999996318576869
+    },
+    "half_stability_vs_roll20": {
+      "H1": {
+        "mae_model": 1.56292052001206,
+        "mae_base": 1.5184922037189725,
+        "skill_pct": -2.9258178727738615
+      },
+      "H2": {
+        "mae_model": 1.4002687357153452,
+        "mae_base": 1.1307578374853815,
+        "skill_pct": -23.834537271862843
+      }
+    }
+  },
+  "roll20": {
+    "mae": 1.3243933991169718,
+    "dm_vs_zero": {
+      "stat": -3.8756879560369053,
+      "p": 5.732457823507365e-05
+    },
+    "dm_vs_roll20": {
+      "stat": 0.0,
+      "p": 0.5
+    },
+    "half_stability_vs_roll20": {
+      "H1": {
+        "mae_model": 1.5184922037189725,
+        "mae_base": 1.5184922037189725,
+        "skill_pct": 0.0
+      },
+      "H2": {
+        "mae_model": 1.1307578374853815,
+        "mae_base": 1.1307578374853815,
+        "skill_pct": 0.0
+      }
+    }
+  },
+  "ridge": {
+    "mae": 1.5005259820782295,
+    "dm_vs_zero": {
+      "stat": 0.6630310447639611,
+      "p": 0.7462532807719606
+    },
+    "dm_vs_roll20": {
+      "stat": 1.9298373923255778,
+      "p": 0.9730174812760489
+    },
+    "half_stability_vs_roll20": {
+      "H1": {
+        "mae_model": 1.8871690267630423,
+        "mae_base": 1.5184922037189725,
+        "skill_pct": -24.27913835455562
+      },
+      "H2": {
+        "mae_model": 1.114805713156388,
+        "mae_base": 1.1307578374853815,
+        "skill_pct": 1.41074629776331
+      }
+    },
+    "rolling_winrate_vs_roll20": 0.25,
+    "alpha_sensitivity": {
+      "0.3": {
+        "mae": 1.5065177375147525,
+        "skill_vs_roll20_pct": -13.751528701306604
+      },
+      "3.0": {
+        "mae": 1.4883629872864033,
+        "skill_vs_roll20_pct": -12.380731305272041
+      }
+    },
+    "wall_s": 6.6
+  },
+  "lgbm": {
+    "mae": 1.4447101295573672,
+    "dm_vs_zero": {
+      "stat": 0.17519724755292607,
+      "p": 0.5695164650937704
+    },
+    "dm_vs_roll20": {
+      "stat": 4.063960092134583,
+      "p": 0.9999736021699381
+    },
+    "half_stability_vs_roll20": {
+      "H1": {
+        "mae_model": 1.6923462655119395,
+        "mae_base": 1.5184922037189725,
+        "skill_pct": -11.449124425346223
+      },
+      "H2": {
+        "mae_model": 1.1976650106337132,
+        "mae_base": 1.1307578374853815,
+        "skill_pct": -5.917020508752091
+      }
+    },
+    "rolling_winrate_vs_roll20": 0.0,
+    "leaves_sensitivity": {
+      "7": {
+        "mae": 1.4166002675378984,
+        "skill_vs_roll20_pct": -5.582538538917015,
+        "n_folds": 279
+      },
+      "31": {
+        "mae": 1.4331988323763198,
+        "skill_vs_roll20_pct": -6.819668484395058,
+        "n_folds": 279
+      }
+    },
+    "wall_s": 54.4
+  },
+  "quantreg": {
+    "avg_pinball": 0.5778510367931756,
+    "avg_pinball_expanding_q": 0.5369046107578648,
+    "avg_pinball_roll20_q": 0.4762523928372947,
+    "dm_vs_expanding_q": {
+      "stat": 1.5175512202337584,
+      "p": 0.9352471928709629
+    },
+    "dm_vs_roll20_q": {
+      "stat": 3.9143370560548765,
+      "p": 0.9999509844996002
+    },
+    "median_mae": 1.6185589938025065,
+    "event_threshold_pct": -0.1,
+    "brier_model": 0.24420312725120485,
+    "brier_base_rate": 0.2632836600940702,
+    "dm_brier_vs_base": {
+      "stat": -2.4806169488898866,
+      "p": 0.006655647182138284
+    },
+    "refit_every": 10,
+    "wall_s": 93.6
+  },
+  "shuffled_target": {
+    "ridge_mae": 1.4255192677368524,
+    "lgbm_mae": 1.6247816383751423,
+    "zero_mae_same_folds": 1.2827623980945848,
+    "roll20_mae_same_folds": 1.3091376767183118,
+    "n_folds": 84,
+    "wall_s": 17.0
+  },
+  "economics": {
+    "always_auction": {
+      "n_oos": 837,
+      "n_participations": 837,
+      "participation_rate": 1.0,
+      "total_eur_per_t_sum": -106.7000767808218,
+      "mean_eur_t_all_auctions": -0.12747918372858041,
+      "mean_eur_t_per_participation": -0.12747918372858041,
+      "win_rate_participations": 0.4659498207885305
+    },
+    "rule_expanding": {
+      "n_oos": 837,
+      "n_participations": 821,
+      "participation_rate": 0.980884109916368,
+      "total_eur_per_t_sum": -99.33383020547936,
+      "mean_eur_t_all_auctions": -0.11867841123713185,
+      "mean_eur_t_per_participation": -0.12099126699814777,
+      "win_rate_participations": 0.4689403166869671,
+      "dm_vs_always_auction": {
+        "stat": -1.78571610259272,
+        "p": 0.03725381297988119
+      }
+    },
+    "rule_roll20": {
+      "n_oos": 837,
+      "n_participations": 449,
+      "participation_rate": 0.5364396654719236,
+      "total_eur_per_t_sum": 131.26283287671242,
+      "mean_eur_t_all_auctions": 0.15682536783358714,
+      "mean_eur_t_per_participation": 0.29234483936906996,
+      "win_rate_participations": 0.5924276169265034,
+      "dm_vs_always_auction": {
+        "stat": -8.082865963905892,
+        "p": 1.1050813717928358e-15
+      }
+    },
+    "rule_ridge": {
+      "n_oos": 837,
+      "n_participations": 385,
+      "participation_rate": 0.45997610513739545,
+      "total_eur_per_t_sum": 73.48828301369853,
+      "mean_eur_t_all_auctions": 0.08779962128279395,
+      "mean_eur_t_per_participation": 0.1908786571784378,
+      "win_rate_participations": 0.5688311688311688,
+      "dm_vs_always_auction": {
+        "stat": -5.503474278762771,
+        "p": 2.476972330096354e-08
+      }
+    },
+    "rule_lgbm": {
+      "n_oos": 837,
+      "n_participations": 404,
+      "participation_rate": 0.4826762246117085,
+      "total_eur_per_t_sum": 99.37575102739726,
+      "mean_eur_t_all_auctions": 0.11872849585113172,
+      "mean_eur_t_per_participation": 0.2459795817509834,
+      "win_rate_participations": 0.5816831683168316,
+      "dm_vs_always_auction": {
+        "stat": -7.045446133954543,
+        "p": 1.932496202453972e-12
+      }
+    },
+    "rule_quantreg_median": {
+      "n_oos": 837,
+      "n_participations": 380,
+      "participation_rate": 0.4540023894862604,
+      "total_eur_per_t_sum": 75.87943116438345,
+      "mean_eur_t_all_auctions": 0.09065642910917975,
+      "mean_eur_t_per_participation": 0.19968271359048276,
+      "win_rate_participations": 0.5736842105263158,
+      "dm_vs_always_auction": {
+        "stat": -5.8317791881319145,
+        "p": 3.916350346698008e-09
+      }
+    }
+  }
+}

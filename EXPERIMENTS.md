@@ -16,7 +16,13 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | 0 | Harness repro — published hardening floor/ceiling backtest numbers reproduce | harness integrity (pre-req T1–T6) | exact match (naive spot −2.45%, DM p=8.9e-11 vs published −2.4%, p≈9e-11) | PASS (repro — no new hypothesis, excluded from BH family) |
 | D2 | Data infra — daily EUA + driver matrix (no hypothesis tested) | data layer for E2–E5 | n/a — validation only (CO2.L ret-corr 0.961; EUA vs monthly-JSON median dev 5.8%) | DONE (infra — excluded from BH family) |
 | D3 | Data infra — real EUTL installation-level compliance panel (no hypothesis tested) | WHAT-volume axis (replaces synthetic Climate-TRACE) | n/a — validation only (EUTL vs EEA aggregate worst rel-dev 0.040%, 22 DE/AT country-years) | DONE (infra — excluded from BH family) |
-| E1a (provisional) | Auction discount forecastable: rolling-20 mean of clearing-vs-settle discount beats zero-prediction OOS | T-auction (E1) | roll20 MAE 1.3244 vs zero 1.4384 (−7.9%), p(vs 0)=5.73e-5, 837 OOS folds; expanding p=0.986, ridge p=0.746 both FAIL | PROVISIONAL — full entry owed by E1 task (artifacts landed 03:21, log `moonshot/experiments/exp002_stdout_validated.log`); ledger row recorded per iron rule 4; INCLUDE p=5.73e-5 in BH family |
+| E1a | Auction discount forecastable: rolling-20 mean of past carry-adjusted discount beats zero-prediction OOS (MAE, one-sided DM-HLN) | T-auction (E1) | MAE 1.3244 vs zero 1.4384 (−7.9%), p=5.73e-5, 837 OOS folds 2022-07..2026-05 | **PASS** G1/G2/G4 (full entry Exp #2); INCLUDE p=5.73e-5 in BH family |
+| E1b | Expanding mean of past discount beats zero-prediction OOS (MAE) | T-auction (E1) | MAE 1.4815 vs 1.4384, p=0.986 | FAIL (worse than zero); raw p in BH family |
+| E1c | Ridge on 31 pre-auction features beats zero (and roll20) OOS (MAE) | T-auction (E1) | MAE 1.5005; p(vs 0)=0.746, p(vs r20)=0.973; α∈{0.3,3} both negative-skill | FAIL; raw p in BH family |
+| E1d | LightGBM on same 31 features beats zero (and roll20) OOS (MAE) | T-auction (E1) | MAE 1.4447; p(vs 0)=0.570, p(vs r20)=0.99997; leaves∈{7,31} both negative-skill | FAIL; raw p in BH family |
+| E1e | Linear QuantReg conditional quantiles beat unconditional empirical quantiles (avg pinball, τ∈{.1,.25,.5,.75,.9}) | T-auction (E1) | pinball 0.5779 vs expanding-q 0.5369 (p=0.935), vs roll20-q 0.4763 (p=0.99995) | FAIL; raw p in BH family |
+| E1f | QuantReg event probability P(d<−0.1%) beats expanding base rate (Brier) | T-auction (E1) | Brier 0.2442 vs 0.2633 (−7.2%), p=6.66e-3 | PASS (isolated event-prob signal); INCLUDE p=6.66e-3 in BH family |
+| E1g | G5-lite: "bid at auction iff roll20 forecast < −0.1%" beats always-secondary @ prior-day carry-adjusted settle after 0.05 EUR/t fee | T-auction (E1, economic) | +0.1052 EUR/t mean over all 837 OOS auctions (+0.196/participation, part-rate 54%, win 59.5%), p=4.55e-5; vs always-auction p=9.0e-17 | **PASS G5-lite** (marginal vs 2×0.10-EUR/t haircut assumption; full CVaR-window G5 not attempted); INCLUDE p=4.55e-5 in BH family |
 | E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) |
 
 ---
@@ -225,3 +231,68 @@ Research-only (no jobs submitted, no hypothesis tested — **no G4 ledger row**,
 7. **Hygiene:** E1 task owes its full EXPERIMENTS.md entry + skeptic verdict for the provisional E1a ledger row; `daily_overlap` robust-validation stage results should be checked/merged; end-of-night BH q=0.10 across the whole G4 family.
 
 *(Queue item "D3 retry if blocked" dropped — D3 completed successfully, nothing blocked.)*
+
+---
+
+## Exp #2 — auction-discount (E1, WHERE axis)          [status: PASS — champion roll20; ALL feature models FAIL]
+
+*(Completes the provisional E1a ledger row from iteration 1; run artifacts 03:20–03:32, completion legs 03:40–03:55, this entry written by the iteration-2 E1 task.)*
+
+**Hypothesis:** The carry-adjusted EUA auction discount `d_t = 100·(P_auction − S*_t)/S*_t`, `S*_t = S_t·(1 − r_t·τ_Dec)` (RESEARCH_INPUTS pitfall 3 carry-strip) is forecastable one-auction-ahead, and the forecast is monetizable as a venue rule (auction vs secondary).
+
+**Target:** T-auction (E1 in RESEARCH_INPUTS §1). Horizon = next auction, h=1.
+
+**Data (provenance — all REAL):**
+- `data/moonshot/auction_discount_dataset.parquet` (1,985 × 53) = EEX auction panel (Infra D1, 2,007 auctions) ⨝ `daily_drivers.parquet` (Infra D2) via `moonshot/experiments/exp002_auction_discount.py::build_dataset` (22 auctions dropped for missing same-day settle). Label uses SAME-DAY front-Dec futures settle; carry rate = ECB DFR known strictly before the auction day (merge_asof backward, `allow_exact_matches=False`); τ = auction date → last Monday of December (ICE convention, documented simplification).
+- **Data-integrity finding (recorded during iteration 1):** the futures CSV is only independently validated from **2021-10-18** (CO2.L return-corr 0.961). Pre-2021 it runs 5–10% above the EEX clearing series, contradicts known market history (claims 27.42 EUR on 2018-09-10; the 2018 high was 25.79 intraday) and implies impossible same-day arbitrages at cover-ratio~2 auctions. Pre-2021 labels are therefore UNVERIFIABLE (iron rule 1) → **HEADLINE = validated era 2021-10-18+ (987 auctions); full-panel run is a flagged sensitivity only.**
+
+**Decision-time discipline:** features = strictly-prior auction outcomes (lags/rolls of d, cover ratio, dispersion, skew, per-venue lags), strictly-prior-day driver moves (EUA 1d/5d returns, vol20, gas/coal 5d — merge_asof backward, no exact match), and ex-ante-known metadata (announced volume, venue, weekday, carry term). Same-day settle appears ONLY in the label. Programmatic `LeakageError` asserts at build time; walk-forward via `moonshot/eval.py::walk_forward_splits` (expanding, min_train=150, step=1, h=1) → **837 OOS folds 2022-07-04..2026-05-29**.
+
+**Models & baselines (baselines computed on identical splits BEFORE the models):** zero (d=0), expanding mean, rolling-20 mean (champion), ridge (α=1, 31 features, median-impute+standardize fit on train fold only), LightGBM (300×15 leaves, refit every 5 folds — stale model uses strictly older data), linear QuantReg (τ∈{.1,.25,.5,.75,.9}, refit every 10) vs unconditional empirical-quantile baselines, event leg P(d<−0.1%) vs expanding base rate.
+
+**Metrics (validated era, 837 OOS folds; MAE in %-points of d; DM = one-sided NW-HAC+HLN):**
+
+| Leg | MAE | p (vs zero) | p (vs roll20) | Verdict |
+|---|---:|---:|---:|---|
+| zero | 1.4384 | — | 1.000 | baseline |
+| expanding | 1.4815 | 0.986 | 1.000 | FAIL (worse than zero) |
+| **roll20 (champion)** | **1.3244** | **5.73e-5** | — | **PASS (−7.9% vs zero)** |
+| ridge | 1.5005 | 0.746 | 0.973 | FAIL |
+| LightGBM | 1.4447 | 0.570 | 0.99997 | FAIL |
+| QuantReg median | 1.6186 | — | — | FAIL |
+
+Quantile/probability legs: QuantReg avg pinball 0.5779 vs expanding-q 0.5369 (p=0.935) vs roll20-q 0.4763 (p=0.99995) → FAIL. Event leg: **Brier 0.2442 vs expanding base rate 0.2633 (−7.2%), p=6.66e-3 → PASS** (the only feature-conditional signal that survives; threshold −0.1% pre-registered as the econ participation threshold).
+
+**G1 shuffled-target (every 10th fold, n=84):** ridge 1.4255, LGBM 1.6248 vs zero 1.2828 / roll20 1.3091 on the same folds — shuffled "skill" ≤ baselines, i.e. vanished. No leak signature.
+
+**Sensitivities:** ridge α∈{0.3,3} → skill vs roll20 −13.8%/−12.4% (still negative); LGBM leaves∈{7,31} → −5.6%/−6.8%; roll-window sweep w∈{10,15,20,25,30} → skill vs zero +7.5/+8.8/+7.9/+7.9/+7.0%, all p≤3.7e-4 (`exp002_econ_priorday.json::roll_window_sensitivity_vs_zero`) — the champion is not a window-choice artifact.
+
+**Full-panel sensitivity (FLAGGED — NOT evidence, excluded from BH family):** 1,985 auctions 2017-01..2026-05, 1,835 OOS folds (`exp002_results_fullpanel.json`, wall 868 s). Mean d = **−2.78%** (sd 4.10, 74% of auctions "below" secondary) — dominated by the pre-2021 label bias. Everything "passes" spectacularly (roll20 MAE 1.551 vs zero 3.277, p=3.6e-111; ridge p=7.4e-76; LGBM p=1.3e-98; quantreg Brier 0.144 vs 0.212, p<1e-3) and always-auction "earns" +0.524 EUR/t at win-rate 0.71 — the impossible risk-free same-day arbitrage that triggered the era ban in the first place. These numbers quantify the contamination; they support no claim.
+
+**G5-lite economics (task-spec leg, `moonshot/experiments/exp002_econ_priorday.py`; replication guard vs landed JSON passed at 1e-9):** strategy "bid at auction iff roll20 forecast < −0.1%, else secondary" vs "always secondary at prior-day settle", 0.05 EUR/t auction fee, 1 t per OOS auction. OOS-era mean d = **+0.111%** (auctions cleared ABOVE carry-adjusted secondary on average OOS — sign flip vs the −0.089% full-era mean; this is why expanding fails and adaptivity wins).
+
+| Strategy (vs always-secondary @ prior-day **carry-adjusted** settle) | part-rate | mean EUR/t (all 837) | EUR/t per participation | win rate | p (vs always-sec) | p (vs always-auction) |
+|---|---:|---:|---:|---:|---:|---:|
+| always-auction | 1.00 | −0.163 | −0.163 | 0.47 | 1.000 | — |
+| rule: expanding < −0.1% | 0.98 | −0.147 | −0.149 | 0.48 | 0.9997 | 4.6e-4 |
+| **rule: roll20 < −0.1%** | **0.54** | **+0.105** | **+0.196** | **0.59** | **4.55e-5** | **9.0e-17** |
+
+- Raw (non-carry-adjusted) prior-day sensitivity: always-auction shows a spurious **+0.840 EUR/t** "gain" (p=5e-70) — that is cost-of-carry, not alpha (pitfall 3 confirmed empirically; any demo number MUST use the carry-adjusted comparison, where always-auction is **negative**).
+- Same-day-S* benchmark convention (iteration-1 landed leg): rule_roll20 +0.157 EUR/t, p=8.2e-7 vs always-secondary, p=1.1e-15 vs always-auction — consistent across both benchmark conventions.
+
+**Gates:**
+- **G1 ✓** leakage asserts green; shuffled-target skill vanishes; no NaN/degenerate forecasts.
+- **G2 ✓** champion −7.9% MAE vs zero on 837 OOS folds (≥100; ≥2% min effect).
+- **G3 (raw) ✓ pending BH** — p=5.73e-5 one-sided DM-HLN; enters the end-of-night BH q=0.10 family together with every other leg (raw p's in ledger rows E1a–E1g). No SPA run (single champion vs single benchmark; BH covers the family).
+- **G4 ✓ (with a flag)** — skill positive in both temporal halves (H1 +1.7%, H2 +15.1%), 8-chunk rolling win-rate 5/8 = 62.5% ≥ 55%, window sweep stable. FLAG: the edge is heavily H2-concentrated (2024+ auction-premium era); H1 is barely positive.
+- **G5-lite ✓ marginal** — +0.105 EUR/t mean over ALL OOS auctions (+0.196 per participation) clears 2× the 0.05 fee (0.10) but NOT the stricter 2×0.20 round-trip haircut; win-rate 59% ≥ 55%. Full G5 (CVaR-optimizer windows, `src/backtest_e2e.py`, hardening cost semantics) NOT attempted — the venue rule does not change WHAT/WHEN volume, so the CVaR-window translation is a different experiment.
+
+**Skeptic verdict:** The champion is embarrassingly simple — a rolling mean of the last 20 discounts; every feature model (ridge/LGBM/QuantReg) is WORSE than this and worse than predicting zero. What roll20 really does is track the slow-moving auction-premium regime (d flipped from negative to persistently positive in the OOS era), and the economics of the rule come from *staying out of auctions during premium regimes* as much as from picking discounts (per-participation win rate only 59%). The pre-2021 label ban is load-bearing: the full-panel numbers are label-contaminated and flagged accordingly. The Brier PASS (E1f) is an isolated significant among 7 legs — real, but let BH adjudicate. Economic caveats: secondary execution at settle assumes zero bid-ask/slippage; 0.05 EUR/t fee is an assumption; equal 1 t per auction is not a procurement schedule; EEX auction access requires membership. Claim shipped: **venue-tilt overlay** (auction vs secondary), NOT price alpha.
+
+**Wall-time:** iteration-1 runs ~6 min compute; iteration-2 completion (prior-day econ leg + window sweep + full-panel sensitivity + entry) ~35 min.
+
+**Lesson → next action:**
+1. Ship roll20 participation rule (threshold −0.1%) into the decision agent as the WHERE/venue signal — it is data-cheap (needs only past auction results + prior-day settle + DFR).
+2. Stop feature-engineering this target: 3 model families failed G2 vs the rolling mean (kill criterion "3 variants failing ⇒ abandon" applies to the *feature-model* family; the champion stands).
+3. The event-probability leg (E1f) could later gate participation probabilistically, but the deterministic rule already captures the economics — do not spend more iterations here.
+4. End-of-night: run `benjamini_hochberg` over ledger rows (E1a, E1b, E1c, E1d, E1e, E1f, E1g + all other families' raw p's) at q=0.10.
