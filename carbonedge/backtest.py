@@ -630,6 +630,16 @@ def run_backtest(
         len(eval_indices), start_idx, eff_step, c,
     )
 
+    # ---- PSY critical values: asymptotic (fast, opt-in) or bootstrap+cache ----
+    # use_asymptotic_psy flips a module-level runtime switch so the PER-WINDOW
+    # psy_test() calls (reached deep inside run_decision_agent -> regime
+    # enhancer) skip the O(n_simulations * T^2) bootstrap. Reset after the
+    # window loop so the switch never leaks to other code in the same process.
+    # (Ported verbatim from origin/hardening-prototype for Exp #0 harness repro.)
+    from .enhancement import psy_bubble as _psy
+    if use_asymptotic_psy:
+        _psy.set_runtime_asymptotic(True)
+
     # ---- Pre-compute PSY critical values for all window sizes ----
     if not use_asymptotic_psy:
         from .enhancement.psy_bubble import precompute_critical_values, PSY_N_SIMULATIONS
@@ -866,6 +876,10 @@ def run_backtest(
         )
 
         result.windows.append(window)
+
+    # Reset the opt-in runtime PSY switch so it never leaks past this call.
+    if use_asymptotic_psy:
+        _psy.set_runtime_asymptotic(False)
 
     # ---- Aggregate ----
     result.total_windows = len(result.windows)

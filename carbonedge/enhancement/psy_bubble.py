@@ -39,6 +39,34 @@ logger = logging.getLogger(__name__)
 PSY_SIGNIFICANCE = 0.05
 PSY_N_SIMULATIONS = 2000
 
+# ---------------------------------------------------------------------------
+# Module-level runtime switch (opt-in, default OFF)
+# ---------------------------------------------------------------------------
+# When True, psy_test() uses asymptotic critical values instead of the
+# bootstrap+cache path, regardless of its own use_asymptotic argument default.
+# This lets a caller (e.g. run_backtest(use_asymptotic_psy=True)) make the
+# PER-WINDOW psy_test() calls — which it does not directly parameterise —
+# skip the O(n_simulations * T^2) bootstrap. Default behaviour (bootstrap +
+# disk cache) is UNCHANGED for every caller that does not flip this switch.
+# (Ported verbatim from origin/hardening-prototype for Exp #0 harness repro.)
+_RUNTIME_ASYMPTOTIC = False
+
+
+def set_runtime_asymptotic(flag: bool) -> None:
+    """Set the process-wide runtime asymptotic switch for psy_test().
+
+    Opt-in only. When False (the default), psy_test() keeps its original
+    bootstrap+cache behaviour. Callers should reset to False when done so the
+    switch does not leak to unrelated code in the same process.
+    """
+    global _RUNTIME_ASYMPTOTIC
+    _RUNTIME_ASYMPTOTIC = bool(flag)
+
+
+def get_runtime_asymptotic() -> bool:
+    """Return the current value of the runtime asymptotic switch."""
+    return _RUNTIME_ASYMPTOTIC
+
 
 @dataclass
 class BubbleResult:
@@ -459,6 +487,10 @@ def psy_test(
             min_window=min_window,
             advisory=f"Insufficient data for PSY test ({T} months < min window {min_window}).",
         )
+
+    # An explicit use_asymptotic=True wins; otherwise fall back to the
+    # process-wide runtime switch (default False = original bootstrap+cache).
+    use_asymptotic = use_asymptotic or _RUNTIME_ASYMPTOTIC
 
     log_prices = np.log(prices)
 
