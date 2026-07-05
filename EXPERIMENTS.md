@@ -1052,3 +1052,41 @@ DFR-carry sensitivity block ≈ identical (rule vs secondary +0.1665, p=0.0128) 
 2. Morning report should quote the E8e decomposition in its corrected form: timing layer −0.610 over **6** deviating windows; overlay-only +0.18 EUR/t (win 0.60) on the 35 schedule-identical windows — and must keep quoting the fee-0.20 conservative cell beside E8a.
 3. Strategy labels from the optimizer are not schedules — any future window-level analysis must classify by allocation content (`allocation == {SPOT: need}`), not by the `LUMP_SUM` string.
 4. Family m=88 is FINAL for tonight; no rows remain unregistered or pending.
+
+---
+
+=== ITERATION 3 SUMMARY ===          (written 2026-07-05, branch `prediction-moonshot`; FINAL composition round of the overnight loop; every headline below skeptic-verified by V-iter3 with fresh code, 0 failed checks)
+
+## What ran / final status (skeptic-corrected)
+
+| Item | Status | Gates | One-line result (incl. skeptic corrections) |
+|---|---|---|---|
+| Exp #3 — Sybilion battery verdict (E-SYB) | **FAIL (conclusive at n=4, UNDERPOWERED)** | G1 ✓ G2 ✗ G3 ✗ | Sybilion pooled CRPS 5.248 vs best pre-committed naive (seasonal_naive_m12) 4.705 → **ratio 1.1156 (+11.6% worse), pooled DM p=0.791**; cover80 0.583 (overconfident bands — the loss is band WIDTH, not point accuracy); harvest cost 0c. **V-iter3: CONFIRMED** — artifact-level alignment, fresh CRPS/baselines/DM exact, FAIL is HAC-lag-invariant (p=0.79–0.84); E-SYB-b non-computability (h=6 ≥ T=4) confirmed. |
+| Exp #8 — G5-A auction-avoidance economics (WHERE) | **DONE — carry ambiguity CLOSED; G5(a) FAIL via timing layer; G5(b) PASS** | G1 ✓ G3 ✓ (E8a/E8b/E8d survive BH) G5(a) ✗ G5(b) ✓ | Real 3M-Euribor carry (realized Euribor−DFR spread **−0.8 bp** — the V-E1 +50 bp stress never materialized): **E8a +0.106 EUR/t vs always-secondary (p=4.0e-5)**, conservative fee-0.20 cell **+0.025 n.s. (p=0.170)** — always quoted beside it; **E8b +0.264 EUR/t vs always-auction (p=2.2e-16), grows with fee** — the assumption-robust avoidance leg. Window level (n=41, hardening uncovered-tons semantics): composed plan FAILS G5(a) vs buy-now (E8e −0.442, p=0.817) — the drag is the no-skill WHEN layer, not the overlay. **V-iter3 CORRECTION: 6/41 windows (not 4/41) deviate from buy-now by SCHEDULE** (2 LUMP_SUM plans execute 100% at h1); timing −0.610 = −0.520 (4 labeled) + −0.090 (2 hidden); **overlay-only on the 35 truly schedule-identical (pure-SPOT) windows = +0.1815 EUR/t, win 0.600** (the landed +0.0796/0.595 was diluted; correction favors the overlay; no registered row changes). |
+| Exp #9 — G5-B/C overlay + sizing (ONE harness) | **DONE — G5 NOT PASSED (expected); QA finding shipped** | G1 ✓ (repro guard 0.0) G5 ✗ | All arms lose to buy-now-100% (base −0.427, overlay/feed arms −0.180 EUR/t; win 0/23; p ≥ 0.846); RED latch fired **0/23** (0 PSY flags at the quarterly origins — within chance; cross-checked vs independent exp007 episode dating). **QA finding: the CVaR engine is nearly band-feed-INSENSITIVE** — B/C_ewma/C_conf/BC decision-identical on 23/23 windows (differ from base on exactly {2024-01, 2024-04}); allocation pinned by the front-load prior/spot-vertex, not sigma. Feed swap (EWMA vol + conformal bands) is safe (+0.247 EUR/t vs base, p=0.152 n.s., CVaR95 unchanged) — ship as honesty upgrade, book no EUR. **V-iter3: CONFIRMED** (grid = complete 23-window set, no selection; arm identity verified; all 9 p's exact). |
+| Exp #10 — T5 EUTL deficit bands (WHAT) | **PASS — T5a coverage gate + T5d/T5e survive BH** | G1 ✓ G2 ✓ G3 ✓ G4 ✓ (G5 by design not attempted) | 95,260 OOS installation-years 2014–2023: **cov80 0.8020 / cov90 0.9041, every year in-band** (T5a); empirical-ratio bands beat log-Gaussian **−42.6% CRPS (p=2.9e-9, 10/10 years)** (T5d); size-conditional quantiles −4.8% (p=2.4e-4, 10/10) (T5e); fa-arithmetic −7.0% ships as ARITHMETIC (T5b falls at BH); sector trend FAIL (T5c). **V-iter3: CONFIRMED via full fresh rebuild from raw parquet** (n, MAE/CRPS, coverage, all DM p's exact; shuffle control robust at a different seed). |
+| Skeptic V-iter3 — FINAL adversarial pass | DONE — **0 failed checks** | — | Every headline of Exp #3/#8/#9/#10 + final BH m=88 replicated with fresh in-file code (no eval.py imports on verification paths); ONE substantive correction (E8e decomposition, above). Spend 0c. |
+| V2 (this task) — morning report + final commit | DONE | — | Final BH independently re-collected from `experiments.jsonl` and re-run through `eval.benjamini_hochberg`: **m=88, 13 survivors, IDENTICAL set** (double-check passed). Live balance probe: 7,138c. `MORNING_REPORT.md` written at repo root. |
+
+## FINAL full-family Benjamini-Hochberg (q=0.10, m=88) — double-checked by this task (machine collection incl. exp007 `bh_family_rows` + E-SYB-b as NaN; identical to Exp #9's and V-iter3's sets)
+
+| | Rows (raw p → BH-adjusted p) |
+|---|---|
+| **FINAL SURVIVORS (13)** | E8b (2.2e-16 → 1.9e-14) · T5d (2.9e-9 → 1.3e-7) · E8a (4.0e-5 → 1.0e-3) · E1g (4.6e-5 → 1.0e-3) · E1a (5.7e-5 → 1.0e-3) · T5e (2.4e-4 → 3.5e-3) · E6a (2.45e-3 → 0.031) · E3h (2.87e-3 → 0.032) · E1f (6.66e-3 → 0.059) · E3g (7.05e-3 → 0.059) · E2l (7.93e-3 → 0.059) · E2p (8.11e-3 → 0.059) · E8d (9.19e-3 → 0.062) |
+| Nearest misses | E2t (0.0246) · E2x (0.0250) · E6b (0.0255) · E6d (0.0416) · E8c (0.0844) — all other rows also fall |
+
+**Final claim status after the pre-registered G2 screens:**
+- **CLAIMABLE (price axis, 4): E1a, E1f, E1g (auction-AVOIDANCE framing — robust only vs always-auction), E6a (recency-base-rate + PSY-persistence-latch framing).**
+- **CLAIMABLE (WHAT axis): T5a (calibration gate), T5d, T5e.**
+- Survive BH but NOT claimable: E3g/E3h (<2% effect floor), E2l/E2p (binding baseline EWMA failed), E8d (n=41 — support for E8a only), E8b/E8a carry the avoidance economics with the fee-0.20 conservative cell quoted beside them.
+- All G5 composition rows FAIL: no composed system beats buy-now-100% — consistent with Exp #0 ground truth and honest by construction (no WHEN skill exists in the tested set).
+
+## Spend (final; live `GET /api/v1/me` this task)
+
+- Balance **7,138c (EUR 71.38)**; headroom above the 3,000c hard floor: 4,138c. **Iteration-3 spend: 0c** (harvest/scoring/skeptic/report all free GETs or local).
+- **Night total: 1,585c (EUR 15.85)** by balance delta 8,723 → 7,138 (pilot A 411c + batch-2 settles 393+387+392c + 2c metering rounding). Battery-attributable: 1,583c.
+- No further submissions; the Sybilion axis is closed for tonight (12-month API recency wall makes historical-origin audits structurally impossible; any future audit must be prospective).
+
+## Iteration-3 net
+
+The composition round closed the loop: the strongest surviving claim (auction avoidance) survives REAL carry data and translates to window level without worsening CVaR95; the WHAT axis gained a calibrated, deterministic-arithmetic deficit-band recipe; the composed G5(a) gate fails exactly as an honest no-alpha stack must; and the final skeptic pass reproduced every registered number from fresh code. Full production stack: **rw_drift_log + split-conformal bands · EWMA(0.94) vol · roll20 auction-avoidance WHERE rule · recency/PSY RED-latch WHEN gate · EUTL deficit arithmetic + empirical-ratio bands → CVaR optimizer — zero external forecast dependency.** See `MORNING_REPORT.md` (repo root) for the founder-facing page.
