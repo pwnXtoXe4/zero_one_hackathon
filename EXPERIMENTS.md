@@ -16,6 +16,8 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | 0 | Harness repro — published hardening floor/ceiling backtest numbers reproduce | harness integrity (pre-req T1–T6) | exact match (naive spot −2.45%, DM p=8.9e-11 vs published −2.4%, p≈9e-11) | PASS (repro — no new hypothesis, excluded from BH family) |
 | D2 | Data infra — daily EUA + driver matrix (no hypothesis tested) | data layer for E2–E5 | n/a — validation only (CO2.L ret-corr 0.961; EUA vs monthly-JSON median dev 5.8%) | DONE (infra — excluded from BH family) |
 | D3 | Data infra — real EUTL installation-level compliance panel (no hypothesis tested) | WHAT-volume axis (replaces synthetic Climate-TRACE) | n/a — validation only (EUTL vs EEA aggregate worst rel-dev 0.040%, 22 DE/AT country-years) | DONE (infra — excluded from BH family) |
+| E1a (provisional) | Auction discount forecastable: rolling-20 mean of clearing-vs-settle discount beats zero-prediction OOS | T-auction (E1) | roll20 MAE 1.3244 vs zero 1.4384 (−7.9%), p(vs 0)=5.73e-5, 837 OOS folds; expanding p=0.986, ridge p=0.746 both FAIL | PROVISIONAL — full entry owed by E1 task (artifacts landed 03:21, log `moonshot/experiments/exp002_stdout_validated.log`); ledger row recorded per iron rule 4; INCLUDE p=5.73e-5 in BH family |
+| E-SYB-pilot | Sybilion battery pilot A (origin 2025-10, train 127 pts, backtest:false) | Sybilion skill upper-bound (battery) | CRPS 4.632 vs best naive (seasonal-m12) 4.523 → ratio 1.024; n=1 origin, NO inference — pilot only, no p-value | PENDING (no BH row — no test statistic at n=1; battery batch 2 decides) |
 
 ---
 
@@ -176,3 +178,50 @@ Research-only (no jobs submitted, no hypothesis tested — **no G4 ledger row**,
 **Caveats for downstream use:** annual resolution; Oct-2024 snapshot ⇒ **no verified emissions for 2024/2025** (2024 compliance round closed after snapshot; EEA aggregate xlsx has 2024–2025 country×sector values incl. gap-filled estimates if needed); free-allocation rows for 2026+ are zeros and were dropped; `verified_emissions` NaN = not reported (closed/exempt installation-years), not zero.
 
 **Wall-time:** ~25 min.
+
+---
+
+=== ITERATION 1 SUMMARY ===          (written 2026-07-05 ~03:30 CEST, branch `prediction-moonshot`)
+
+## What ran / gate status
+
+| Item | Status | Gates | One-line result |
+|---|---|---|---|
+| Infra F2 — shared eval module (`moonshot/eval.py`) | DONE | n/a (infra) | 48 tests green; walk-forward splits + purge/embargo, pinball/CRPS/MASE/QLIKE/coverage, DM(NW-HAC+HLN), BH helper, leakage guards |
+| Exp #0 — harness repro | **PASS** | G2 ✓ G3 ✓ (repro IS the replication); G1/G5 n/a | All 12 published floor/ceiling numbers reproduce exactly (naive spot −2.45%, p=8.9e-11, win 0/8; oracle 4/8). Harness trusted. `changepoint_online` is a silent-dependency hazard — must be installed. |
+| Infra D1 — EEX auction panel | DONE | n/a | 2,007 real EUA auctions 2017-01..2026-07, validated vs EEX's own cover-ratio column and spot-checks |
+| Infra D2 — daily driver matrix | DONE | n/a | 2,848 EUA trading days × 14 cols, all-real (futures CSV + Yahoo/FRED/ECB/Ember), ffill≤3, features-at-origin safe. Flagged `data/raw/eua_prices_monthly.json` as UNRELIABLE in 2024 (up to 25.7% off) — banned as reference series. |
+| Research D4 — Sybilion battery spec | DONE | n/a | 21-origin truncation battery designed, budget ladder + abort rules; PASS = upper bound only (possible index lookahead), FAIL = conclusive |
+| Infra D3 — EUTL compliance panel | DONE | n/a | 411,516 installation-year rows (19,596 installations, 2005–2025) from euets.info Union-Registry dump; worst dev vs independent EEA aggregate 0.040%. Synthetic Climate-TRACE panel fully replaced. **D3 is NOT blocked — no retry needed.** |
+| E-SYB baselines + Pilot A | PARTIAL | G2 pending (needs ≥12 origins) | Naive band baselines committed pre-submission (d5c040a). Pilot A (origin 2025-10) submitted 01:01 UTC; runner process died post-submit; job settled server-side at **411c**; artifact recovered + scored during this summary: Sybilion CRPS 4.632 vs best naive (seasonal-m12) 4.523 → **ratio 1.024 (does NOT beat best naive on this 1 origin)**; beats RW-drift-log (6.79) and GARCH11-log (6.65); ~ties RW-arith (4.68). n=1 → no inference. |
+| E1 — auction discount OOS (exp002) | RAN, entry pending | G2 ✓ (837 OOS folds ≥ 40) G4 row added (provisional) | `moonshot/experiments/exp002_auction_discount.py` on 987 auctions 2021-10..2026-05: roll20 MAE 1.3244 beats zero 1.4384 (p=5.73e-5); expanding (p=0.986) and ridge (p=0.746) FAIL vs zero — only the rolling-mean-of-discount carries signal, feature models add nothing. Full EXPERIMENTS.md entry + skeptic verdict still owed by the E1 task. |
+
+**Passed:** Exp #0 (repro). **Failed:** E1's ridge/expanding legs (vs zero baseline). **No experiment has yet cleared the full G1–G5 chain** — iteration 1 was deliberately infra + floor-setting.
+
+## Spend status (live probe 2026-07-05 ~01:25 UTC)
+
+- `GET https://api.sybilion.dev/api/v1/me` → **balance 8,311c (EUR 83.11)**, tier 2, tranche expires 2026-09-13.
+- Spent tonight: **412c** (Pilot-A job 411c + rounding). Headroom above the 3,000c hard stop: **5,311c**.
+- **Cost-model finding (kills a D4 assumption):** `backtest:false` did NOT make the job cheap — Pilot A (train 127 pts) cost 411c, same league as the historical 382–386c `backtest:true` jobs. The cheap 12–50c June-29 jobs were SHORT truncations ⇒ cost likely scales with series length / signal retrieval, not the backtest flag. **Do not launch batch 2 before Pilot B (origin 2021-01, shortest series) resolves the cost curve.** At a pessimistic 411c/job the remaining budget affords ~12 more jobs — exactly the spec's 12-origin verdict floor, with zero slack.
+
+## Data inventory — data/moonshot/*.parquet (all REAL, local-only; /data gitignored, builders committed)
+
+| File | Shape | Provenance |
+|---|---|---|
+| `auction_panel.parquet` | 2,007 × 14 | EEX public auction reports 2017–2026 (Infra D1) |
+| `daily_drivers.parquet` | 2,848 × 14 | Futures CSV + Yahoo/FRED/ECB SDMX/Ember, fetched 2026-07-05, raw cached (Infra D2) |
+| `eutl_compliance.parquet` | 411,516 × 17 | euets.info EUTL dump Oct-2024 + EEA Apr-2026 cross-check (Infra D3) |
+| `auction_discount_dataset.parquet` | 1,985 × 53 | D1 panel ⨝ daily futures settle (E1/exp002 feature set) |
+| `sybilion_battery/origin_2025-10.json` | 1 artifact (6 months × 19 quantiles, 0 validation issues) | Sybilion job 60b5fc45, recovered post-crash |
+
+## PRIORITIZED QUEUE — ITERATION 2
+
+1. **E2 GARCH/HAR-RV volatility (h ∈ {1,5,21}d)** — top priority, prior HIGH (best-replicated skill in EUA literature). `daily_drivers.parquet` ready; `pip install arch`. Baselines FIRST on identical splits: EWMA(λ=0.94) + GARCH(1,1) on QLIKE via `moonshot/eval.py`. DM one-sided, row into G4 ledger.
+2. **Sybilion battery Pilot B (single job, origin 2021-01, shortest series)** — resolves whether cost scales with series length (expected ≪411c) or is flat (~411c ⇒ battery barely affordable). One job, decision-relevant, then STOP and re-plan the ladder. Hard stop stands at 3,000c.
+3. **E3 calibrated bands + Chronos-2 zero-shot** — run the **E4 classical floor first** (statsforecast AutoARIMA/AutoETS/AutoTheta — MANDATORY per RESEARCH_INPUTS before crediting any foundation model), then Chronos-2 zero-shot + conformal band calibration on the same folds. Coverage + CRPS vs floor.
+4. **Sybilion battery batch 2** — ONLY after Pilot B fixes the cost curve. Budget ladder re-derived; verdict floor 12 origins; abort rules from D4 spec unchanged; log every settle to `moonshot/sybilion_battery_spend_log.jsonl`.
+5. **E6 regime overlay (PSY/GSADF + FOCuS WHEN-gate)** — Brier vs unconditional base rate; economic leg G5 must use hardening cost semantics (uncovered-tons charge; worktree at `C:/Users/masho/AppData/Local/Temp/claude/hardening_repro`).
+6. **E5 Chronos fine-tune A/B** — CONDITIONAL: only if E3 shows a pulse (zero-shot within striking distance of the classical floor). LoRA only, vs its own zero-shot.
+7. **Hygiene:** E1 task owes its full EXPERIMENTS.md entry + skeptic verdict for the provisional E1a ledger row; `daily_overlap` robust-validation stage results should be checked/merged; end-of-night BH q=0.10 across the whole G4 family.
+
+*(Queue item "D3 retry if blocked" dropped — D3 completed successfully, nothing blocked.)*

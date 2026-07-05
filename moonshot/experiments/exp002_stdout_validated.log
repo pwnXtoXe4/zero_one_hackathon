@@ -1,0 +1,6 @@
+dataset: 987 auctions 2021-10-18 .. 2026-05-29  |  OOS folds: 837 (2022-07-04 .. 2026-05-29)
+target d_pct: mean -0.089%  sd 2.117%  share d<0: 0.530  dropped(no settle): 22
+[zero     ] MAE 1.4384  p(vs 0) 5.00e-01  p(vs r20) 1.000
+[expanding] MAE 1.4815  p(vs 0) 9.86e-01  p(vs r20) 1.000
+[roll20   ] MAE 1.3244  p(vs 0) 5.73e-05  p(vs r20) 0.500
+[ridge    ] MAE 1.5005  p(vs 0) 7.46e-01  p(vs r20) 0.973  (12.8s)
