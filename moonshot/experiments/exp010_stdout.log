@@ -1,0 +1,33 @@
+panel: 16337 stationary installations, years 2005..2023
+
+=== PASS 1: baselines (b0 naive-net-persistence, b1 fa-aware persistence, m0 log-Gaussian band) ===
+  T=2014 n=10597 n_cal= 80095 MAE b0=  26801.8 b1=  25548.0 CRPS m0=  41772.8 sigma_log=0.756
+  T=2015 n=10358 n_cal= 90692 MAE b0=  26864.5 b1=  24819.8 CRPS m0=  40758.2 sigma_log=0.761
+  T=2016 n=10169 n_cal=101050 MAE b0=  29437.8 b1=  28073.2 CRPS m0=  42793.8 sigma_log=0.762
+  T=2017 n=10066 n_cal=111219 MAE b0=  24141.0 b1=  22821.3 CRPS m0=  39046.1 sigma_log=0.762
+  T=2018 n= 9995 n_cal=121285 MAE b0=  22315.9 b1=  20874.4 CRPS m0=  38889.2 sigma_log=0.755
+  T=2019 n= 9988 n_cal=131280 MAE b0=  31700.3 b1=  31124.7 CRPS m0=  41069.4 sigma_log=0.751
+  T=2020 n= 9774 n_cal=141268 MAE b0=  28069.3 b1=  28181.5 CRPS m0=  37690.7 sigma_log=0.752
+  T=2021 n= 8169 n_cal=151042 MAE b0=  41881.3 b1=  31065.4 CRPS m0=  38444.1 sigma_log=0.752
+  T=2022 n= 8144 n_cal=159211 MAE b0=  29440.0 b1=  27587.3 CRPS m0=  39132.2 sigma_log=0.758
+  T=2023 n= 8000 n_cal=167355 MAE b0=  35968.8 b1=  34433.1 CRPS m0=  40929.9 sigma_log=0.763
+baselines written -> exp010_baselines.json: pooled MAE b0=29270.4 b1=27208.5 CRPS m0=40106.2 cov m0={0.8: 0.8942473231156834, 0.9: 0.9182133109384841}
+
+=== PASS 2: models (b2 sector-trend, m1 pooled empirical band, m2 size-conditional band) ===
+  T=2014 MAE b2=  25794.6  CRPS m1=  22235.6 m2=  20587.4 m2shuf=  22245.9
+  T=2015 MAE b2=  26945.3  CRPS m1=  22595.0 m2=  20972.0 m2shuf=  22612.9
+  T=2016 MAE b2=  28272.6  CRPS m1=  24681.9 m2=  23447.4 m2shuf=  24635.8
+  T=2017 MAE b2=  24041.3  CRPS m1=  20697.9 m2=  19051.4 m2shuf=  20692.7
+  T=2018 MAE b2=  21107.1  CRPS m1=  18792.2 m2=  16901.0 m2shuf=  18831.9
+  T=2019 MAE b2=  28535.1  CRPS m1=  24899.5 m2=  24325.8 m2shuf=  24937.9
+  T=2020 MAE b2=  24875.4  CRPS m1=  22021.7 m2=  21418.2 m2shuf=  22077.7
+  T=2021 MAE b2=  39848.3  CRPS m1=  27043.1 m2=  26750.4 m2shuf=  27075.8
+  T=2022 MAE b2=  34333.8  CRPS m1=  23179.6 m2=  22155.4 m2shuf=  23227.7
+  T=2023 MAE b2=  35435.7  CRPS m1=  25539.9 m2=  25400.3 m2shuf=  25410.6
+T5b_b1_vs_b0_mae: pooled ratio 0.9296 p(lag0)=0.02495 p(lag1)=0.01665 wins 9/10
+T5c_b2_vs_b1_mae: pooled ratio 1.0454 p(lag0)=0.8767 p(lag1)=0.8568 wins 2/10
+T5d_m1_vs_m0_crps: pooled ratio 0.5745 p(lag0)=2.867e-09 p(lag1)=1.267e-08 wins 10/10
+T5e_m2_vs_m1_crps: pooled ratio 0.9518 p(lag0)=0.0002369 p(lag1)=0.0006477 wins 10/10
+T5a coverage gate m1: cov80=0.8020 cov90=0.9041 PASS=True
+
+results -> exp010_results.json  wall=2.0s
