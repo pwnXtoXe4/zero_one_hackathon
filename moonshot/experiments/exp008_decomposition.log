@@ -1,0 +1,41 @@
+{
+  "n_windows": 41,
+  "n_lump_sum": 37,
+  "overlay_effect_all": 0.1676927241673724,
+  "timing_effect_all": -0.6097759579027429,
+  "rule_vs_buy_now_lump_sum_only": {
+    "n": 37,
+    "mean_eur_t": 0.07959761609880363,
+    "win_rate": 0.5945945945945946
+  },
+  "non_lump_windows": [
+    {
+      "m0": "2023-01",
+      "strategy": "BALANCED",
+      "timing_loss_eur_t": 6.7312
+    },
+    {
+      "m0": "2024-01",
+      "strategy": "BALANCED",
+      "timing_loss_eur_t": 1.1679
+    },
+    {
+      "m0": "2024-02",
+      "strategy": "LUMP_BACK",
+      "timing_loss_eur_t": 14.7406
+    },
+    {
+      "m0": "2024-06",
+      "strategy": "BALANCED",
+      "timing_loss_eur_t": -1.3207
+    }
+  ],
+  "halves_rule_vs_secondary_mean": {
+    "H1": 0.2645575552461679,
+    "H2": 0.07544050409232908
+  },
+  "halves_rule_vs_auction_mean": {
+    "H1": 0.11373623165125117,
+    "H2": 0.2959881670074803
+  }
+}

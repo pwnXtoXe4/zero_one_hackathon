@@ -1,0 +1,577 @@
+{
+  "engine": "hardening worktree origin/hardening-prototype @5d87b56",
+  "config": {
+    "forecast_mode": "naive",
+    "warmup_months": 48,
+    "step_months": 1,
+    "min_windows": 6,
+    "seed": 42,
+    "use_asymptotic_psy": true,
+    "allowances_needed": 1000000,
+    "n_paths": 4000,
+    "start_date": "2022-07-01",
+    "prices_file": "eu_ets_monthly_prices.json (134 months, validated Exp #0)"
+  },
+  "n_windows": 46,
+  "plans": [
+    {
+      "eval_date": "2022-07-01",
+      "spot_price": 78.55,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 78550000.0,
+      "realized_cost_spot_monthlyjson": 78550000.0
+    },
+    {
+      "eval_date": "2022-08-01",
+      "spot_price": 80.03,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 80030000.0,
+      "realized_cost_spot_monthlyjson": 80030000.0
+    },
+    {
+      "eval_date": "2022-09-01",
+      "spot_price": 66.73,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 66730000.00000001,
+      "realized_cost_spot_monthlyjson": 66730000.00000001
+    },
+    {
+      "eval_date": "2022-10-01",
+      "spot_price": 79.97,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 79970000.0,
+      "realized_cost_spot_monthlyjson": 79970000.0
+    },
+    {
+      "eval_date": "2022-11-01",
+      "spot_price": 84.9,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 84900000.0,
+      "realized_cost_spot_monthlyjson": 84900000.0
+    },
+    {
+      "eval_date": "2022-12-01",
+      "spot_price": 79.4,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 79400000.0,
+      "realized_cost_spot_monthlyjson": 79400000.0
+    },
+    {
+      "eval_date": "2023-01-01",
+      "spot_price": 90.13,
+      "strategy": "BALANCED",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 281472,
+        "h1": 267744,
+        "h3": 242265,
+        "h6": 208519
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 90376427.72,
+      "realized_cost_spot_monthlyjson": 90130000.0
+    },
+    {
+      "eval_date": "2023-02-01",
+      "spot_price": 95.88,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 95880000.0,
+      "realized_cost_spot_monthlyjson": 95880000.0
+    },
+    {
+      "eval_date": "2023-03-01",
+      "spot_price": 91.75,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 91750000.0,
+      "realized_cost_spot_monthlyjson": 91750000.0
+    },
+    {
+      "eval_date": "2023-04-01",
+      "spot_price": 87.65,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 87650000.0,
+      "realized_cost_spot_monthlyjson": 87650000.0
+    },
+    {
+      "eval_date": "2023-05-01",
+      "spot_price": 80.77,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 80770000.0,
+      "realized_cost_spot_monthlyjson": 80770000.0
+    },
+    {
+      "eval_date": "2023-06-01",
+      "spot_price": 89.57,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 89570000.0,
+      "realized_cost_spot_monthlyjson": 89570000.0
+    },
+    {
+      "eval_date": "2023-07-01",
+      "spot_price": 86.81,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 86810000.0,
+      "realized_cost_spot_monthlyjson": 86810000.0
+    },
+    {
+      "eval_date": "2023-08-01",
+      "spot_price": 86.03,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 86030000.0,
+      "realized_cost_spot_monthlyjson": 86030000.0
+    },
+    {
+      "eval_date": "2023-09-01",
+      "spot_price": 81.45,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 81450000.0,
+      "realized_cost_spot_monthlyjson": 81450000.0
+    },
+    {
+      "eval_date": "2023-10-01",
+      "spot_price": 79.41,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 79410000.0,
+      "realized_cost_spot_monthlyjson": 79410000.0
+    },
+    {
+      "eval_date": "2023-11-01",
+      "spot_price": 70.56,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 70560000.0,
+      "realized_cost_spot_monthlyjson": 70560000.0
+    },
+    {
+      "eval_date": "2023-12-01",
+      "spot_price": 77.98,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 77980000.0,
+      "realized_cost_spot_monthlyjson": 77980000.0
+    },
+    {
+      "eval_date": "2024-01-01",
+      "spot_price": 64.4,
+      "strategy": "BALANCED",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 219156,
+        "h1": 230392,
+        "h3": 254623,
+        "h6": 295829
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 65220082.44,
+      "realized_cost_spot_monthlyjson": 64400000.00000001
+    },
+    {
+      "eval_date": "2024-02-01",
+      "spot_price": 56.44,
+      "strategy": "LUMP_BACK",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "h6": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 70300000.0,
+      "realized_cost_spot_monthlyjson": 56440000.0
+    },
+    {
+      "eval_date": "2024-03-01",
+      "spot_price": 61.93,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 61930000.0,
+      "realized_cost_spot_monthlyjson": 61930000.0
+    },
+    {
+      "eval_date": "2024-04-01",
+      "spot_price": 69.2,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "h1": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 74070000.0,
+      "realized_cost_spot_monthlyjson": 69200000.0
+    },
+    {
+      "eval_date": "2024-05-01",
+      "spot_price": 74.07,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "h1": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 67360000.0,
+      "realized_cost_spot_monthlyjson": 74070000.0
+    },
+    {
+      "eval_date": "2024-06-01",
+      "spot_price": 67.36,
+      "strategy": "BALANCED",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "h1": 662561,
+        "h6": 337439
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 70026232.86999999,
+      "realized_cost_spot_monthlyjson": 67360000.0
+    },
+    {
+      "eval_date": "2024-07-01",
+      "spot_price": 69.24,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 69240000.0,
+      "realized_cost_spot_monthlyjson": 69240000.0
+    },
+    {
+      "eval_date": "2024-08-01",
+      "spot_price": 70.3,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 70300000.0,
+      "realized_cost_spot_monthlyjson": 70300000.0
+    },
+    {
+      "eval_date": "2024-09-01",
+      "spot_price": 65.56,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 65560000.0,
+      "realized_cost_spot_monthlyjson": 65560000.0
+    },
+    {
+      "eval_date": "2024-10-01",
+      "spot_price": 64.58,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 64580000.0,
+      "realized_cost_spot_monthlyjson": 64580000.0
+    },
+    {
+      "eval_date": "2024-11-01",
+      "spot_price": 68.4,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 68400000.0,
+      "realized_cost_spot_monthlyjson": 68400000.0
+    },
+    {
+      "eval_date": "2024-12-01",
+      "spot_price": 71.57,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 71570000.0,
+      "realized_cost_spot_monthlyjson": 71570000.0
+    },
+    {
+      "eval_date": "2025-01-01",
+      "spot_price": 82.19,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 82190000.0,
+      "realized_cost_spot_monthlyjson": 82190000.0
+    },
+    {
+      "eval_date": "2025-02-01",
+      "spot_price": 69.56,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 69560000.0,
+      "realized_cost_spot_monthlyjson": 69560000.0
+    },
+    {
+      "eval_date": "2025-03-01",
+      "spot_price": 67.13,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 67130000.0,
+      "realized_cost_spot_monthlyjson": 67130000.0
+    },
+    {
+      "eval_date": "2025-04-01",
+      "spot_price": 65.82,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 65819999.99999999,
+      "realized_cost_spot_monthlyjson": 65819999.99999999
+    },
+    {
+      "eval_date": "2025-05-01",
+      "spot_price": 69.61,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 69610000.0,
+      "realized_cost_spot_monthlyjson": 69610000.0
+    },
+    {
+      "eval_date": "2025-06-01",
+      "spot_price": 68.97,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 68970000.0,
+      "realized_cost_spot_monthlyjson": 68970000.0
+    },
+    {
+      "eval_date": "2025-07-01",
+      "spot_price": 72.66,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 72660000.0,
+      "realized_cost_spot_monthlyjson": 72660000.0
+    },
+    {
+      "eval_date": "2025-08-01",
+      "spot_price": 72.99,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 72990000.0,
+      "realized_cost_spot_monthlyjson": 72990000.0
+    },
+    {
+      "eval_date": "2025-09-01",
+      "spot_price": 75.72,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 75720000.0,
+      "realized_cost_spot_monthlyjson": 75720000.0
+    },
+    {
+      "eval_date": "2025-10-01",
+      "spot_price": 78.54,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 78540000.0,
+      "realized_cost_spot_monthlyjson": 78540000.0
+    },
+    {
+      "eval_date": "2025-11-01",
+      "spot_price": 83.26,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 83260000.0,
+      "realized_cost_spot_monthlyjson": 83260000.0
+    },
+    {
+      "eval_date": "2025-12-01",
+      "spot_price": 85.73,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 85730000.0,
+      "realized_cost_spot_monthlyjson": 85730000.0
+    },
+    {
+      "eval_date": "2026-01-01",
+      "spot_price": 79.8,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 79800000.0,
+      "realized_cost_spot_monthlyjson": 79800000.0
+    },
+    {
+      "eval_date": "2026-02-01",
+      "spot_price": 69.02,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 69020000.0,
+      "realized_cost_spot_monthlyjson": 69020000.0
+    },
+    {
+      "eval_date": "2026-03-01",
+      "spot_price": 71.47,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 71470000.0,
+      "realized_cost_spot_monthlyjson": 71470000.0
+    },
+    {
+      "eval_date": "2026-04-01",
+      "spot_price": 72.78,
+      "strategy": "LUMP_SUM",
+      "allowances_needed": 1000000,
+      "allocation": {
+        "SPOT": 1000000
+      },
+      "uncovered_tons": 0,
+      "realized_cost_agent_monthlyjson": 72780000.0,
+      "realized_cost_spot_monthlyjson": 72780000.0
+    }
+  ]
+}

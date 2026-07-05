@@ -1,0 +1,580 @@
+{
+  "meta": {
+    "registered_id": "G5A/exp008",
+    "threshold_pct": -0.1,
+    "era_start": "2021-10-18",
+    "euribor_source": "ECB Data Portal FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA (monthly avg, percent p.a.), decision-time = month-1 value"
+  },
+  "euribor_dfr_spread_bp": {
+    "mean": -0.8374261170848292,
+    "median": -1.6381000000000034,
+    "min": -35.964999999999954,
+    "max": 67.76667,
+    "by_year_mean": {
+      "2022": 10.635314587155962,
+      "2023": -2.3857142790697714,
+      "2024": -7.257925399061043,
+      "2025": -1.9304673708920124,
+      "2026": 7.010129655172407
+    }
+  },
+  "part_a_meta": {
+    "n_auctions_era": 987,
+    "n_oos": 837,
+    "participation_rate": 0.5364396654719236,
+    "n_participations": 449,
+    "oos_start": "2022-07-04",
+    "oos_end": "2026-05-29"
+  },
+  "part_a_econ_grid": {
+    "dfr_same_day_fee0.05": {
+      "mean_eur_t_all": 0.15682536783358866,
+      "mean_eur_t_per_participation": 0.29234483936907285,
+      "win_rate_participations": 0.5924276169265034,
+      "always_auction_mean_eur_t": -0.1274791837285775,
+      "dm_vs_always_secondary": {
+        "stat": -4.827469882238017,
+        "p": 8.219563057583457e-07
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.082865963905858,
+        "p": 1.1050813717931267e-15
+      }
+    },
+    "dfr_same_day_fee0.10": {
+      "mean_eur_t_all": 0.1300033845599937,
+      "mean_eur_t_per_participation": 0.24234483936907508,
+      "win_rate_participations": 0.5746102449888641,
+      "always_auction_mean_eur_t": -0.17747918372857543,
+      "dm_vs_always_secondary": {
+        "stat": -4.016986550786885,
+        "p": 3.212807473575495e-05
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.67550764558584,
+        "p": 1.0628775290565545e-17
+      }
+    },
+    "dfr_same_day_fee0.20": {
+      "mean_eur_t_all": 0.07635941801279707,
+      "mean_eur_t_per_participation": 0.14234483936906714,
+      "win_rate_participations": 0.5434298440979956,
+      "always_auction_mean_eur_t": -0.2774791837285832,
+      "dm_vs_always_secondary": {
+        "stat": -2.372431729039693,
+        "p": 0.008948425497087482
+      },
+      "dm_vs_always_auction": {
+        "stat": -9.818955229971149,
+        "p": 6.519228549532118e-22
+      }
+    },
+    "dfr_prior_day_fee0.05": {
+      "mean_eur_t_all": 0.1051535998592511,
+      "mean_eur_t_per_participation": 0.19602129862403822,
+      "win_rate_participations": 0.5946547884187082,
+      "always_auction_mean_eur_t": -0.16264473502888366,
+      "dm_vs_always_secondary": {
+        "stat": -3.9323254708767967,
+        "p": 4.554936110208239e-05
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.406542374687566,
+        "p": 9.042819934493353e-17
+      }
+    },
+    "dfr_prior_day_fee0.10": {
+      "mean_eur_t_all": 0.07833161658565613,
+      "mean_eur_t_per_participation": 0.14602129862404048,
+      "win_rate_participations": 0.5612472160356348,
+      "always_auction_mean_eur_t": -0.21264473502888157,
+      "dm_vs_always_secondary": {
+        "stat": -2.939765814473894,
+        "p": 0.001687545375450479
+      },
+      "dm_vs_always_auction": {
+        "stat": -9.05450216492574,
+        "p": 4.745065864720851e-19
+      }
+    },
+    "dfr_prior_day_fee0.20": {
+      "mean_eur_t_all": 0.024687650038459515,
+      "mean_eur_t_per_participation": 0.04602129862403254,
+      "win_rate_participations": 0.49888641425389757,
+      "always_auction_mean_eur_t": -0.3126447350288893,
+      "dm_vs_always_secondary": {
+        "stat": -0.9302712300264221,
+        "p": 0.17624960612274831
+      },
+      "dm_vs_always_auction": {
+        "stat": -10.2979064648988,
+        "p": 8.509096216211058e-24
+      }
+    },
+    "euribor_same_day_fee0.05": {
+      "mean_eur_t_all": 0.15742904951005668,
+      "mean_eur_t_per_participation": 0.29347018806217695,
+      "win_rate_participations": 0.5946547884187082,
+      "always_auction_mean_eur_t": -0.12301434265955102,
+      "dm_vs_always_secondary": {
+        "stat": -4.8568892553979515,
+        "p": 7.116897034688815e-07
+      },
+      "dm_vs_always_auction": {
+        "stat": -7.945951043103444,
+        "p": 3.1089552089322385e-15
+      }
+    },
+    "euribor_same_day_fee0.10": {
+      "mean_eur_t_all": 0.1306070662364617,
+      "mean_eur_t_per_participation": 0.24347018806217913,
+      "win_rate_participations": 0.579064587973274,
+      "always_auction_mean_eur_t": -0.1730143426595489,
+      "dm_vs_always_secondary": {
+        "stat": -4.044797795085434,
+        "p": 2.86072278176651e-05
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.53868026290772,
+        "p": 3.1803681911184504e-17
+      }
+    },
+    "euribor_same_day_fee0.20": {
+      "mean_eur_t_all": 0.07696309968926508,
+      "mean_eur_t_per_participation": 0.1434701880621712,
+      "win_rate_participations": 0.5434298440979956,
+      "always_auction_mean_eur_t": -0.27301434265955665,
+      "dm_vs_always_secondary": {
+        "stat": -2.3967519199082608,
+        "p": 0.008379905712143428
+      },
+      "dm_vs_always_auction": {
+        "stat": -9.683058722021277,
+        "p": 2.1688715146125307e-21
+      }
+    },
+    "euribor_prior_day_fee0.05": {
+      "mean_eur_t_all": 0.10575058796971769,
+      "mean_eur_t_per_participation": 0.19713416955602164,
+      "win_rate_participations": 0.5991091314031181,
+      "always_auction_mean_eur_t": -0.15820439167745212,
+      "dm_vs_always_secondary": {
+        "stat": -3.963611749841246,
+        "p": 4.0066830932049945e-05
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.29248783853608,
+        "p": 2.2047765084381802e-16
+      }
+    },
+    "euribor_prior_day_fee0.10": {
+      "mean_eur_t_all": 0.07892860469612271,
+      "mean_eur_t_per_participation": 0.1471341695560239,
+      "win_rate_participations": 0.5634743875278396,
+      "always_auction_mean_eur_t": -0.20820439167744997,
+      "dm_vs_always_secondary": {
+        "stat": -2.9690007462798205,
+        "p": 0.00153652810927156
+      },
+      "dm_vs_always_auction": {
+        "stat": -8.94296181618531,
+        "p": 1.1979529042624105e-18
+      }
+    },
+    "euribor_prior_day_fee0.20": {
+      "mean_eur_t_all": 0.02528463814892612,
+      "mean_eur_t_per_participation": 0.04713416955601595,
+      "win_rate_participations": 0.48552338530066813,
+      "always_auction_mean_eur_t": -0.30820439167745783,
+      "dm_vs_always_secondary": {
+        "stat": -0.9550265754876128,
+        "p": 0.16992016218687384
+      },
+      "dm_vs_always_auction": {
+        "stat": -10.191758890950062,
+        "p": 2.2563109300797602e-23
+      }
+    }
+  },
+  "E8a": {
+    "stat": -3.963611749841246,
+    "p": 4.0066830932049945e-05
+  },
+  "E8b": {
+    "stat": -8.29248783853608,
+    "p": 2.2047765084381802e-16
+  },
+  "part_b_engine": {
+    "engine": "hardening worktree origin/hardening-prototype @5d87b56",
+    "config": {
+      "forecast_mode": "naive",
+      "warmup_months": 48,
+      "step_months": 1,
+      "min_windows": 6,
+      "seed": 42,
+      "use_asymptotic_psy": true,
+      "allowances_needed": 1000000,
+      "n_paths": 4000,
+      "start_date": "2022-07-01",
+      "prices_file": "eu_ets_monthly_prices.json (134 months, validated Exp #0)"
+    }
+  },
+  "part_b_headline_fee0.05_euribor": {
+    "n_windows": 41,
+    "fee": 0.05,
+    "carry": "euribor",
+    "first_m0": "2022-07",
+    "last_m0": "2025-11",
+    "strategy_counts": {
+      "LUMP_SUM": 37,
+      "BALANCED": 3,
+      "LUMP_BACK": 1
+    },
+    "unit_cost_buy_now": {
+      "mean": 74.3594260004545,
+      "cvar95": 89.58676251865256
+    },
+    "unit_cost_secondary": {
+      "mean": 74.96920195835726,
+      "cvar95": 89.58676251865256
+    },
+    "unit_cost_auction": {
+      "mean": 75.00859401809677,
+      "cvar95": 90.39791335978838
+    },
+    "unit_cost_rule": {
+      "mean": 74.80150923418988,
+      "cvar95": 89.52168053202125
+    },
+    "rule_vs_auction": {
+      "mean_savings_eur_t": 0.20708478390688073,
+      "pooled_pct": 0.0027608140989409113,
+      "win_rate": 0.2926829268292683,
+      "dm": {
+        "stat": -1.4014309411681565,
+        "p": 0.08439848074235493
+      }
+    },
+    "rule_vs_secondary": {
+      "mean_savings_eur_t": 0.1676927241673724,
+      "pooled_pct": 0.0022368215185286644,
+      "win_rate": 0.5853658536585366,
+      "dm": {
+        "stat": -2.458633717111255,
+        "p": 0.009185681858739012
+      }
+    },
+    "rule_vs_buy_now": {
+      "mean_savings_eur_t": -0.4420832337353704,
+      "pooled_pct": -0.005945221171189008,
+      "win_rate": 0.5609756097560976,
+      "dm": {
+        "stat": 0.9147625076778253,
+        "p": 0.8171009928189208
+      }
+    },
+    "secondary_vs_buy_now": {
+      "mean_savings_eur_t": -0.6097759579027429,
+      "pooled_pct": -0.008200385488438489,
+      "win_rate": 0.0975609756097561,
+      "dm": {
+        "stat": 1.2674745832680108,
+        "p": 0.8938425502811597
+      }
+    }
+  },
+  "part_b_conservative_fee0.20_euribor": {
+    "n_windows": 41,
+    "fee": 0.2,
+    "carry": "euribor",
+    "first_m0": "2022-07",
+    "last_m0": "2025-11",
+    "strategy_counts": {
+      "LUMP_SUM": 37,
+      "BALANCED": 3,
+      "LUMP_BACK": 1
+    },
+    "unit_cost_buy_now": {
+      "mean": 74.3594260004545,
+      "cvar95": 89.58676251865256
+    },
+    "unit_cost_secondary": {
+      "mean": 74.96920195835726,
+      "cvar95": 89.58676251865256
+    },
+    "unit_cost_auction": {
+      "mean": 75.15859401809678,
+      "cvar95": 90.54791335978837
+    },
+    "unit_cost_rule": {
+      "mean": 74.89164840839518,
+      "cvar95": 89.54355553202124
+    },
+    "rule_vs_auction": {
+      "mean_savings_eur_t": 0.26694560970158865,
+      "pooled_pct": 0.0035517642817709527,
+      "win_rate": 0.4146341463414634,
+      "dm": {
+        "stat": -1.6653671938474948,
+        "p": 0.051826978220590285
+      }
+    },
+    "rule_vs_secondary": {
+      "mean_savings_eur_t": 0.07755354996207535,
+      "pooled_pct": 0.0010344721290371783,
+      "win_rate": 0.5365853658536586,
+      "dm": {
+        "stat": -1.299223070140125,
+        "p": 0.10065319536412438
+      }
+    },
+    "rule_vs_buy_now": {
+      "mean_savings_eur_t": -0.5322224079406674,
+      "pooled_pct": -0.007157430289166156,
+      "win_rate": 0.5365853658536586,
+      "dm": {
+        "stat": 1.097119393386132,
+        "p": 0.8604248962732658
+      }
+    },
+    "secondary_vs_buy_now": {
+      "mean_savings_eur_t": -0.6097759579027429,
+      "pooled_pct": -0.008200385488438489,
+      "win_rate": 0.0975609756097561,
+      "dm": {
+        "stat": 1.2674745832680108,
+        "p": 0.8938425502811597
+      }
+    }
+  },
+  "part_b_sensitivity_fee0.05_dfr": {
+    "n_windows": 41,
+    "fee": 0.05,
+    "carry": "dfr",
+    "first_m0": "2022-07",
+    "last_m0": "2025-11",
+    "strategy_counts": {
+      "LUMP_SUM": 37,
+      "BALANCED": 3,
+      "LUMP_BACK": 1
+    },
+    "unit_cost_buy_now": {
+      "mean": 74.34970601023893,
+      "cvar95": 89.55936297881787
+    },
+    "unit_cost_secondary": {
+      "mean": 74.95970911014798,
+      "cvar95": 89.55936297881787
+    },
+    "unit_cost_auction": {
+      "mean": 75.00859401809677,
+      "cvar95": 90.39791335978838
+    },
+    "unit_cost_rule": {
+      "mean": 74.79321793355331,
+      "cvar95": 89.5019923909183
+    },
+    "rule_vs_auction": {
+      "mean_savings_eur_t": 0.21537608454344945,
+      "pooled_pct": 0.002871352107886471,
+      "win_rate": 0.2926829268292683,
+      "dm": {
+        "stat": -1.4175170283475316,
+        "p": 0.0820374160605722
+      }
+    },
+    "rule_vs_secondary": {
+      "mean_savings_eur_t": 0.16649117659466042,
+      "pooled_pct": 0.0022210755427295448,
+      "win_rate": 0.5853658536585366,
+      "dm": {
+        "stat": -2.318113452673185,
+        "p": 0.012820118727632761
+      }
+    },
+    "rule_vs_buy_now": {
+      "mean_savings_eur_t": -0.44351192331438277,
+      "pooled_pct": -0.005965214216896886,
+      "win_rate": 0.5365853658536586,
+      "dm": {
+        "stat": 0.9098089154391069,
+        "p": 0.8158134110456273
+      }
+    },
+    "secondary_vs_buy_now": {
+      "mean_savings_eur_t": -0.6100030999090432,
+      "pooled_pct": -0.008204512601906577,
+      "win_rate": 0.07317073170731707,
+      "dm": {
+        "stat": 1.2662448857026876,
+        "p": 0.8936249020797317
+      }
+    }
+  },
+  "E8c": {
+    "stat": -1.4014309411681565,
+    "p": 0.08439848074235493
+  },
+  "E8d": {
+    "stat": -2.458633717111255,
+    "p": 0.009185681858739012
+  },
+  "E8e": {
+    "stat": 0.9147625076778253,
+    "p": 0.8171009928189208
+  },
+  "part_b_decomposition_fee0.05_euribor": {
+    "n_windows": 41,
+    "n_lump_sum": 37,
+    "overlay_effect_all": 0.1676927241673724,
+    "timing_effect_all": -0.6097759579027429,
+    "rule_vs_buy_now_lump_sum_only": {
+      "n": 37,
+      "mean_eur_t": 0.07959761609880363,
+      "win_rate": 0.5945945945945946
+    },
+    "non_lump_windows": [
+      {
+        "m0": "2023-01",
+        "strategy": "BALANCED",
+        "timing_loss_eur_t": 6.7312
+      },
+      {
+        "m0": "2024-01",
+        "strategy": "BALANCED",
+        "timing_loss_eur_t": 1.1679
+      },
+      {
+        "m0": "2024-02",
+        "strategy": "LUMP_BACK",
+        "timing_loss_eur_t": 14.7406
+      },
+      {
+        "m0": "2024-06",
+        "strategy": "BALANCED",
+        "timing_loss_eur_t": -1.3207
+      }
+    ],
+    "halves_rule_vs_secondary_mean": {
+      "H1": 0.2645575552461679,
+      "H2": 0.07544050409232908
+    },
+    "halves_rule_vs_auction_mean": {
+      "H1": 0.11373623165125117,
+      "H2": 0.2959881670074803
+    }
+  },
+  "bh_family_m79": {
+    "m": 79,
+    "survivors": [
+      "E1a",
+      "E1f",
+      "E1g",
+      "E2l",
+      "E2p",
+      "E3g",
+      "E3h",
+      "E6a",
+      "E8a",
+      "E8b",
+      "E8d",
+      "T5d",
+      "T5e"
+    ],
+    "E8_pvalues": {
+      "E8a": 4.0066830932049945e-05,
+      "E8b": 2.2047765084381802e-16,
+      "E8c": 0.08439848074235493,
+      "E8d": 0.009185681858739012,
+      "E8e": 0.8171009928189208
+    },
+    "E8_adjusted_p_survivors": {
+      "E8a": 0.000898625,
+      "E8b": 1.7417734416661623e-14,
+      "E8d": 0.05582068206464476
+    },
+    "family": {
+      "E1a": 5.73e-05,
+      "E1b": 0.986,
+      "E1c": 0.746,
+      "E1d": 0.57,
+      "E1e": 0.935,
+      "E1f": 0.00666,
+      "E1g": 4.55e-05,
+      "E2a": 0.801602,
+      "E2b": 0.501958,
+      "E2c": 0.265252,
+      "E2d": 0.0748498,
+      "E2e": 0.475758,
+      "E2f": 0.181601,
+      "E2g": 0.320532,
+      "E2h": 0.0918216,
+      "E2i": 0.590803,
+      "E2j": 0.229098,
+      "E2k": 0.244447,
+      "E2l": 0.00793235,
+      "E2m": 0.465572,
+      "E2n": 0.05033,
+      "E2o": 0.259227,
+      "E2p": 0.00810571,
+      "E2q": 0.399788,
+      "E2r": 0.138685,
+      "E2s": 0.224445,
+      "E2t": 0.0246312,
+      "E2u": 0.368386,
+      "E2v": 0.085164,
+      "E2w": 0.23487,
+      "E2x": 0.0250463,
+      "E3a": 0.8108,
+      "E3b": 0.4698,
+      "E3c": 0.2037,
+      "E3d": 0.8031,
+      "E3e": 0.64,
+      "E3f": 0.4831,
+      "E3g": 0.007054,
+      "E3h": 0.002868,
+      "E3i": 0.061,
+      "E3j": 0.9653,
+      "E3k": 0.4068,
+      "E3l": 0.2595,
+      "E4a": 0.9703,
+      "E4b": 0.9468,
+      "E4c": 0.3463,
+      "E4d": 0.5791,
+      "E4e": 0.1346,
+      "E4f": 0.08908,
+      "E4g": 0.9668,
+      "E4h": 0.9665,
+      "E4i": 0.379,
+      "E4j": 0.9022,
+      "E4k": 0.5924,
+      "E4l": 0.3643,
+      "E4m": 0.9937,
+      "E4n": 0.6396,
+      "E4o": 0.4102,
+      "E4p": 0.4122,
+      "E4q": 0.22,
+      "E4r": 0.2261,
+      "E4s": 0.7905,
+      "E4t": 0.18,
+      "E4u": 0.1591,
+      "E6a": 0.0024502,
+      "E6b": 0.025486,
+      "E6c": 0.8548,
+      "E6d": 0.04157,
+      "E-SYB-a": 0.7909437567022137,
+      "E-SYB-b": null,
+      "T5b": 0.024952626950146266,
+      "T5c": 0.87669564511234,
+      "T5d": 2.8672863618129903e-09,
+      "T5e": 0.00023693707528529587,
+      "E8a": 4.0066830932049945e-05,
+      "E8b": 2.2047765084381802e-16,
+      "E8c": 0.08439848074235493,
+      "E8d": 0.009185681858739012,
+      "E8e": 0.8171009928189208
+    },
+    "note": "E-SYB-b enters as NaN (counts toward m, never rejects); G5/exp009 rows PENDING - re-run BH when they land",
+    "sensitivity_m_plus3_ns_unchanged": true
+  }
+}

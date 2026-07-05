@@ -92,6 +92,20 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | T5c | sector-trend naive (ve(T−1)·g_sector) beats fa-aware persistence on pooled net MAE | T5 (WHAT axis) | MAE 28,445 vs 27,208 (ratio 1.0454 — WORSE), p=0.877, wins 2/10 years | FAIL (4th independent confirmation that cross-sectional/aggregate features add nothing — after E1c/d, E4j–l, E3j–l); raw p in BH family |
 | T5d | pooled empirical-ratio bands (m1) beat log-Gaussian persistence bands (m0) on pooled CRPS | T5 (WHAT axis) | CRPS 23,040 vs 40,106 t (ratio **0.5745**, −42.6%), p=2.87e-9 (year-clustered DM-HLN, T=10), 10/10 years | **PASS G1/G2/G4; survives BH m=74 (adj p=2.1e-7)**; INCLUDE p=2.87e-9 in BH family (full entry Exp #10) |
 | T5e | size-conditional ratio quantiles (m2, buckets 10kt/100kt) beat pooled quantiles (m1) on pooled CRPS | T5 (WHAT axis) | CRPS 21,929 vs 23,040 (ratio **0.9518**, −4.8%), p=2.37e-4, 10/10 years; bucket-cut steps 5k/50k and 20k/200k no flip; shuffled-bucket control ratio 1.0003 (skill vanishes) | **PASS G1/G2/G4; survives BH m=74 (adj p=4.4e-3)**; INCLUDE p=2.37e-4 in BH family |
+| E8a | E1g avoidance rule under REAL 3M-Euribor carry (closes the Skeptic V-E1 50 bp ambiguity): "roll20 < −0.1% ⇒ auction, else secondary" beats always-secondary @ prior-day Euribor-carry-adjusted settle, fee 0.05 | T-auction economic (G5-A) | **+0.1058 EUR/t** over 837 OOS auctions (per-part +0.1971, win 0.60), p=4.01e-5; realized Euribor−DFR spread mean **−0.8 bp** (median −1.6; the +50 bp stress never materialized) | **PASS; survives BH m=79 (adj p=9.2e-4)** · conservative cell fee 0.20: **+0.0253, p=0.170 n.s.** — quote beside any headline (full entry Exp #8) |
+| E8b | same rule beats ALWAYS-AUCTION under real Euribor carry (assumption-robust avoidance leg) | T-auction economic (G5-A) | +0.2640 EUR/t vs always-auction (which is itself −0.1582 vs secondary), p=2.20e-16; at fee 0.20 the avoidance savings grow to +0.3335, p=2.3e-23 | **PASS; survives BH m=79 (adj p≈1.7e-14)**; robust in every grid cell — the avoidance framing IS the claim |
+| E8c | window-level (hardening plans, n=41): rule-execution beats always-auction-execution of the same plan | T-auction economic (G5-A, window) | +0.2071 EUR/t (+0.276% pooled), win 0.29 (episodic — wins concentrate in premium regimes), p=0.0844 | FAIL raw at 0.05 (UNDERPOWERED n=41 as pre-registered; auction-level E8b carries the inference); raw p in BH family |
+| E8d | window-level: rule-execution beats always-secondary-execution of the same plan | T-auction economic (G5-A, window) | +0.1677 EUR/t (+0.224% pooled), win 0.59, p=9.19e-3; halves +0.265/+0.075 both positive | raw PASS, survives BH m=79 (adj p=0.0558) BUT n=41 ⇒ window-level support for E8a, not a standalone claim |
+| E8e | window-level G5(a): rule-executed hardening plan beats buy-now-100% on realized cost | T-auction economic (G5-A, window) | **−0.4421 EUR/t (−0.595% pooled), p=0.817** — timing layer drags: only 4/41 plans deviate from buy-now and they cost −0.61 EUR/t net (LUMP_BACK 2024-02 alone −14.74); on the 37 identical-schedule windows the overlay beats buy-now +0.0796, win 0.595 | **FAIL — G5(a) not passed for the composed plan** (expected: naive WHEN layer is known no-skill); G5(b) CVaR95 PASSES (rule 89.52 ≤ buy-now 89.59); raw p in BH family |
+| G5base | Base agent (static trailing-24m Gaussian band feed) beats buy-now-100% on realized cost/t — backtest_e2e grid (23 windows 2020-04..2025-10), hardening uncovered-tons semantics | G5 economic gate (Exp #9) | −0.427 EUR/t (−0.65% pooled), win 0/23, p=0.933 (DM-HLN one-sided, lag 1) | FAIL — reconfirms Exp #0 ground truth on the e2e grid; raw p in BH family |
+| G5Ba | G5-B: recency-modulated + RED-latch regime overlay beats buy-now-100% | G5 (Exp #9, WHEN overlay) | −0.180 EUR/t, win 0/23, p=0.846; **RED latch fired 0/23** (0 PSY flags at the 23 quarterly month-end origins; 6.99% daily flag rate ⇒ E[hits]≈1.6, got 0 — within chance; the flagged power problem at its worst) | FAIL; raw p in BH family |
+| G5Bb | G5-B overlay beats the unmodified base agent | G5 (Exp #9) | +0.247 EUR/t, p=0.152 (2/23 windows flipped to all-spot, avoiding base's 2024 deferral losses) | FAIL (n.s.); raw p in BH family |
+| G5Ca | G5-C: EWMA(0.94)-variance band feed beats buy-now-100% | G5 (Exp #9, sizing wiring QA) | −0.180 EUR/t, p=0.846 | FAIL; raw p in BH family (arm decisions identical to G5Ba arm) |
+| G5Cb | G5-C: EWMA(0.94) band feed beats the static band feed | G5 (Exp #9) | +0.247 EUR/t, p=0.152; CVaR95 identical (89.808) | FAIL (n.s.); raw p in BH family |
+| G5Cc | G5-C: split-conformal RW band feed beats buy-now-100% | G5 (Exp #9) | −0.180 EUR/t, p=0.846 | FAIL; raw p in BH family (identical decisions) |
+| G5Cd | G5-C: split-conformal RW band feed beats the static band feed | G5 (Exp #9) | +0.247 EUR/t, p=0.152 | FAIL (n.s.); raw p in BH family |
+| G5BCa | Composed system (conformal band feed + recency/latch overlay) beats buy-now-100% | G5 (Exp #9, composition) | −0.180 EUR/t, win 0/23, p=0.846 | FAIL; raw p in BH family (identical decisions) |
+| G5BCb | Composed system beats the unmodified base agent | G5 (Exp #9) | +0.247 EUR/t, p=0.152 | FAIL (n.s.); raw p in BH family · the 4 vs-buy-now and the 4 vs-base Exp-#9 rows are numerically identical (all four modified arms produced identical decisions on all 23 windows — see Exp #9 QA finding); all 9 pre-registered rows kept in the family (conservative) |
 
 ---
 
@@ -856,3 +870,71 @@ Survivor set IDENTICAL to the interim m=68 pass — the battery rows change noth
 2. The WHAT axis follows the night's master pattern: distribution calibration is winnable, point/direction skill is not. Stop looking for installation-level emission direction signals (persistence + calibrated width is the honest product).
 3. Company-level bands need an ownership mapping (EUTL account holders) — future data task, not tonight.
 4. Final BH family for the morning report is now m=74 with 10 survivors ({E1a,E1f,E1g,E2l,E2p,E3g,E3h,E6a} + T5d,T5e); claimables gain T5a (calibration gate) + T5d/T5e (band shape/conditioning). T5b ships as arithmetic guidance, never as booked alpha.
+
+---
+
+## Exp #8 — g5a-avoidance (E1 G5-A, WHERE-axis economics)          [status: DONE — carry ambiguity CLOSED (E8a survives REAL-Euribor carry); avoidance leg robust everywhere (E8b); composed plan FAILS G5(a) on the timing layer, PASSES G5(b) CVaR95]
+
+*(Iteration-3 queue item 2, 2026-07-05. Pre-registered as `G5A/exp008` in `experiments.jsonl` (5 BH rows E8a–E8e) BEFORE any run. Script `moonshot/experiments/exp008_g5a_avoidance.py` → `exp008_results.json` + `exp008_stdout.log` + decomposition addendum `exp008_decomposition.log` + BH pass `exp008_bh.log`; hardening-engine plan dump `moonshot/experiments/exp008_dump_plans_hardening.py` (must run from the hardening worktree root) → `exp008_hardening_plans.json`. Skeptic-mandated framing applied throughout (V-E1): this is an auction-AVOIDANCE overlay; the vs-always-secondary leg is the fragile one; the conservative cell is quoted beside every headline.)*
+
+**Hypothesis:** The pre-registered avoidance rule ("roll20 carry-adjusted-discount forecast < −0.1% ⇒ participate in auction, else buy secondary") survives (a) replacement of the DFR carry proxy by the REAL 3M Euribor — closing the 50 bp carry ambiguity that Skeptic V-E1 flagged as the E1g fragility — and (b) translation into procurement-window economics under HARDENING cost semantics (uncovered-tons charge), gates G5(a)–(c) vs buy-now-100% AND vs always-auction execution of the same plan.
+
+**Target:** T-auction economic (E1 → G5-A). The signal itself is unchanged and was NOT re-tested (E1a stands); only its economics are hardened and composed.
+
+**Data (provenance — ALL REAL):**
+- `data/moonshot/auction_discount_dataset.parquet` (987 validated-era auctions 2021-10-18..2026-05-29) + `daily_drivers.parquet` prior-day settles/DFR — identical folds to exp002 (min_train=150, step=1, h=1 → **837 OOS folds 2022-07-04..2026-05-29**).
+- **NEW: ECB Data Portal 3M Euribor**, series `FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA` (monthly average of daily closes, percent p.a., 1994-01..2026-06), fetched 2026-07-05 from `https://data-api.ecb.europa.eu/service/data/FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA?format=csvdata`, committed at `data/moonshot/raw/ecb_euribor3m_monthly.csv`. The daily key 404s on the ECB API and FRED's Euribor route serves a bot-wall — monthly is the fetchable real series, adequate for a slow carry rate. **Decision-time rule: an auction in month M uses the value of month M−1** (a monthly average is only fully known once the month ends) — strictly prior, leak-free by construction (asserted).
+- `eu_ets_monthly_prices.json` (validated, Exp #0) feeds the hardening engine's plans only; the banned `data/raw/eua_prices_monthly.json` untouched.
+
+**Replication guards (run FIRST, both at 1e-9):** same-day-S*/fee-0.05 economics == `exp002_results_validated.json` (+0.156825) and prior-day == `exp002_econ_priorday.json` (+0.105154) — landed E1g numbers reproduce exactly before any new number; per-auction rolling roll20 == walk-forward roll20 on all 837 folds (0-diff).
+
+**PART A — the realized Euribor−DFR spread and the carry-hardened grid (signal held FIXED at the pre-registered DFR-based roll20, skeptic convention):**
+
+Realized 3M-Euribor−DFR spread over the 837 OOS auctions: **mean −0.8 bp, median −1.6 bp, range [−36.0, +67.8] bp** (by year: 2022 +10.6 / 2023 −2.4 / 2024 −7.3 / 2025 −1.9 / 2026 +7.0). **The skeptic's +50 bp systematic stress scenario did not materialize** — over this era the DFR was an essentially unbiased proxy for the money-market carry (hiking-cycle anticipation and cutting-cycle anticipation cancelled).
+
+| carry | convention | fee | rule mean EUR/t (all 837) | per-part | win | p vs always-sec | p vs always-auction |
+|---|---|---:|---:|---:|---:|---:|---:|
+| DFR (landed E1g) | prior-day | 0.05 | +0.1052 | +0.1960 | 0.59 | 4.55e-5 | 9.0e-17 |
+| **Euribor (E8a/E8b)** | prior-day | 0.05 | **+0.1058** | +0.1971 | 0.60 | **4.01e-5** | **2.20e-16** |
+| Euribor | prior-day | 0.10 | +0.0789 | +0.1471 | 0.56 | 1.54e-3 | 1.2e-18 |
+| **Euribor (conservative)** | prior-day | 0.20 | **+0.0253** | +0.0471 | 0.49 | **0.170 n.s.** | 2.3e-23 |
+| Euribor | same-day | 0.05 | +0.1574 | +0.2935 | 0.59 | 7.12e-7 | 3.1e-15 |
+| Euribor | same-day | 0.20 | +0.0770 | +0.1435 | 0.54 | 8.38e-3 | 2.2e-21 |
+
+→ **The E1g fragility is now fee-only.** Under real carry the vs-secondary edge is unchanged (+0.106 vs +0.105); it still dies at fee 0.20 (conservative cell, always quoted). The vs-ALWAYS-AUCTION avoidance leg is significant in every cell and *grows* with fee (+0.264 → +0.334 EUR/t) — auctions become strictly more avoidable as participation gets costlier.
+
+**PART B — procurement-window economics under hardening cost semantics.** Hardening worktree engine (`origin/hardening-prototype` @5d87b56): `run_backtest(naive, warmup=48, step_months=1, min_windows=6, seed=42, use_asymptotic_psy=True, allowances=1 Mt, n_paths=4000, start_date=2022-07-01)` on the validated monthly series → 46 plans; eval months restricted to **[2022-07, 2025-11] so every execution month lies inside the registered OOS era → n=41 overlapping windows** (UNDERPOWERED vs the ≥100-fold G2 bar — pre-registered as gate diagnostics; inference weight stays on the 837-fold Part-A rows). Venue execution: plan component at horizon h executes in month m0+h (SPOT → m0; **uncovered tons → m0+6 = the hardening deferred-purchase charge**), tons spread uniformly over ALL auction dates of the execution month; per-date price: rule ⇒ clearing+fee if roll20 < −0.1% else Euribor-carry-adjusted same-day settle S*; always-secondary ⇒ S*; always-auction ⇒ clearing+fee; buy-now-100% ⇒ mean S* of month m0, no fee. DM one-sided NW-HAC lag 6 (horizon=7 window-units) + HLN on per-window unit costs. **Plan mix: 37/41 LUMP_SUM (100% spot now), 3 BALANCED, 1 LUMP_BACK, 0 FREEZE — the uncovered-tons charge is implemented but never binds in this run (no partial-cover plans); that leg of hardening semantics is wired, not exercised.**
+
+Headline block (fee 0.05, Euribor carry), per-window unit costs over n=41:
+
+| strategy | mean EUR/t | CVaR95 (worst 3 windows) |
+|---|---:|---:|
+| buy-now-100% | **74.3594** | 89.5868 |
+| plan + always-secondary | 74.9692 | 89.5868 |
+| plan + always-auction | 75.0086 | 90.3979 |
+| **plan + rule** | 74.8015 | **89.5217** |
+
+| comparison (savings of rule) | mean EUR/t | pooled % | win | p (one-sided) | conservative cell (fee 0.20) |
+|---|---:|---:|---:|---:|---|
+| E8c: vs always-auction | +0.2071 | +0.276% | 0.29 | 0.0844 | +0.2669, p=0.0518 |
+| E8d: vs always-secondary | +0.1677 | +0.224% | 0.59 | 9.19e-3 | +0.0776, p=0.101 n.s. |
+| E8e: vs buy-now-100% (G5(a)) | **−0.4421** | −0.595% | 0.56 | 0.817 | −0.5322, p=0.86 |
+
+DFR-carry sensitivity block ≈ identical (rule vs secondary +0.1665, p=0.0128) — consistent with the ≈0 bp realized spread. **Decomposition of the G5(a) failure** (`exp008_decomposition.log`): the overlay itself contributes **+0.168 EUR/t** on the fixed schedule; the naive timing layer contributes **−0.610 EUR/t**, concentrated in the only 4/41 windows whose plan deviates from buy-now (2023-01 BALANCED −6.73, 2024-01 BALANCED −1.17, **2024-02 LUMP_BACK −14.74** — deferring 100% into the post-crash rebound — 2024-06 BALANCED +1.32). On the **37 LUMP_SUM windows, where the schedule IS buy-now, the overlay alone beats buy-now-100% by +0.0796 EUR/t at win-rate 0.595** (descriptive).
+
+**Gates:**
+- **G1 ✓** — two 1e-9 replication guards vs landed artifacts; rolling-signal==walk-forward guard (0-diff, 837 folds); Euribor strictly-prior-month join asserted (`LeakageError` on miss); `r_carry == ecb_dfr/100` unit assert; no new fitted models anywhere (the rule is pre-registered; nothing to shuffle).
+- **G2** — Part A: 837 folds ✓; headline +0.1058 clears the G5-lite 2×fee bar (0.10) — barely, as before; the conservative cell does not (that is exactly why it is quoted). Part B: n=41 < 100 ⇒ UNDERPOWERED as pre-registered — E8c/E8d/E8e are gate diagnostics, not standalone claims.
+- **G3 ✓** — full-family BH q=0.10 re-run at **m=79** (68 iter-2 rows + E-SYB-a + E-SYB-b(NaN) + T5b–e + E8a–e; machine-checked via `eval.benjamini_hochberg`, `exp008_bh.log`): **E8a survives (adj 9.2e-4), E8b survives (adj ≈1.7e-14), E8d survives (adj 0.0558); E8c (0.0844) and E8e (0.817) fall.** Prior 10-survivor set {E1a,E1f,E1g,E2l,E2p,E3g,E3h,E6a,T5d,T5e} UNCHANGED → **13 survivors**. Sensitivity: +3 n.s. filler rows leave the set unchanged. `G5/exp009` rows are still PENDING — the final family re-run is owed to whoever lands last.
+- **G4 ✓ (with the inherited flag)** — window halves both positive for rule-vs-secondary (+0.265/+0.075) and rule-vs-auction (+0.114/+0.296); fee steps 0.05→0.10→0.20 and carry DFR→Euribor flip no signs on the avoidance leg. FLAG (inherited from V-E1 and visible here as the 0.29 window win-rate vs always-auction): the payoff is EPISODIC — the rule mostly matches secondary and wins big only in premium-regime episodes; expect long flat stretches.
+- **G5 — the composed verdict this experiment exists for:** **G5(a) vs buy-now-100% FAIL** (E8e p=0.817) — attributable to the naive WHEN layer, not the overlay (see decomposition; the WHEN axis was honestly closed as no-skill in iteration 2, so a composed pass was structurally out of reach and SHOULD fail under an honest forecast). **G5(b) PASS** — CVaR95: rule 89.52 ≤ buy-now 89.59 ≤ always-auction 90.40; the overlay does not worsen (slightly improves) the cost tail. **G5(c) ✓ embedded** — 0.05 fee in every rule/auction execution; conservative fee-0.20 cells computed and quoted beside every headline above.
+
+**Skeptic verdict (self — adversarial replication owed to the next skeptic pass):** What this run adds is narrower and more solid than a naive reading suggests. (1) The carry ambiguity is genuinely closed with real data: the realized Euribor−DFR spread averaged −0.8 bp, so E1g's +0.105 was never a carry-proxy artifact — the V-E1 +50 bp cell modeled a scenario that did not occur; the surviving fragility is the FEE assumption alone. (2) The window-level translation preserves the overlay's value (+0.17 EUR/t on a fixed schedule, CVaR95 not worsened) but the composed plan cannot pass G5(a) because the timing layer has no skill — the 2024-02 LUMP_BACK window alone (−14.7 EUR/t) is a live demonstration of why iteration 2 closed the WHEN axis. The shippable object is therefore UNCHANGED by design: an avoidance overlay on top of whatever schedule the buyer already has, never a reason to change WHEN volume is bought. (3) Remaining unpriced realism: secondary execution at settle assumes zero bid-ask/slippage; auction access requires EEX membership (the fee grid is a proxy for that cost); tons-per-auction is uniform within execution months. (4) Part-B window rows share auctions across overlapping windows — the HAC lag covers the 6-month span, but n=41 means E8d's BH survival (adj 0.0558) should be read as supporting E8a, not as independent evidence.
+
+**Wall-time:** ~70 min (Euribor fetch + registration ~10; hardening plan dump 46 windows ~3 min compute; exp008 runs <1 min; decomposition + BH ~5; entry ~20).
+
+**Lesson → next action:**
+1. E1g can now be quoted with real carry and without the carry asterisk: **+0.106 EUR/t vs always-secondary (p=4.0e-5), +0.264 vs always-auction (p=2.2e-16), conservative fee-0.20 cell +0.025 n.s.** — the morning report should use exactly this triplet.
+2. Composed G5(a) requires a WHEN layer with actual skill, which the night proved does not exist in our set — do not spend further iterations trying to pass G5(a) by re-arranging schedules; ship the overlay standalone (per-auction decision; data needs: last 20 auction discounts + prior-day settle + any money-market rate — DFR and Euribor are interchangeable at ≈0 bp realized spread).
+3. The uncovered-tons semantics are wired into the window harness but untested by real FREEZE plans (naive engine produced none) — if G5-B/G5-C produce FREEZE windows, reuse `exp008_g5a_avoidance.part_b` so the charge finally binds.
+4. Final BH: family is m=79 with 13 survivors after this task; re-run once `G5/exp009` registers its rows.

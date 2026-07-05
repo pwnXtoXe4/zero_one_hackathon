@@ -1,0 +1,47 @@
+[guards] same-day +0.156825 == landed; prior-day +0.105154 == landed  OK
+[spread] Euribor-DFR realized: mean -0.8 bp, median -1.6 bp, range [-36.0, +67.8] bp
+[econ dfr_same_day_fee0.05        ] mean  +0.1568  per-part  +0.2923  win 0.59  p(sec) 8.22e-07  p(auc) 1.11e-15
+[econ dfr_same_day_fee0.10        ] mean  +0.1300  per-part  +0.2423  win 0.57  p(sec) 3.21e-05  p(auc) 1.06e-17
+[econ dfr_same_day_fee0.20        ] mean  +0.0764  per-part  +0.1423  win 0.54  p(sec) 8.95e-03  p(auc) 6.52e-22
+[econ dfr_prior_day_fee0.05       ] mean  +0.1052  per-part  +0.1960  win 0.59  p(sec) 4.55e-05  p(auc) 9.04e-17
+[econ dfr_prior_day_fee0.10       ] mean  +0.0783  per-part  +0.1460  win 0.56  p(sec) 1.69e-03  p(auc) 4.75e-19
+[econ dfr_prior_day_fee0.20       ] mean  +0.0247  per-part  +0.0460  win 0.50  p(sec) 1.76e-01  p(auc) 8.51e-24
+[econ euribor_same_day_fee0.05    ] mean  +0.1574  per-part  +0.2935  win 0.59  p(sec) 7.12e-07  p(auc) 3.11e-15
+[econ euribor_same_day_fee0.10    ] mean  +0.1306  per-part  +0.2435  win 0.58  p(sec) 2.86e-05  p(auc) 3.18e-17
+[econ euribor_same_day_fee0.20    ] mean  +0.0770  per-part  +0.1435  win 0.54  p(sec) 8.38e-03  p(auc) 2.17e-21
+[econ euribor_prior_day_fee0.05   ] mean  +0.1058  per-part  +0.1971  win 0.60  p(sec) 4.01e-05  p(auc) 2.20e-16
+[econ euribor_prior_day_fee0.10   ] mean  +0.0789  per-part  +0.1471  win 0.56  p(sec) 1.54e-03  p(auc) 1.20e-18
+[econ euribor_prior_day_fee0.20   ] mean  +0.0253  per-part  +0.0471  win 0.49  p(sec) 1.70e-01  p(auc) 2.26e-23
+[guard] per-auction rolling signal == walk-forward roll20  OK
+
+[part B HEADLINE fee0.05 euribor] n=41 windows 2022-07..2025-11
+  unit buy_now   mean  74.3594  CVaR95  89.5868
+  unit secondary mean  74.9692  CVaR95  89.5868
+  unit auction   mean  75.0086  CVaR95  90.3979
+  unit rule      mean  74.8015  CVaR95  89.5217
+  rule_vs_auction        mean  +0.2071 EUR/t  pooled +0.276%  win 0.29  p 0.0844
+  rule_vs_secondary      mean  +0.1677 EUR/t  pooled +0.224%  win 0.59  p 0.00919
+  rule_vs_buy_now        mean  -0.4421 EUR/t  pooled -0.595%  win 0.56  p 0.817
+  secondary_vs_buy_now   mean  -0.6098 EUR/t  pooled -0.820%  win 0.10  p 0.894
+
+[part B CONSERVATIVE fee0.20 euribor] n=41 windows 2022-07..2025-11
+  unit buy_now   mean  74.3594  CVaR95  89.5868
+  unit secondary mean  74.9692  CVaR95  89.5868
+  unit auction   mean  75.1586  CVaR95  90.5479
+  unit rule      mean  74.8916  CVaR95  89.5436
+  rule_vs_auction        mean  +0.2669 EUR/t  pooled +0.355%  win 0.41  p 0.0518
+  rule_vs_secondary      mean  +0.0776 EUR/t  pooled +0.103%  win 0.54  p 0.101
+  rule_vs_buy_now        mean  -0.5322 EUR/t  pooled -0.716%  win 0.54  p 0.86
+  secondary_vs_buy_now   mean  -0.6098 EUR/t  pooled -0.820%  win 0.10  p 0.894
+
+[part B SENSITIVITY fee0.05 dfr] n=41 windows 2022-07..2025-11
+  unit buy_now   mean  74.3497  CVaR95  89.5594
+  unit secondary mean  74.9597  CVaR95  89.5594
+  unit auction   mean  75.0086  CVaR95  90.3979
+  unit rule      mean  74.7932  CVaR95  89.5020
+  rule_vs_auction        mean  +0.2154 EUR/t  pooled +0.287%  win 0.29  p 0.082
+  rule_vs_secondary      mean  +0.1665 EUR/t  pooled +0.222%  win 0.59  p 0.0128
+  rule_vs_buy_now        mean  -0.4435 EUR/t  pooled -0.597%  win 0.54  p 0.816
+  secondary_vs_buy_now   mean  -0.6100 EUR/t  pooled -0.820%  win 0.07  p 0.894
+
+wrote C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp008_results.json

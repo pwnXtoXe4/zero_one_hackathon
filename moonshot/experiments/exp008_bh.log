@@ -1,0 +1,4 @@
+E8 raw p: {'E8a': '4.01e-05', 'E8b': '2.2e-16', 'E8c': '0.0844', 'E8d': '0.00919', 'E8e': '0.817'}
+m=79 q=0.10 survivors (13): ['E1a', 'E1f', 'E1g', 'E2l', 'E2p', 'E3g', 'E3h', 'E6a', 'E8a', 'E8b', 'E8d', 'T5d', 'T5e']
+E8 adjusted p (survivors): {'E8a': '0.0009', 'E8b': '0.0000', 'E8d': '0.0558'}
+sensitivity m=82 (3 n.s. fillers): survivors UNCHANGED
