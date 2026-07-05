@@ -14,6 +14,7 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 | # | Hypothesis | Target | p-value / metric | G-status |
 |---|-----------|--------|------------------|----------|
 | 0 | Harness repro — published hardening floor/ceiling backtest numbers reproduce | harness integrity (pre-req T1–T6) | exact match (naive spot −2.45%, DM p=8.9e-11 vs published −2.4%, p≈9e-11) | PASS (repro — no new hypothesis, excluded from BH family) |
+| D2 | Data infra — daily EUA + driver matrix (no hypothesis tested) | data layer for E2–E5 | n/a — validation only (CO2.L ret-corr 0.961; EUA vs monthly-JSON median dev 5.8%) | DONE (infra — excluded from BH family) |
 
 ---
 
@@ -78,3 +79,63 @@ Multiple-testing ledger (G4): EVERY hypothesis tested tonight gets a row here, i
 2. Economic backtests for G5 must run against hardening engine semantics (worktree kept at `C:/Users/masho/AppData/Local/Temp/claude/hardening_repro`) or port the uncovered-tons charge into this branch first.
 3. Per-company € translation in `run_savings_backtest.py` touches `data/mock/companies.json` — strip or ignore for moonshot claims.
 4. Daily-resolution robust stages are compute-heavy (PSY + per-window optimizer); keep the script's runner-side bounds (PSY_TAIL=504, n_paths=3000) for nightly loops.
+
+---
+
+## Infra D1 — EEX auction panel          [status: DONE]
+
+**What:** `data/moonshot/auction_panel.parquet` — 2,007 EUA primary-market auctions, 2017-01-09..2026-07-03, built by `scripts/build_auction_panel.py` (rerunnable; parquet is local-only since `/data/` is gitignored). No hypothesis tested — **no G4 ledger row** (same convention as Infra F2).
+
+**Data (provenance — all REAL, EEX public auction reports, sheet "Primary Market Auction", header row 6):**
+- Local (pre-existing on branch): `data/moonshot/eex_auction_{2023,2024,2025,2026}.xlsx`.
+- Downloaded 2026-07-05 from `https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-{YEAR}-data.xlsx` (2020–2022) and `...-data.xls` (2017–2019) → `data/moonshot/eex_auction_{2017..2022}.{xls,xlsx}`. All 6 returned HTTP 200 (83–270 KB), no 404s, so no year skipped.
+
+**Filters:** EUA only via `Contract == 'T3PA'` (drops `EAA3` = EUAA aviation, 57 rows total); cancelled auctions dropped via `Status != 'successful'` (1 in 2020, 2 in 2022; Status column exists 2020+ only — pre-2020 files list no cancelled rows).
+
+**Schema:** `date, auction_name, clearing_price, min_bid, max_bid, mean_bid, median_bid, volume, total_bids, n_bidders, cover_ratio (=total_bids/volume), bid_dispersion (=max_bid−min_bid), skew (=mean_bid−median_bid), source_file`. Euro-sign column headers are encoding-mangled in the raw files → columns matched by prefix, not exact name.
+
+**Row counts per year (EUA, post-filter | of which EU common-auction venue `CAP\d[- ]EU`):**
+
+| Year | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 (→Jul 3) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All venues | 201 | 203 | 208 | 209 | 223 | 213 | 215 | 213 | 213 | 109 |
+| EU venue only | 137 | 139 | 140 | 139 | 132 | 142 | 143 | 142 | 142 | 73 |
+
+The spec's "~120–140/yr CAP3-era" expectation matches the **EU-venue-only** series (132–143/yr); the full panel additionally carries DE (~35/yr), PL (~30/yr) and NIR venues — kept, distinguishable via `auction_name`.
+
+**Validation (all enforced in-script; build fails on violation):**
+- 0 NaN in `clearing_price` and all other numeric fields (post-filter); 0 duplicate `(date, auction_name)` rows.
+- Computed `cover_ratio` cross-checked against EEX's own rounded "Cover Ratio" column: max |diff| ≤ 0.006 on all 2,007 rows.
+- Ordering sanity on every row: `min_bid ≤ clearing_price ≤ max_bid`; clearing range 4.26–97.51 €/t (min Jan/May-2017 ≈ €5 era, max Feb-2023 ≈ record €100 era — consistent with known EUA history).
+- Spot-checks vs raw file values: 2023-12-18 CAP3-EU (clear 66.49, vol 3,041,500, bids 4,527,000, 17 bidders) and 2023-12-15 DE (clear 66.60, vol 2,151,000, bids 3,461,000, 17 bidders) — exact match.
+
+**Feature ranges (for E1 sanity):** cover_ratio min/med/max = 1.01/1.85/6.56; n_bidders 12/23/32; median bid_dispersion 16.0 €/t (max-bid column contains fantasy high bids, e.g. 120 vs clear 66 — dispersion is heavy-tailed, treat with care); skew median +0.05, q05/q95 = −0.93/+1.12.
+
+**Caveat for E1:** auction-vs-secondary spread work still needs the carry-strip (`S_t·(1 − r·τ_Dec)`) noted in RESEARCH_INPUTS.md pitfall 3 — this panel deliberately contains auction-side fields only.
+
+**Wall-time:** ~12 min.
+
+---
+
+## Infra D2 — daily price + driver matrix          [status: DONE]
+
+**Deliverable:** `data/moonshot/daily_drivers.parquet` — **2,848 rows × 14 cols, 2015-04-30 → 2026-05-29** (one row per EUA trading day) + coverage report `data/moonshot/daily_drivers_coverage.json`. Builder: `moonshot/build_daily_drivers.py` (`python -m moonshot.build_daily_drivers [--refresh|--offline]`); all raw HTTP responses cached in `data/moonshot/raw/` so the build is reproducible offline. No hypothesis tested — ledger row marked infra, excluded from BH family.
+
+**Data provenance (ALL REAL, fetched 2026-07-05):**
+- `eua_settle/open/high/low/volume` — `data/raw/carbon_emission_futures_data.csv` (real exchange daily history, 2,848 rows; `Vol.` "0.82K" strings parsed to numeric). `eua_logret` = Δlog(settle).
+- `ttf_gas_close` (Dutch TTF front-month, EUR/MWh), `coal_api2_close` (Rotterdam API2, USD/t), `brent_close` (ICE Brent, USD/bbl), `co2_etc_close` (CO2.L carbon ETC, cross-check) — Yahoo v8 chart API with **explicit `period1=1104537600&period2=1783296000&interval=1d`** + UA header (range=max weekly-degradation pitfall avoided; builder asserts median step ≤ 4d). Raw JSON: `data/moonshot/raw/yahoo_*.json`.
+- `brent_fred` (DCOILBRENTEU, USD/bbl), `fx_usdeur` (DEXUSEU, USD per EUR) — FRED no-key `fredgraph.csv`. Raw: `data/moonshot/raw/fred_*.csv`.
+- `ecb_dfr` (deposit facility rate, %) — ECB SDMX `FM.D.U2.EUR.4F.KR.DFR.LEV?format=csvdata`. Raw: `data/moonshot/raw/ecb_dfr.csv`.
+- `power_de` (Germany daily wholesale power, EUR/MWh) — Ember European wholesale electricity daily CSV (CC-BY-4.0), filtered Country == Germany. Raw: `data/moonshot/raw/ember_daily_prices.csv`.
+
+**Join logic:** spine = union of *trading* dates (EUA + 4 Yahoo + 2 FRED) clipped to the EUA sample range → 2,874 dates; calendar series (ECB DFR, Ember power — 7-day calendars) join without contributing spine dates. Forward-fill **limit 3 trading rows** on all columns EXCEPT `ecb_dfr`, which is a step-function policy rate and is filled without limit (documented exception). Final matrix keeps only EUA trading days (26 non-EUA trading dates dropped, counted in report). No back-fill anywhere → every value known at decision time (features-at-origin safe).
+
+**(a) EUA settlement validation vs `data/raw/eua_prices_monthly.json`:** 65/65 overlapping months compared. Median |rel. diff| vs futures monthly mean **5.8%**, but max **25.7%** — ⚠️ the monthly JSON is **unreliable in 2024**: it claims Jan-2024 = 83.1 / Feb-2024 = 77.5 EUR while real futures averaged 66.6 / 57.6 EUR (EUA actually crashed to ~55–65 EUR in early 2024; the futures CSV matches market history, the JSON does not). Independent confirmation the CSV is genuine: **CO2.L daily log-return correlation = 0.961** over 1,185 overlapping days. → Futures CSV is the price source of truth for all moonshot work; `data/raw/eua_prices_monthly.json` must NOT be used as a reference/label series.
+
+**Gap report (futures CSV):** zero weekend rows; 44 missing business days over 11.1 years (exchange holidays); largest gaps 5 calendar days (Easter/Christmas breaks, 13 occurrences); no unexplained holes.
+
+**Coverage after ffill (final 2,848 rows):** eua_* 100% · brent_close 100% · brent_fred 100% · fx_usdeur 100% · ecb_dfr 100% · power_de 100% · coal_api2_close 96.2% (starts 2015-05-05) · **ttf_gas_close 77.5% (Yahoo TTF=F history only starts 2017-10-23)** · **co2_etc_close 41.6% (ETC inception 2021-10-18; cross-check column, not a feature)**. Sanity ranges all match known history (TTF max 339 EUR/MWh Aug-2022; coal max 438 USD/t Sep-2022; DFR −0.5→4.0%; power_de min −21 EUR/MWh; EUA min 3.93 in 2016).
+
+**Consequences for E2–E5:** models using TTF gas as covariate effectively start 2017-10 (~2,200 usable rows); full-history models get coal/Brent/FX/DFR/power at 100%. `co2_etc_close` is reserved as integrity cross-check only.
+
+**Wall-time:** ~12 min.

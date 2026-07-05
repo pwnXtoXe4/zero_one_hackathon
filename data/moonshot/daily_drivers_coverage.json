@@ -1,0 +1,135 @@
+{
+  "built_utc": "2026-07-05T00:45:06.160087+00:00",
+  "rows_final": 2848,
+  "spine_rows_union_trading": 2874,
+  "dropped_non_eua_trading_dates": 26,
+  "span": [
+    "2015-04-30",
+    "2026-05-29"
+  ],
+  "ffill_limit_rows": 3,
+  "ffill_exception": "ecb_dfr filled without limit (step-function policy rate)",
+  "eua_validation_vs_monthly_json": {
+    "overlap_months": 65,
+    "ref_months_total": 65,
+    "median_absrel_diff_vs_monthly_mean": 0.0584,
+    "max_absrel_diff_vs_monthly_mean": 0.2568,
+    "median_absrel_diff_vs_month_close": 0.0531,
+    "worst5_months_vs_mean": {
+      "2024-02-01": 0.2568,
+      "2024-01-01": 0.1986,
+      "2024-03-01": 0.1746,
+      "2021-10-01": 0.1742,
+      "2024-06-01": 0.1735
+    }
+  },
+  "eua_gap_report": {
+    "first": "2015-04-30",
+    "last": "2026-05-29",
+    "rows": 2848,
+    "weekday_rows": 2848,
+    "missing_business_days": 44,
+    "gaps_gt_4_calendar_days": {
+      "2016-03-29": 5,
+      "2017-04-18": 5,
+      "2017-12-27": 5,
+      "2018-04-03": 5,
+      "2019-04-23": 5,
+      "2020-04-14": 5,
+      "2022-04-19": 5,
+      "2023-04-11": 5,
+      "2023-12-27": 5,
+      "2024-04-02": 5,
+      "2025-04-22": 5,
+      "2025-12-29": 5,
+      "2026-04-07": 5
+    }
+  },
+  "coverage_raw_prejoin_nonnull_on_spine": {
+    "eua_settle": 2848,
+    "eua_open": 2848,
+    "eua_high": 2848,
+    "eua_low": 2848,
+    "eua_volume": 2840,
+    "ttf_gas_close": 2163,
+    "coal_api2_close": 2648,
+    "brent_close": 2788,
+    "co2_etc_close": 1163,
+    "brent_fred": 2813,
+    "fx_usdeur": 2769,
+    "ecb_dfr": 2874,
+    "power_de": 2874
+  },
+  "coverage_final_after_ffill": {
+    "eua_settle": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "eua_open": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "eua_high": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "eua_low": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "eua_volume": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "ttf_gas_close": {
+      "nonnull": 2208,
+      "pct": 77.5,
+      "first": "2017-10-23"
+    },
+    "coal_api2_close": {
+      "nonnull": 2740,
+      "pct": 96.2,
+      "first": "2015-05-05"
+    },
+    "brent_close": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "co2_etc_close": {
+      "nonnull": 1185,
+      "pct": 41.6,
+      "first": "2021-10-18"
+    },
+    "brent_fred": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "fx_usdeur": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "ecb_dfr": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "power_de": {
+      "nonnull": 2848,
+      "pct": 100.0,
+      "first": "2015-04-30"
+    },
+    "eua_logret": {
+      "nonnull": 2847,
+      "pct": 100.0,
+      "first": "2015-05-01"
+    }
+  }
+}
