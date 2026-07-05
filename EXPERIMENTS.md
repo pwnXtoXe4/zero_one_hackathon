@@ -938,3 +938,63 @@ DFR-carry sensitivity block ≈ identical (rule vs secondary +0.1665, p=0.0128) 
 2. Composed G5(a) requires a WHEN layer with actual skill, which the night proved does not exist in our set — do not spend further iterations trying to pass G5(a) by re-arranging schedules; ship the overlay standalone (per-auction decision; data needs: last 20 auction discounts + prior-day settle + any money-market rate — DFR and Euribor are interchangeable at ≈0 bp realized spread).
 3. The uncovered-tons semantics are wired into the window harness but untested by real FREEZE plans (naive engine produced none) — if G5-B/G5-C produce FREEZE windows, reuse `exp008_g5a_avoidance.part_b` so the charge finally binds.
 4. Final BH: family is m=79 with 13 survivors after this task; re-run once `G5/exp009` registers its rows.
+
+---
+
+## Exp #9 — g5bc-overlay-sizing (G5-B regime overlay + G5-C vol/band wiring, ONE shared harness)          [status: DONE — G5 NOT PASSED (expected); wiring QA delivered: the CVaR engine is nearly band-feed-INSENSITIVE]
+
+*(Iteration-3 task Q3 (queue items 3+4), 2026-07-05. Pre-registered in `experiments.jsonl` ("G5/exp009") BEFORE the run, incl. arms, window grid, latch definition, DM convention and all 9 BH rows. Script `moonshot/experiments/exp009_g5bc_overlay_sizing.py` → `exp009_results.json` + `exp009_stdout.log`. Wall: 68 s compute.)*
+
+**FRAMING (per queue spec): ENGINEERING QA / composition round — NOT booked alpha.** No E2 vol model earned G5 (Exp #4: nothing beats EWMA(0.94)); the E3 conformal wrap is sub-effect-floor plumbing (Exp #6). The E6 overlay ships in its skeptic-CORRECTED form: rolling-504d recency base rate as the DEFAULT band-width modulator; PSY flag@cv95 + trailing-21d-return sign ONLY as a RED episode-persistence latch — never marketed as bubble early-warning.
+
+**Hypotheses:** G5-B — the corrected regime overlay improves procurement-window economics vs buy-now-100% and vs the unmodified agent. G5-C — feeding EWMA(0.94) variance / split-conformal RW bands into `carbonedge/procurement/optimizer.py` instead of the static trailing-24m Gaussian band feed changes realized cost / CVaR95 (measured deltas).
+
+**Data (provenance — ALL REAL):** `eu_ets_monthly_prices.json` (134 monthly closes, Exp #0 provenance; byte-identical to the hardening worktree copy, md5-verified) for prices/windows; `data/moonshot/daily_drivers.parquet::eua_settle` (Infra D2, 2,848 real trading days) for all daily signals (PSY flags, recency base rate, trailing-21d direction, EWMA variance). Banned monthly JSON not touched.
+
+**Harness (shared by both queue items):** the `src/backtest_e2e.py` window grid — warmup=60, step=3, full h=6 realization → **23 windows, eval dates 2020-04..2025-10 (quarterly)** — executed through the **hardening engine** (worktree @5d87b56): `run_decision_agent` → CVaR optimizer (n_paths=4000), realized costs via `_realized_cost_for_plan` **with the uncovered-tons charge** (mandatory G5 semantics), asymptotic-PSY runtime switch, seed 42, PYTHONHASHSEED=0 (the driver-monitor seeding uses `hash(str)` — reproducibility requires it), tons = 1,000,000 (representative). **Repro guard: hardening `run_backtest(naive, warmup=60, step=3)` per-window realized agent costs match the harness base arm on all 23 common windows with max |diff| = 0.0** — the harness IS the hardening harness.
+
+**Arms** (buy-now + base computed and printed FIRST — iron rule 3):
+- `buy_now` — 100% at spot (G5 baseline).
+- `base` — current static band feed (`make_random_walk_forecast`: RW-drift mean, trailing-24m Gaussian z80 bands).
+- `B` — base bands, log-spread ×(1+p_rec); p_rec = Laplace (k+1)/(n+2) rate of "PSY episode within 21d" over the 504 most recent RESOLVED daily labels (embargo 21d); RED latch = flag@cv95 (tail 504, min-window 45, cv95 = 0.6332 re-derived vs registered 0.633; exp007 kernel copied verbatim — skeptic-verified vs statsmodels at 1.4e-14) AND trailing-21d log-return > 0 → engine-verbatim FREEZE plan (25% "NOW", 75% uncovered → charged at realized h6 by the hardening semantics).
+- `C_ewma` — RW-drift mean, bands = mean·exp(±1.2816·√(21h)·σ_EWMA) with EWMA(0.94) on daily log-returns ≤ origin (exp004 `ewma_var` convention).
+- `C_conf` — split-conformal RW band feed (exp006 keeper): value/low/high = spot·exp(Q_{0.5/0.1/0.9}(e)), e_i = log P[i+h] − log P[i] monthly, i+h ≤ origin, (n+1)-adjusted order statistics.
+- `BC` — C_conf bands ×(1+p_rec) + RED latch (the composed system).
+
+**Metrics (23 windows; EUR/t; DM = `moonshot/eval.py` one-sided 'less', horizon 2 fold units, HLN):**
+
+| Arm | mean cost/t | vs buy-now (EUR/t) | win | CVaR95 | p vs buy-now | p vs base | G5(a) | G5(b) | G5(c) |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| buy_now | 65.648 | — | — | 89.685 | — | — | — | — | — |
+| base | 66.075 | −0.427 | 0/23 | 89.808 | 0.933 | — | ✗ | ✓ | ✗ |
+| B | 65.827 | −0.180 | 0/23 | 89.808 | 0.846 | 0.152 | ✗ | ✓ | ✗ |
+| C_ewma | 65.827 | −0.180 | 0/23 | 89.808 | 0.846 | 0.152 | ✗ | ✓ | ✗ |
+| C_conf | 65.827 | −0.180 | 0/23 | 89.808 | 0.846 | 0.152 | ✗ | ✓ | ✗ |
+| BC | 65.827 | −0.180 | 0/23 | 89.808 | 0.846 | 0.152 | ✗ | ✓ | ✗ |
+
+**G5 verdict: NOT PASSED for any arm** — (a) fails everywhere (all mean savings vs buy-now negative; nothing clears the +0.10 haircut, let alone +0.20); (c) fails everywhere (win 0% — the agent ties buy-now at spot on most windows and strictly loses the rest); (b) passes trivially (CVaR95 89.808 ≤ 89.685×1.01 = 90.58, identical across arms). Consistent with Exp #0 ground truth (naive-forecast agent loses to buy-all-now) and with E8e's independent window-level finding from the parallel G5-A task.
+
+**G5-B power problem materialized at its worst (reported, not tortured):** 6.99% of daily observations are flagged, but **0 of the 23 quarterly month-end origins carry a flag** (E[hits] ≈ 1.6 under independence — a 0 draw is within chance) ⇒ **the RED latch never fired and remains UNTESTED at window level**. The recency modulator did vary (p_rec 0.061–0.308 → band widening 1.06–1.31×) and is the only overlay channel that acted.
+
+**THE QA FINDING (what this experiment actually established):** the CVaR allocation is **nearly band-feed-insensitive** on this grid.
+1. All four modified arms (B / C_ewma / C_conf / BC) — three genuinely different band constructions plus a widened composite — produced **decision-identical plans on all 23 windows** (per-window costs equal to 4 dp).
+2. They differ from `base` on exactly **2 of 23 windows** (2024-01, 2024-04): every variant flipped base's deferral (BALANCED / LUMP-at-h1) to 100%-spot, avoiding base's two 2024 deferral losses — that is the whole +0.247 EUR/t (p=0.152 n.s.) "improvement", a generic more-width→higher-λ→all-spot snap, not feed-specific information.
+3. Allocation-level diagnostic on the BALANCED windows (2021-04, 2023-01): all five arms return the **identical** allocation {SPOT 281,472 / h1 267,744 / h3 242,265 / h6 208,519} despite band_width_ratio spanning 0.33–0.71 and risk_lambda 0.25–0.47 — the solution equals the optimizer's front-load-prior candidate (x0 from `front_load_bias`), i.e. it is pinned by the (arm-invariant) driver/structural layers, not by sigma. Remaining 20–21/23 windows vertex-snap to 100% spot.
+4. Consequence: swapping EWMA(0.94)/conformal bands into the production feed is **safe** (no window worse than base, CVaR95 unchanged, +0.25 EUR/t n.s. better) and honest (E3's calibration result), but it buys no measurable economics because the engine consumes band width only near the all-spot flip boundary. Any future WHEN/vol overlay must act on **allocation constraints or timing directly**, not via sigma widening.
+
+**Gates:**
+- **G1 ✓** — repro guard exact (0.0 vs hardening `run_backtest`); PSY kernel verbatim from the skeptic-verified exp007 code, cv95 re-derived 0.6332 (registered 0.633); all daily signals strictly at-origin (labels embargoed 21d; conformal residuals resolve ≤ origin; EWMA uses last resolved return); no NaN signals at any window.
+- **G2** — walk-forward, but n=23 windows (economic-gate convention; far below the 40/100-fold skill conventions — pre-flagged, honest).
+- **G3** — n/a: no claims survive to replicate (all arms FAIL G5(a)/(c); all 9 p ≥ 0.152); numbers deterministic + repro-guarded.
+- **G4 ✓** — all 9 pre-registered rows in the ledger (4 vs-buy-now and 4 vs-base rows numerically identical by arm-identity — kept, conservative). Full-family BH q=0.10 machine-checked at **m=88** (74-family + E8a–e + these 9): **survivor set {E1a, E1f, E1g, E2l, E2p, E3g, E3h, E6a, E8a, E8b, E8d, T5d, T5e} — unchanged by Exp #9; no G5/exp009 row survives.**
+- **G5 ✗** — as tabled. Additionally: **no untouched 12-month holdout exists** (series ends 2026-05, windows reach 2025-10) — the pre-registered one-shot-holdout clause is unsatisfiable and is flagged rather than silently skipped.
+
+**Skeptic-honest verdict:** The composed system does NOT beat buy-now-100% — the mission's central negative reconfirmed on the exact e2e grid, now under uncovered-tons semantics. The genuinely new information is architectural, not statistical: the production CVaR engine routes ~all of its decision variance through the front-load-bias prior and the spot-certainty vertex, so the entire "calibrated bands" production stack (rw_drift_log + conformal wrap, EWMA vol) matters for **reporting honesty** (calibrated uncertainty shown to the user) rather than for cost. The overlay's RED latch is untestable at quarterly cadence (0 fires); testing it requires the engine's daily/weekly cadence path (`cadence_ticks_per_month`), which is a different (bigger) experiment.
+
+**Wall-time:** 68 s compute; ~50 min incl. design, pre-registration, diagnostics, entry.
+
+**Lesson → next action:**
+1. Ship the feed swap (EWMA vol + conformal bands) as a no-risk honesty upgrade; do NOT present any EUR number with it (p=0.152, and the delta is 2 windows).
+2. Vertex-snapping is the binding constraint on ALL WHEN/sizing work: overlays must modify `AllocationConstraints`/`front_load_bias`/cadence, not sigma. Record this in the morning report as the architectural takeaway of the G5 round.
+3. The RED latch stays a design (E6 corrected form) with zero window-level evidence either way — do not book it, do not kill it; a daily-cadence backtest is the decisive (future) test.
+4. Process note for the final BH: exp007's ledger p-values (E6a–d) are registered as a prose string in `experiments.jsonl` — machine collection of `bh_family_pvalues` dicts MISSES them; merge E6a–d from the EXPERIMENTS.md ledger table (done manually here; m=88 current).

@@ -1,0 +1,71 @@
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-04-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-07-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+DemandSignal.evaluate: as_of=2020-10-01 precedes all data (2021-01-01..2026-01-01); returning neutral state.
+[grid] 23 windows: 2020-04-01 .. 2025-10-01 (warmup=60, step=3, h<=6 realized)
+[signals] 2848 trading days, mw=45, cv95=0.6332, flag days=199 (6.99%), bsadf wall=0.3s
+[signals@windows] flags at origin: 0/23, RED latch (flag & up): 0/23, p_rec range [0.061, 0.308]  <- power problem reported honestly
+[ 1/23] 2020-04-01 spot= 20.39 latch=0 p_rec=0.308 | base=20.39(LUMP_S) B=20.39(LUMP_S) C_ewma=20.39(LUMP_S) C_conf=20.39(LUMP_S) BC=20.39(LUMP_S)
+[ 2/23] 2020-07-01 spot= 27.22 latch=0 p_rec=0.223 | base=27.22(LUMP_S) B=27.22(LUMP_S) C_ewma=27.22(LUMP_S) C_conf=27.22(LUMP_S) BC=27.22(LUMP_S)
+[ 3/23] 2020-10-01 spot= 24.19 latch=0 p_rec=0.105 | base=24.19(LUMP_S) B=24.19(LUMP_S) C_ewma=24.19(LUMP_S) C_conf=24.19(LUMP_S) BC=24.19(LUMP_S)
+[ 4/23] 2021-01-01 spot= 33.18 latch=0 p_rec=0.105 | base=33.18(LUMP_S) B=33.18(LUMP_S) C_ewma=33.18(LUMP_S) C_conf=33.18(LUMP_S) BC=33.18(LUMP_S)
+[ 5/23] 2021-04-01 spot= 49.31 latch=0 p_rec=0.105 | base=53.19(BALANC) B=53.19(BALANC) C_ewma=53.19(BALANC) C_conf=53.19(BALANC) BC=53.19(BALANC)
+[ 6/23] 2021-07-01 spot= 53.69 latch=0 p_rec=0.156 | base=53.69(LUMP_S) B=53.69(LUMP_S) C_ewma=53.69(LUMP_S) C_conf=53.69(LUMP_S) BC=53.69(LUMP_S)
+[ 7/23] 2021-10-01 spot= 59.08 latch=0 p_rec=0.156 | base=59.08(LUMP_S) B=59.08(LUMP_S) C_ewma=59.08(LUMP_S) C_conf=59.08(LUMP_S) BC=59.08(LUMP_S)
+[ 8/23] 2022-01-01 spot= 89.24 latch=0 p_rec=0.200 | base=89.24(LUMP_S) B=89.24(LUMP_S) C_ewma=89.24(LUMP_S) C_conf=89.24(LUMP_S) BC=89.24(LUMP_S)
+[ 9/23] 2022-04-01 spot= 84.45 latch=0 p_rec=0.190 | base=84.45(LUMP_S) B=84.45(LUMP_S) C_ewma=84.45(LUMP_S) C_conf=84.45(LUMP_S) BC=84.45(LUMP_S)
+[10/23] 2022-07-01 spot= 78.55 latch=0 p_rec=0.138 | base=78.55(LUMP_S) B=78.55(LUMP_S) C_ewma=78.55(LUMP_S) C_conf=78.55(LUMP_S) BC=78.55(LUMP_S)
+[11/23] 2022-10-01 spot= 79.97 latch=0 p_rec=0.180 | base=79.97(LUMP_S) B=79.97(LUMP_S) C_ewma=79.97(LUMP_S) C_conf=79.97(LUMP_S) BC=79.97(LUMP_S)
+[12/23] 2023-01-01 spot= 90.13 latch=0 p_rec=0.180 | base=90.38(BALANC) B=90.38(BALANC) C_ewma=90.38(BALANC) C_conf=90.38(BALANC) BC=90.38(BALANC)
+[13/23] 2023-04-01 spot= 87.65 latch=0 p_rec=0.168 | base=87.65(LUMP_S) B=87.65(LUMP_S) C_ewma=87.65(LUMP_S) C_conf=87.65(LUMP_S) BC=87.65(LUMP_S)
+[14/23] 2023-07-01 spot= 86.81 latch=0 p_rec=0.128 | base=86.81(LUMP_S) B=86.81(LUMP_S) C_ewma=86.81(LUMP_S) C_conf=86.81(LUMP_S) BC=86.81(LUMP_S)
+[15/23] 2023-10-01 spot= 79.41 latch=0 p_rec=0.128 | base=79.41(LUMP_S) B=79.41(LUMP_S) C_ewma=79.41(LUMP_S) C_conf=79.41(LUMP_S) BC=79.41(LUMP_S)
+[16/23] 2024-01-01 spot= 64.40 latch=0 p_rec=0.085 | base=65.22(BALANC) B=64.40(LUMP_S) C_ewma=64.40(LUMP_S) C_conf=64.40(LUMP_S) BC=64.40(LUMP_S)
+[17/23] 2024-04-01 spot= 69.20 latch=0 p_rec=0.103 | base=74.07(LUMP_S) B=69.20(LUMP_S) C_ewma=69.20(LUMP_S) C_conf=69.20(LUMP_S) BC=69.20(LUMP_S)
+[18/23] 2024-07-01 spot= 69.24 latch=0 p_rec=0.103 | base=69.24(LUMP_S) B=69.24(LUMP_S) C_ewma=69.24(LUMP_S) C_conf=69.24(LUMP_S) BC=69.24(LUMP_S)
+[19/23] 2024-10-01 spot= 64.58 latch=0 p_rec=0.061 | base=64.58(LUMP_S) B=64.58(LUMP_S) C_ewma=64.58(LUMP_S) C_conf=64.58(LUMP_S) BC=64.58(LUMP_S)
+[20/23] 2025-01-01 spot= 82.19 latch=0 p_rec=0.061 | base=82.19(LUMP_S) B=82.19(LUMP_S) C_ewma=82.19(LUMP_S) C_conf=82.19(LUMP_S) BC=82.19(LUMP_S)
+[21/23] 2025-04-01 spot= 65.82 latch=0 p_rec=0.061 | base=65.82(LUMP_S) B=65.82(LUMP_S) C_ewma=65.82(LUMP_S) C_conf=65.82(LUMP_S) BC=65.82(LUMP_S)
+[22/23] 2025-07-01 spot= 72.66 latch=0 p_rec=0.061 | base=72.66(LUMP_S) B=72.66(LUMP_S) C_ewma=72.66(LUMP_S) C_conf=72.66(LUMP_S) BC=72.66(LUMP_S)
+[23/23] 2025-10-01 spot= 78.54 latch=0 p_rec=0.061 | base=78.54(LUMP_S) B=78.54(LUMP_S) C_ewma=78.54(LUMP_S) C_conf=78.54(LUMP_S) BC=78.54(LUMP_S)
+
+=== BASELINES (computed first) ===
+buy_now : mean 65.648 EUR/t | CVaR95 89.685
+base    : mean 66.075 EUR/t | CVaR95 89.808 | saving vs buy_now -0.427 EUR/t | win 0%
+
+=== REPRO GUARD (hardening run_backtest, naive, warmup=60, step=3) ===
+guard windows matched: 23/23, max |cost/t diff| = 0.00e+00
+
+=== ARMS vs buy-now-100% (G5 gates) ===
+base   : mean 66.075 | save -0.427 EUR/t (-0.65%) | win 0% | CVaR95 89.808 (bn 89.685) | G5a>0.1:False G5b:True G5c:False
+B      : mean 65.827 | save -0.180 EUR/t (-0.27%) | win 0% | CVaR95 89.808 (bn 89.685) | G5a>0.1:False G5b:True G5c:False
+C_ewma : mean 65.827 | save -0.180 EUR/t (-0.27%) | win 0% | CVaR95 89.808 (bn 89.685) | G5a>0.1:False G5b:True G5c:False
+C_conf : mean 65.827 | save -0.180 EUR/t (-0.27%) | win 0% | CVaR95 89.808 (bn 89.685) | G5a>0.1:False G5b:True G5c:False
+BC     : mean 65.827 | save -0.180 EUR/t (-0.27%) | win 0% | CVaR95 89.808 (bn 89.685) | G5a>0.1:False G5b:True G5c:False
+
+=== registered DM rows (one-sided 'less', horizon=2, HLN) ===
+G5base : mean_saving   -0.427 EUR/t  p=0.9326  (n=23)
+G5Ba   : mean_saving   -0.180 EUR/t  p=0.8464  (n=23)
+G5Bb   : mean_saving   +0.247 EUR/t  p=0.1519  (n=23)
+G5Ca   : mean_saving   -0.180 EUR/t  p=0.8464  (n=23)
+G5Cb   : mean_saving   +0.247 EUR/t  p=0.1519  (n=23)
+G5Cc   : mean_saving   -0.180 EUR/t  p=0.8464  (n=23)
+G5Cd   : mean_saving   +0.247 EUR/t  p=0.1519  (n=23)
+G5BCa  : mean_saving   -0.180 EUR/t  p=0.8464  (n=23)
+G5BCb  : mean_saving   +0.247 EUR/t  p=0.1519  (n=23)
+
+[done] wall 68s -> C:\Users\masho\Documents\TU\Sachen\ZeroOneHackaton\zero_one_hackathon\moonshot\experiments\exp009_results.json
