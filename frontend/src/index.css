@@ -6,6 +6,10 @@
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth; /* the landing hero's "Demo ansehen" anchor */
+}
+
 html,
 body,
 #root {

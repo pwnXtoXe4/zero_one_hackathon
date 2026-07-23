@@ -1,5 +1,5 @@
 {
-  "name": "carbonedge-marketplace",
+  "name": "carboncue",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/hanken-grotesk": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.460.0",
     "motion": "^11.11.17",
