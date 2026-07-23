@@ -66,7 +66,12 @@ export interface EmissionsOutlook {
   company: string
   unit: string
   year: number
-  source: 'sybilion' | 'climate_trace_actuals + sybilion_forecast' | 'climate_trace_projection' | 'synthetic'
+  source:
+    | 'sybilion'
+    | 'climate_trace_actuals + sybilion_forecast'
+    | 'climate_trace_actuals + model_forecast' // baked snapshots (sanitized)
+    | 'climate_trace_projection'
+    | 'synthetic'
   freeAllocation: number
   annualEmissionsP50: number
   annualDeficitP50: number

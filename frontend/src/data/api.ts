@@ -7,13 +7,26 @@ import type {
 /**
  * BACKEND INTEGRATION
  * ───────────────────
- * Talks to the CarbonEdge FastAPI backend. A single POST to `/decisions/run`
- * returns the engine-routed procurement plan on the live Sybilion forecast. If
- * the backend is unreachable or the engine is not connected, every call falls
- * back to the local mock (identical shape), so the UI never breaks on stage.
+ * Talks to the CarbonCue FastAPI backend. A single POST to `/decisions/run`
+ * returns the engine-routed procurement plan on the cached calibrated bands.
+ * If the backend is unreachable or the engine is not connected, every call
+ * falls back to the local mock (identical shape), so the UI never breaks.
+ *
+ * STATIC MODE: on a public host (no VITE_API_BASE, hostname not localhost)
+ * there is no backend at all — every GET is served from the baked snapshots
+ * under /api/*.json (see scripts/bake_static_api.py) and the one POST
+ * (/decisions/run) maps to a per-company GET. The mock stays as last resort.
  *
  * Override the base URL with VITE_API_BASE.
  */
+export const isStaticBuild: boolean =
+  !import.meta.env.VITE_API_BASE &&
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1' &&
+  !window.location.hostname.includes('github.dev') &&
+  !window.location.hostname.includes('gitpod.io')
+
 const getApiBase = (): string => {
   if (import.meta.env.VITE_API_BASE) {
     return import.meta.env.VITE_API_BASE as string
@@ -35,11 +48,12 @@ const API = getApiBase()
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** Where the rendered data came from, surfaced in the footer for honesty. */
-export type DataSource = 'live' | 'mock'
+export type DataSource = 'live' | 'baked' | 'mock'
 export interface SourceState {
   source: DataSource
-  forecastMode?: string // 'sybilion' | 'cache' | 'fallback' | 'mock'
+  forecastMode?: string // 'cache' | 'fallback' | 'mock' | 'live'
   reason?: string // why we fell back, if we did
+  bakedAt?: string // ISO timestamp of the static snapshot ('baked' only)
 }
 let _state: SourceState = { source: 'mock', reason: 'backend not yet reached' }
 const _listeners = new Set<(s: SourceState) => void>()
@@ -126,11 +140,20 @@ function mapOutlook(d: any): EmissionsOutlook {
 }
 
 async function jget(path: string): Promise<any> {
-  const r = await fetch(`${API}${path}`)
+  // Static build: GET /companies/x → GET /api/companies/x.json (baked snapshot)
+  const url = isStaticBuild ? `/api${path}.json` : `${API}${path}`
+  const r = await fetch(url)
   if (!r.ok) throw new HttpError(r.status, `GET ${path}`)
   return r.json()
 }
 async function jpost(path: string, body: unknown): Promise<any> {
+  if (isStaticBuild) {
+    // The app's one POST (/decisions/run, body fixed except company_id) is
+    // baked per company — serve it as a GET from the snapshot tree.
+    const companyId = (body as { company_id?: string })?.company_id
+    if (path === '/decisions/run' && companyId) return jget(`/decisions/run/${companyId}`)
+    throw new HttpError(404, `POST ${path} (not baked)`)
+  }
   const r = await fetch(`${API}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -232,7 +255,11 @@ export const api = {
       ])
       const decision = run.decision
       if (!decision) throw new Error('engine not connected: no decision payload')
-      setSource({ source: 'live', forecastMode: decision.forecastMode })
+      setSource(
+        isStaticBuild
+          ? { source: 'baked', forecastMode: decision.forecastMode, bakedAt: run.baked_at as string | undefined }
+          : { source: 'live', forecastMode: decision.forecastMode },
+      )
       const plan = decision.plan as ExecutionPlan
       return {
         firm: mapFirm(company),
@@ -262,7 +289,7 @@ export const api = {
           : e instanceof Error
             ? e.message
             : 'unknown error'
-      console.warn(`[CarbonEdge] falling back to mock data: ${reason}`)
+      console.warn(`[CarbonCue] falling back to mock data: ${reason}`)
       setSource({ source: 'mock', reason })
       return mockView(firmId, scenario)
     }
