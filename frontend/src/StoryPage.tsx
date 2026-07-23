@@ -18,17 +18,32 @@ function kt(v: number): string {
   return Math.round(v / 1e3) + ' kt'
 }
 
+/** Format an ISO bake timestamp as a German date ("23.07.2026"). */
+export function bakedDate(iso?: string): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  return isNaN(+d) ? null : d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
 function SourceBadge({ src }: { src: SourceState }) {
+  const green = { color: '#009B72', borderColor: 'rgba(0,155,114,0.35)', background: 'rgba(0,155,114,0.08)' }
+  const amber = { color: '#D18500', borderColor: 'rgba(209,133,0,0.35)', background: 'rgba(209,133,0,0.08)' }
+  const cls = 'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium'
+  if (src.source === 'baked') {
+    const date = bakedDate(src.bakedAt)
+    return (
+      <span className={cls} style={green} title="Statischer Daten-Snapshot — reale Emissions- und Preisdaten, beim Build eingefroren (kein Live-Backend)">
+        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+        {date ? `Daten: Snapshot vom ${date}` : 'Daten: Snapshot'}
+      </span>
+    )
+  }
   const live = src.source === 'live'
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium"
-      style={
-        live
-          ? { color: '#009B72', borderColor: 'rgba(0,155,114,0.35)', background: 'rgba(0,155,114,0.08)' }
-          : { color: '#D18500', borderColor: 'rgba(209,133,0,0.35)', background: 'rgba(209,133,0,0.08)' }
-      }
-      title={live ? 'Connected to the live CarbonEdge engine + Sybilion forecast' : `Offline demo data — ${src.reason ?? 'backend not reached'}`}
+      className={cls}
+      style={live ? green : amber}
+      title={live ? 'Connected to the live CarbonCue engine (local backend)' : `Offline demo data — ${src.reason ?? 'backend not reached'}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {live ? 'live data' : 'offline demo'}
@@ -54,7 +69,7 @@ function Splash() {
     <div className="grid min-h-[60vh] place-items-center">
       <div className="flex flex-col items-center gap-3">
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-border border-t-signal" />
-        <span className="text-sm text-muted">Reading the forecast…</span>
+        <span className="text-sm text-muted">Loading the data…</span>
       </div>
     </div>
   )
@@ -149,7 +164,7 @@ export default function StoryPage() {
       <header className="border-b border-border bg-surface/70 backdrop-blur">
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-6 py-4">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-display text-lg font-semibold tracking-tight">CarbonEdge</span>
+            <span className="font-display text-lg font-semibold tracking-tight">CarbonCue</span>
             <span className="hidden text-sm text-muted sm:inline">know your carbon gap before it costs you</span>
           </div>
           <div className="flex items-center gap-3">
@@ -171,10 +186,34 @@ export default function StoryPage() {
       </header>
 
       <main className="mx-auto max-w-[1040px] px-6 py-7">
+        {/* Landing intro for cold visitors — what CarbonCue is, before the demo */}
+        <section className="card mb-8 p-5 sm:p-6" style={{ ['--card-accent' as any]: '#009B72' }}>
+          <div className="text-eyebrow uppercase text-muted">CarbonCue · Entscheidungs-Infrastruktur für den EU-Emissionshandel</div>
+          <p className="mt-2.5 max-w-[72ch] text-body text-ink/85">
+            CarbonCue zeigt EU-ETS-pflichtigen Unternehmen, wie viele CO₂-Zertifikate ihnen am Jahresende
+            voraussichtlich fehlen — bevor es teuer wird. Aus realen Emissionsdaten berechnen wir das
+            erwartete Defizit mit kalibrierten Unsicherheitsbändern und einem nachvollziehbaren
+            Beschaffungsplan, dessen Ziel ist, nie schlechter abzuschneiden als ein Sofortkauf.
+            Keine Preisprognosen, keine Versprechen — nur Ihr Defizit, Ihre Frist und ein Plan.
+            Die Demo darunter zeigt das anhand echter Emissionsdaten von Beispielwerken.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+            <a
+              href="#demo"
+              className="rounded-md border border-signal/40 bg-signal/10 px-3 py-1.5 font-medium text-signal transition-colors hover:bg-signal/15"
+            >
+              Demo ansehen ↓
+            </a>
+            <a href="mailto:kontakt@carboncue.at" className="text-muted underline-offset-2 hover:text-ink hover:underline">
+              kontakt@carboncue.at
+            </a>
+          </div>
+        </section>
+
         {!outlook || !view || !derived ? (
           <Splash />
         ) : (
-          <div className="flex flex-col gap-8">
+          <div id="demo" className="flex scroll-mt-6 flex-col gap-8">
             {/* Hero + chart belong together — the whole idea in one breath */}
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
@@ -267,7 +306,7 @@ export default function StoryPage() {
                       </div>
                     )}
                   </div>
-                  <p className="mt-3 text-xs text-muted">Prices are forecast mid-points, not quotes; re-priced as the Sybilion forecast refreshes.</p>
+                  <p className="mt-3 text-xs text-muted">Prices are mid-points of in-house calibrated uncertainty bands (random-walk + conformal), not quotes — refreshed with each data snapshot.</p>
                 </div>
 
                 <div className="card flex flex-col justify-center p-5 lg:col-span-2" style={{ ['--card-accent' as any]: '#009B72' }}>
@@ -275,7 +314,7 @@ export default function StoryPage() {
                   <div className="mt-1 font-display text-figure font-semibold tabular-nums">{eurM(derived.estCost)}</div>
                   <div className="mt-1 text-xs text-muted">{kt(derived.netDeficit)} at €{Math.round(derived.cp)}/t today</div>
                   <p className="mt-4 border-t border-border pt-3 text-body text-ink/80">
-                    Timing barely matters here — the forecast is near-flat (€{Math.round(derived.cp)} → ~€79). <span className="font-semibold text-ink">The value is certainty:</span> the exact gap and the 30 Sep {derived.surrenderYear} deadline.
+                    Timing barely matters here — the calibrated band sits near-flat around €{Math.round(derived.cp)}. <span className="font-semibold text-ink">The value is certainty:</span> the exact gap and the 30 Sep {derived.surrenderYear} deadline.
                   </p>
                   {btLine && (
                     <details className="mt-3 border-t border-border pt-3 text-xs text-muted">
@@ -294,7 +333,7 @@ export default function StoryPage() {
               <div className="card p-5" style={{ ['--card-accent' as any]: '#009B72' }}>
                 <div className="font-display text-base font-semibold text-signal">No allowances to buy this year.</div>
                 <p className="mt-1 text-sm text-muted">
-                  {outlook.company} is forecast to stay under its free allocation plus banked allowances. CarbonEdge would re-check at each forecast refresh and flag the moment that changes — and could sell the surplus into a price spike.
+                  {outlook.company} is forecast to stay under its free allocation plus banked allowances. CarbonCue would re-check at each data refresh and flag the moment that changes — and could sell the surplus into a price spike.
                 </p>
               </div>
             )}
@@ -303,12 +342,18 @@ export default function StoryPage() {
             <footer className="mt-1 flex flex-col gap-2 border-t border-border pt-4 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between">
               <span>
                 {src.source === 'live' ? (
-                  <><span className="font-semibold text-signal">● live</span> — Climate-TRACE actuals + Sybilion forecast · CarbonEdge engine · real EUA price €{Math.round(derived.cp)}/t</>
+                  <><span className="font-semibold text-signal">● live</span> — Climate-TRACE actuals · CarbonCue engine · real EUA price €{Math.round(derived.cp)}/t</>
+                ) : src.source === 'baked' ? (
+                  <><span className="font-semibold text-signal">● Snapshot{bakedDate(src.bakedAt) ? ` vom ${bakedDate(src.bakedAt)}` : ''}</span> — Climate-TRACE-Emissionsdaten · reale EUA-Preishistorie · CarbonCue-Engine</>
                 ) : (
                   <><span className="font-semibold text-amber">● offline demo</span> — illustrative data ({src.reason})</>
                 )}
               </span>
-              <span>Forecasts by the Sybilion probabilistic API</span>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>Unsicherheitsbänder in-house kalibriert (random-walk + conformal) — keine Preisprognose</span>
+                <a href="?view=impressum" className="underline-offset-2 hover:text-ink hover:underline">Impressum</a>
+                <a href="?view=datenschutz" className="underline-offset-2 hover:text-ink hover:underline">Datenschutz</a>
+              </span>
             </footer>
           </div>
         )}

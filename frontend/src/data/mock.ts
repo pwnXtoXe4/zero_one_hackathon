@@ -156,12 +156,12 @@ export function drivers(scenario: Scenario): Driver[] {
     ]
 }
 
-// Honest framing for the Sybilion drivers (offline fallback mirror of the backend).
+// Honest framing for the statistical drivers (offline fallback mirror of the backend).
 export const DRIVER_SOURCE =
-  'Statistical external signals from Sybilion, ranked by importance — regulatory drivers are shown in the policy timeline.'
+  'Statistical external market signals, ranked by importance — regulatory drivers are shown in the policy timeline.'
 
 // EU-ETS policy overlay — our own model of public regulatory facts (mirrors the
-// backend engine `_policy_events`). Kept separate from the Sybilion signals.
+// backend engine `_policy_events`). Kept separate from the statistical signals.
 export function policyEvents(scenario: Scenario): PolicyEvent[] {
   const base: PolicyEvent[] = [
     { date: '2025-09-01', period: 'Sep 2025 – Aug 2026', title: 'MSR supply intake', type: 'supply', direction: 0.8, importance: 82, detail: '275.53 Mt withdrawn from auctions into the Market Stability Reserve — the dominant structural tightening of allowance supply.', source: 'EU MSR decision (EU) 2015/1814; EEX' },
@@ -171,7 +171,7 @@ export function policyEvents(scenario: Scenario): PolicyEvent[] {
     { date: '2026-09-30', title: 'Compliance surrender deadline', type: 'demand', direction: 0.4, importance: 46, detail: 'Installations must surrender allowances for verified 2025 emissions by 30 Sep 2026 — seasonal compliance demand into Q3.', source: 'EU ETS Directive Art. 12' },
   ]
   if (scenario === 'shock') {
-    base.unshift({ date: '2026-06-01', title: 'MSR auction-supply cut (scenario)', type: 'supply', direction: 0.9, importance: 92, detail: 'Modelled mid-run shock: the MSR removes ~20% of auction lots — the secondary market becomes the primary procurement route.', source: 'CarbonEdge scenario (MSR mechanism)' })
+    base.unshift({ date: '2026-06-01', title: 'MSR auction-supply cut (scenario)', type: 'supply', direction: 0.9, importance: 92, detail: 'Modelled mid-run shock: the MSR removes ~20% of auction lots — the secondary market becomes the primary procurement route.', source: 'CarbonCue scenario (MSR mechanism)' })
   }
   return base.sort((a, b) => b.importance - a.importance)
 }

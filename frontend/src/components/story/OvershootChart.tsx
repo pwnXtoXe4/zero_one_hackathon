@@ -54,8 +54,9 @@ function Tip({ active, payload, label }: any) {
 }
 
 /**
- * The hero chart. Cumulative 2026 emissions (real Sybilion forecast, p10–p90
- * band) rising into the flat "covered" line = free allocation + allowances held.
+ * The hero chart. Cumulative 2026 emissions (Climate-TRACE actuals + in-house
+ * calibrated forward band, p10–p90) rising into the flat "covered" line =
+ * free allocation + allowances held.
  * Where the curve crosses, the company runs short — and the orange wedge between
  * the covered line and the emissions curve IS the tonnes it must buy.
  *

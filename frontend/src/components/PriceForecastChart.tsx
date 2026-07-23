@@ -22,7 +22,7 @@ function TipBox({ active, payload, label }: any) {
     <div className="space-y-0.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-card">
       <div className="mb-1 font-medium text-ink">{label}</div>
       {price != null && <Row k="price" v={`€${(+price).toFixed(2)}`} />}
-      {p50 != null && <Row k="forecast p50" v={`€${(+p50).toFixed(1)}`} />}
+      {p50 != null && <Row k="band mid (p50)" v={`€${(+p50).toFixed(1)}`} />}
       {base != null && span != null && span > 0 && (
         <Row k="90% band" v={`€${(+base).toFixed(0)} – €${(+base + +span).toFixed(0)}`} />
       )}
@@ -35,7 +35,7 @@ function Legend({ accent }: { accent: string }) {
     <div className="flex items-center gap-4 text-[11px] text-muted">
       <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-[#7D8983]" />history</span>
       <span className="flex items-center gap-1.5">
-        <span className="h-0.5 w-4 rounded" style={{ background: accent, borderTop: `2px dashed ${accent}` }} />forecast p50
+        <span className="h-0.5 w-4 rounded" style={{ background: accent, borderTop: `2px dashed ${accent}` }} />band mid (p50)
       </span>
       <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm" style={{ background: accent + '33' }} />confidence band</span>
     </div>
@@ -55,8 +55,8 @@ export function PriceForecastChart({
   if (!hist.length || !forecast.length) {
     return (
       <Card className="col-span-full bg-[#F8FBFF]" style={{ '--card-accent': accent } as React.CSSProperties}>
-        <span className="label">EUA price · history &amp; probabilistic forecast</span>
-        <div className="mt-3 text-sm text-muted">Forecast unavailable — no forecast points returned by the engine.</div>
+        <span className="label">EUA price · history &amp; calibrated uncertainty band</span>
+        <div className="mt-3 text-sm text-muted">Band unavailable — no band points returned by the engine.</div>
       </Card>
     )
   }
@@ -80,11 +80,11 @@ export function PriceForecastChart({
     <Card className="col-span-full bg-[#F8FBFF]" style={{ '--card-accent': accent } as React.CSSProperties}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="label">EUA price · history &amp; probabilistic forecast</span>
+          <span className="label">EUA price · history &amp; calibrated uncertainty band</span>
           <div className="font-display text-lg font-semibold text-ink">
             €{hist[0].price.toFixed(0)} <span className="text-muted">({hist[0].label})</span> → €{lastPrice.toFixed(0)}{' '}
             <span className="text-muted">(today)</span> →{' '}
-            <span style={{ color: accent }}>€{forecast[forecast.length - 1].p50.toFixed(0)} forecast</span>
+            <span style={{ color: accent }}>€{forecast[forecast.length - 1].p50.toFixed(0)} band mid</span>
           </div>
         </div>
         <Legend accent={accent} />
@@ -110,7 +110,7 @@ export function PriceForecastChart({
             />
             <YAxis
               tick={{ fill: '#7D8983', fontSize: 11 }} tickLine={false} axisLine={false} width={46}
-              domain={['dataMin-6', 'dataMax+10']} tickFormatter={(v) => '€' + v}
+              domain={['dataMin-6', 'dataMax+10']} tickFormatter={(v) => '€' + Math.round(+v)}
             />
             <Tooltip content={<TipBox />} cursor={{ stroke: '#BFD0C8', strokeDasharray: '3 3' }} />
             {/* Outer confidence band: p05–p95 (90%) */}

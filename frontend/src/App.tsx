@@ -93,7 +93,7 @@ function Dashboard() {
               <div className="col-span-12">
                 <PriceForecastChart history={history} forecast={view.forecast} scenario={scenario} />
               </div>
-              {/* What moves the price: Sybilion statistical signals vs. our ETS policy overlay */}
+              {/* What moves the price: statistical market signals vs. our ETS policy overlay */}
               <div className="col-span-12 lg:col-span-6">
                 <DriverImportance drivers={view.drivers} />
               </div>
@@ -130,15 +130,21 @@ function Dashboard() {
             </div>
           )}
 
-          <footer className="mt-8 flex items-center justify-between border-t border-border/60 pt-4 text-[11px] text-muted">
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/60 pt-4 text-[11px] text-muted">
             <span>
-              <span className="font-semibold text-signal">● Live backend</span> · real EUA prices ·{' '}
-              {src.forecastMode === 'fallback'
-                ? 'price forecast: deterministic fallback (Sybilion cache empty)'
-                : 'Sybilion forecast (cache)'}{' '}
-              · engine-routed plan · real EEX 2026 auction calendar · counterparties simulated
+              {src.source === 'baked' ? (
+                <span className="font-semibold text-signal">● Daten-Snapshot{src.bakedAt ? ` (${new Date(src.bakedAt).toLocaleDateString('de-AT')})` : ''}</span>
+              ) : (
+                <span className="font-semibold text-signal">● Live backend</span>
+              )}{' '}
+              · real EUA price history · in-house calibrated uncertainty bands (random-walk + conformal) · engine-routed
+              plan · real EEX 2026 auction calendar · counterparties simulated
             </span>
-            <span>Forecasts powered by the Sybilion probabilistic API</span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>No price forecasts — bands quantify uncertainty, they don't predict</span>
+              <a href="?view=impressum" className="underline-offset-2 hover:text-ink hover:underline">Impressum</a>
+              <a href="?view=datenschutz" className="underline-offset-2 hover:text-ink hover:underline">Datenschutz</a>
+            </span>
           </footer>
         </main>
       </div>

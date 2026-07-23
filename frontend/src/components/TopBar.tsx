@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Activity } from 'lucide-react'
 import { FIRMS, positionOf, CURRENT_PRICE } from '@/data/mock'
-import { api } from '@/data/api'
+import { api, isStaticBuild } from '@/data/api'
 import { useScenario } from '@/state/scenario'
 import { SectorDot } from './primitives'
 import { cn, tons } from '@/lib/utils'
@@ -74,6 +74,9 @@ function FirmSelector() {
 }
 
 function MarketTape() {
+  // The tape is an illustrative mock feed — on the public static build it
+  // would read as live market data, so it is not shown there.
+  if (isStaticBuild) return null
   const items = [...TAPE, ...TAPE, ...TAPE]
   return (
     <div className="market-tape">
@@ -110,9 +113,9 @@ export function TopBar() {
           </div>
           <div className="leading-none">
             <div className="font-display text-lg font-bold tracking-normal text-ink">
-              Carbon<span className="text-signal">Edge</span>
+              Carbon<span className="text-signal">Cue</span>
             </div>
-            <div className="text-[10px] uppercase tracking-normal text-muted">Allowance Marketplace</div>
+            <div className="text-[10px] uppercase tracking-normal text-muted">EU ETS Decision Support</div>
           </div>
         </div>
 

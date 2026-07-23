@@ -59,18 +59,17 @@ export function CarbonEdgeTimeline({
   const procureMonth = execTranches.length ? trancheMonth(execTranches[0].when) : 'Jun'
   const securedNow = plan.tranches.filter((t) => t.status === 'EXECUTE').reduce((s, t) => s + t.volume, 0)
   const os = outlook.overshoot
-  const sourceLabel =
-    outlook.source === 'sybilion'
-      ? 'Sybilion emissions forecast'
-      : outlook.source === 'climate_trace_projection'
-        ? 'Climate TRACE history + seasonal projection'
-        : 'illustrative emissions path'
+  const sourceLabel = outlook.source.startsWith('climate_trace_actuals')
+    ? 'Climate TRACE actuals + calibrated forward band'
+    : outlook.source === 'climate_trace_projection'
+      ? 'Climate TRACE history + seasonal projection'
+      : 'illustrative emissions path'
 
   return (
     <Card className="col-span-full">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="label">CarbonEdge timeline · {outlook.company} · 2026</span>
+          <span className="label">CarbonCue timeline · {outlook.company} · 2026</span>
           <div className="font-display text-lg font-semibold text-ink">
             Emissions {emTick(outlook.annualEmissionsP50)} vs {emTick(outlook.freeAllocation)} free —{' '}
             {os ? (
